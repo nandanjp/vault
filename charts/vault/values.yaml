@@ -1,0 +1,36 @@
+image:
+  repository: nandanjp/vault
+  # Rewritten by CI on every push to main. Must stay an immutable sha- tag.
+  tag: sha-0000000
+  pullPolicy: IfNotPresent
+
+service:
+  port: 8080
+
+ingress:
+  # Single-level: the Cloudflare wildcard matches one label.
+  host: vault.nandan-hl.dev
+
+# The whole library: database, originals and derivatives (ADR-0005).
+storage:
+  # The k3s node the data disk is attached to.
+  node: homelab
+  # Must exist on the node before the first sync; see DEPLOY.md.
+  hostPath: /mnt/drive1/vault
+  # A label for binding, not a quota. The disk is the limit.
+  size: 500Gi
+  mountPath: /data
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+rollout:
+  progressDeadlineSeconds: 180
+  revisionHistoryLimit: 5
+  # Must exceed DRAIN_DELAY_MS + SHUTDOWN_TIMEOUT_MS in src/config.ts.
+  terminationGracePeriodSeconds: 30
