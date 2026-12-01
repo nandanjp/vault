@@ -7,17 +7,38 @@
   },
   "scripts": {
     "dev": "node --watch src/index.ts",
-    "build": "node scripts/build-server.mjs",
-    "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit"
+    "dev:web": "vite",
+    "build": "npm run build:web && npm run build:server",
+    "build:web": "vite build",
+    "build:server": "node scripts/build-server.mjs",
+    "start": "NODE_ENV=production node dist/server.js",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p web"
   },
   "dependencies": {
+    "@fontsource-variable/caveat": "^5.3.0",
     "@hono/node-server": "^2.1.11",
-    "hono": "^4.13.23"
+    "@radix-ui/react-slot": "^1.5.0",
+    "@radix-ui/react-tooltip": "^1.4.1",
+    "@tanstack/react-router": "^1.170.46",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "hono": "^4.13.23",
+    "lucide-react": "^1.85.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "roughjs": "^4.6.6",
+    "tailwind-merge": "^3.7.2"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/router-plugin": "^1.170.0",
     "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "esbuild": "^0.28.2",
-    "typescript": "^7.0.2"
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
   }
 }

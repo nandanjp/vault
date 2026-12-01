@@ -16,7 +16,7 @@ work.
       pins its own tag, and the data volume on `/mnt/drive1/vault`. Adds probes, graceful
       shutdown and the rollout strategy. Proven by pushing a commit and reading the
       SHA back off `/health`.
-- [ ] **3 — SPA shell.** Vite + React + TanStack Router, built in CI and served by the
+- [x] **3 — SPA shell.** Vite + React + TanStack Router, built in CI and served by the
       same process. The Notion UI kit copied in; an empty app shell and a placeholder
       landing page.
 - [ ] **4 — Owner login.** One password, a signed session cookie, and the guard every
@@ -55,15 +55,16 @@ work.
 
 ```bash
 npm install
-npm run dev
-curl localhost:8080/health
+npm run dev       # the API on :8080
+npm run dev:web   # the SPA on :5173, proxying /api and /health to :8080
 ```
 
-To run the bundle the image runs:
+To run what the image runs — one process serving both:
 
 ```bash
 VERSION=sha-local npm run build
 DATA_DIR=./data npm start
+open http://localhost:8080
 ```
 
 ## Testing

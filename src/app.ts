@@ -1,8 +1,14 @@
+import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
 import { BUILD_VERSION } from "./config.ts";
 import { isReady } from "./readiness.ts";
 
-export function createApp(): Hono {
+export type AppOptions = {
+  /** Where the built SPA lives, relative to cwd. Omitted when running from source. */
+  staticRoot?: string;
+};
+
+export function createApp(options: AppOptions = {}): Hono {
   const app = new Hono();
 
   // The pipeline's acceptance test: proves which build is actually running.
@@ -15,6 +21,38 @@ export function createApp(): Hono {
   app.get("/health/ready", (c) =>
     isReady() ? c.json({ status: "ready" }) : c.json({ status: "draining" }, 503),
   );
+
+  // Ahead of the static handler, so an unknown API path answers as an API
+  // rather than being handed the SPA's index.html with a 200.
+  app.all("/api/*", (c) => c.json({ error: "not found" }, 404));
+
+  if (options.staticRoot !== undefined) {
+    const root = options.staticRoot;
+
+    // Vite names these by content hash, so a URL never changes meaning.
+    app.use(
+      "/assets/*",
+      serveStatic({
+        root,
+        onFound: (_path, c) => c.header("Cache-Control", "public, max-age=31536000, immutable"),
+      }),
+    );
+    // A missing asset is a 404, not the SPA: a stale tab asking for a chunk
+    // from the previous build must not be handed HTML to run as JavaScript.
+    app.all("/assets/*", (c) => c.notFound());
+
+    // Revalidated every time: index.html is the only pointer to the hashed
+    // assets, and a cached copy would pin a browser to an old build.
+    const index = serveStatic({
+      path: `${root}/index.html`,
+      onFound: (_path, c) => c.header("Cache-Control", "no-cache"),
+    });
+
+    app.get("/", index);
+    app.use("/*", serveStatic({ root }));
+    // Client-side routing: anything not matched above is the SPA's problem.
+    app.get("*", index);
+  }
 
   return app;
 }
