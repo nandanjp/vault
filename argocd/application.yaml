@@ -1,0 +1,37 @@
+# Registers this service with the shared Argo CD instance that ../dramadive
+# installs. This repo does not install or configure Argo CD itself.
+# Applied once by hand; everything after flows through git.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: vault
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    # HTTPS with no credential: the repository is public.
+    repoURL: https://github.com/nandanjp/vault.git
+    targetRevision: main
+    path: charts/vault
+    helm:
+      releaseName: vault
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: vault
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+      - PruneLast=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

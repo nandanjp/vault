@@ -13,7 +13,7 @@ work.
 - [x] **1 — Walking skeleton.** A Hono server with a health endpoint and nothing else.
       Boots with no environment, no required configuration.
 - [ ] **2 — CI/CD and infra.** Helm chart, Argo CD Application, image build that
-      pins its own tag, and the data volume on `/mnt/drive1`. Adds probes, graceful
+      pins its own tag, and the data volume on `/mnt/drive1/vault`. Adds probes, graceful
       shutdown and the rollout strategy. Proven by pushing a commit and reading the
       SHA back off `/health`.
 - [ ] **3 — SPA shell.** Vite + React + TanStack Router, built in CI and served by the
@@ -45,9 +45,11 @@ work.
 
 ## Endpoints
 
-| Method | Path      |
-| ------ | --------- |
-| GET    | `/health` |
+| Method | Path            |                                             |
+| ------ | --------------- | ------------------------------------------- |
+| GET    | `/health`       | The build that is running                   |
+| GET    | `/health/live`  | 200 while the process is up, even draining  |
+| GET    | `/health/ready` | 503 once shutdown has begun                 |
 
 ## Local development
 
@@ -57,9 +59,17 @@ npm run dev
 curl localhost:8080/health
 ```
 
+To run the bundle the image runs:
+
+```bash
+VERSION=sha-local npm run build
+DATA_DIR=./data npm start
+```
+
 ## Testing
 
-None in v1. Tests are the first item of v1.1 (ADR-0012).
+None in v1. Tests are the first item of v1.1 (ADR-0012). CI type-checks every pull
+request.
 
 ## Deployment
 

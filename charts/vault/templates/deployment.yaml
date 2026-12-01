@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Chart.Name }}
+  labels:
+    app: {{ .Chart.Name }}
+spec:
+  # One pod, replaced rather than surged: SQLite allows a single writer and the
+  # volume is ReadWriteOnce (ADR-0004). Every deploy is a short outage.
+  replicas: 1
+  strategy:
+    type: Recreate
+  progressDeadlineSeconds: {{ .Values.rollout.progressDeadlineSeconds }}
+  revisionHistoryLimit: {{ .Values.rollout.revisionHistoryLimit }}
+  selector:
+    matchLabels:
+      app: {{ .Chart.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Chart.Name }}
+    spec:
+      terminationGracePeriodSeconds: {{ .Values.rollout.terminationGracePeriodSeconds }}
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.service.port }}
+          env:
+            - name: PORT
+              value: {{ .Values.service.port | quote }}
+            - name: DATA_DIR
+              value: {{ .Values.storage.mountPath | quote }}
+          volumeMounts:
+            - name: data
+              mountPath: {{ .Values.storage.mountPath }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          # Gates the other two, so neither needs an initialDelaySeconds guess.
+          startupProbe:
+            httpGet: { path: /health/live, port: {{ .Values.service.port }} }
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 30
+          # Reflects only this process, never anything upstream.
+          readinessProbe:
+            httpGet: { path: /health/ready, port: {{ .Values.service.port }} }
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 2
+          # Answers 200 while draining: restarting would drop in-flight requests.
+          livenessProbe:
+            httpGet: { path: /health/live, port: {{ .Values.service.port }} }
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        # Volumes mount root-owned; without this the non-root process cannot write.
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Chart.Name }}-data

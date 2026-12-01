@@ -1,0 +1,48 @@
+# A statically defined volume on the data disk. local-path cannot be pointed
+# there reliably: k3s reverts the local-path-config edit on restart and the next
+# claim silently lands on the OS disk.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ .Chart.Name }}-data
+  labels:
+    app: {{ .Chart.Name }}
+  annotations:
+    # Holds the library; never prune on a manifest rename.
+    argocd.argoproj.io/sync-options: Prune=false
+spec:
+  capacity:
+    storage: {{ .Values.storage.size }}
+  accessModes:
+    - ReadWriteOnce
+  # Deleting the application leaves the data on the disk.
+  persistentVolumeReclaimPolicy: Retain
+  # Matches the claim below and nothing else; there is no StorageClass object.
+  storageClassName: {{ .Chart.Name }}-data
+  local:
+    path: {{ .Values.storage.hostPath }}
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - {{ .Values.storage.node }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Chart.Name }}-data
+  labels:
+    app: {{ .Chart.Name }}
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: {{ .Chart.Name }}-data
+  volumeName: {{ .Chart.Name }}-data
+  resources:
+    requests:
+      storage: {{ .Values.storage.size }}

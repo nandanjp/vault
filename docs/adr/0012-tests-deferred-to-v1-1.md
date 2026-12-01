@@ -11,7 +11,7 @@ working v1 first and add tests as the first item of v1.1.
 
 No test suite, no test runner and no CI test job in v1. Each roadmap step is verified
 by hand against the running service, and the pull request's Testing section records
-the commands used. Type checking and linting run in CI from step 2.
+the commands used. Type checking runs in CI on every pull request from step 2.
 
 ## Consequences
 

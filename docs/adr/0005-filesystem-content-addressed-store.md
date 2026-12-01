@@ -27,7 +27,7 @@ An upload is streamed to `tmp/`, hashed as it arrives, and renamed into `origina
 photo's public id is a separate random value.
 
 The volume is a statically defined `local` PersistentVolume pinned to the node and to
-`/mnt/drive1`, with `Retain`, declared in the chart.
+`/mnt/drive1/vault`, with `Retain`, declared in the chart.
 
 ## Consequences
 
@@ -39,9 +39,9 @@ The volume is a statically defined `local` PersistentVolume pinned to the node a
   portable to another cluster without editing it.
 - `Retain` means deleting the Argo CD application leaves the data, and also leaves a
   `Released` volume that will not rebind until its `claimRef` is cleared by hand.
-- The old MinIO data sits in the same directory. It must be removed from
-  `/mnt/drive1` by hand before step 2, and the directory owned by the uid the
-  container runs as.
+- The directory must be created on the node by hand before the first sync;
+  Kubernetes does not create a `local` volume's path. Anything the old MinIO left in
+  `/mnt/drive1` sits beside it, unused, until someone removes it.
 - Deleting a photo must delete three files and a row; a crash between them leaves
   orphans. Nothing sweeps for them yet.
 - No versioning, no lifecycle rules, no replication. One disk (see Accepted risks).

@@ -41,7 +41,7 @@ browser
         in the same process:
               └── job pool ── thumbnail · display · exif, one row per step
 
-        on one volume (/mnt/drive1):
+        on one volume (/mnt/drive1/vault on the node, /data in the pod):
               ├── vault.db           SQLite
               ├── originals/         content-addressed by sha256, never modified
               ├── derived/           thumbnails and display copies, rebuildable
@@ -90,7 +90,7 @@ photo and one page that shows the flagged ones.
 
 ## Data
 
-Everything lives on one PersistentVolume backed by `/mnt/drive1` on the node.
+Everything lives on one PersistentVolume backed by `/mnt/drive1/vault` on the node.
 
 | What | Where | If lost |
 | --- | --- | --- |
