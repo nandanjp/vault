@@ -1,0 +1,80 @@
+# vault
+
+A personal photo library: batch-upload camera JPEGs, browse them fast, group them into
+albums and ten-photo moods, and publish a chosen few. Runs on a single-node k3s homelab,
+delivered continuously by Argo CD.
+
+## Roadmap
+
+Built lean, one deployable step at a time. The delivery pipeline comes before the
+features, so everything after step 2 lands through a mechanism already proven to
+work.
+
+- [ ] **1 — Walking skeleton.** A Hono server with a health endpoint and nothing else.
+      Boots with no environment, no required configuration.
+- [ ] **2 — CI/CD and infra.** Helm chart, Argo CD Application, image build that
+      pins its own tag, and the data volume on `/mnt/drive1`. Adds probes, graceful
+      shutdown and the rollout strategy. Proven by pushing a commit and reading the
+      SHA back off `/health`.
+- [ ] **3 — SPA shell.** Vite + React + TanStack Router, built in CI and served by the
+      same process. The Notion UI kit copied in; an empty app shell and a placeholder
+      landing page.
+- [ ] **4 — Owner login.** One password, a signed session cookie, and the guard every
+      write route sits behind.
+- [ ] **5 — Storage and upload endpoint.** SQLite schema and migrations, the
+      content-addressed store, `PUT /api/uploads/:sha256` with the 32 MB cap, and the
+      pre-flight hash check.
+- [ ] **6 — Processing pipeline.** Named steps per photo (thumbnail, display, EXIF),
+      resumed on boot, status over server-sent events, and the media routes that serve
+      derivatives.
+- [ ] **7 — Batch upload UI.** Drop a folder; a client queue with three in flight,
+      per-file progress and retry, duplicates skipped before they upload.
+- [ ] **8 — Library.** A virtualised timeline by taken date, the lightbox with EXIF,
+      favourites, delete.
+- [ ] **9 — Albums.** Ordered collections: create, add, reorder, cover.
+- [ ] **10 — Moods.** Collections capped at ten photos, with their own board layout.
+- [ ] **11 — Public landing page.** Mark a photo public; public photos appear on the
+      landing page, with link-preview tags injected server-side.
+- [ ] **12 — Backup.** A scheduled copy of the data volume off the node. Until this
+      lands, the library has one copy.
+
+### v1.1
+
+- [ ] **Tests.** Deferred by decision — see ADR-0012.
+- [ ] **GPU processing step.** Designed for, not built — see ADR-0011.
+
+## Endpoints
+
+| Method | Path            |
+| ------ | --------------- |
+| GET    | `/health`       |
+| GET    | `/health/live`  |
+| GET    | `/health/ready` |
+
+## Local development
+
+```bash
+npm install
+npm run dev
+curl localhost:8080/health
+```
+
+## Testing
+
+None in v1. Tests are the first item of v1.1 (ADR-0012).
+
+## Deployment
+
+Push to `main`. CI builds an immutable `sha-` tagged image and commits that tag into
+the chart; Argo CD syncs it and Kubernetes rolls it out behind readiness probes.
+Nothing is deployed by hand.
+
+`/health` reports the build it was compiled from, so a deploy is observable:
+
+```bash
+curl -s https://vault.nandan-hl.dev/health
+# {"status":"ok","version":"sha-a1b2c3d"}
+```
+
+Bootstrap and rollback are in [`DEPLOY.md`](./DEPLOY.md). Conventions live in
+[`CLAUDE.md`](./CLAUDE.md); architecture in [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
