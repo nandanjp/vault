@@ -10,7 +10,7 @@ Built lean, one deployable step at a time. The delivery pipeline comes before th
 features, so everything after step 2 lands through a mechanism already proven to
 work.
 
-- [ ] **1 — Walking skeleton.** A Hono server with a health endpoint and nothing else.
+- [x] **1 — Walking skeleton.** A Hono server with a health endpoint and nothing else.
       Boots with no environment, no required configuration.
 - [ ] **2 — CI/CD and infra.** Helm chart, Argo CD Application, image build that
       pins its own tag, and the data volume on `/mnt/drive1`. Adds probes, graceful
@@ -45,11 +45,9 @@ work.
 
 ## Endpoints
 
-| Method | Path            |
-| ------ | --------------- |
-| GET    | `/health`       |
-| GET    | `/health/live`  |
-| GET    | `/health/ready` |
+| Method | Path      |
+| ------ | --------- |
+| GET    | `/health` |
 
 ## Local development
 
