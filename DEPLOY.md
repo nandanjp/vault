@@ -9,9 +9,8 @@ writer and the volume is `ReadWriteOnce` (ADR-0004).
 
 ## Bootstrap — once, by hand
 
-**Status: not yet executed.** The machine this was written on has no kubeconfig and
-cannot reach `homelab` over SSH non-interactively, so nothing below has been run.
-Paste the real output in as each step is performed, including failures.
+Performed 2026-12-01 by hand; the first deploy was `sha-a6484db`, read back off
+`/health`. The output of the individual steps was not recorded here.
 
 Order matters: CI must pin a real image tag **before** the Application is applied, or
 the first sync pulls `sha-0000000` and sits in `ImagePullBackOff`.

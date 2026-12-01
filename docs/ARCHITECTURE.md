@@ -52,6 +52,13 @@ The React bundle is built in CI and served by the Hono process, so the SPA and t
 ship as one artifact and cannot version-skew. The SPA calls the API through Hono's
 typed client, importing the server's route types directly — no codegen.
 
+Hashed files under `/assets/` are served immutable for a year. `index.html` is
+revalidated on every request, because it is the only pointer to them. A missing
+asset is a 404 and never the SPA, so a tab left open across a deploy fails loudly
+when it asks for a chunk that no longer exists.
+
+The interface is Tailwind v4 over a copied Notion UI kit (ADR-0013).
+
 **Upload.** The browser hashes each file, asks which hashes the server already holds,
 and uploads the rest one file per request, three at a time. The server streams the
 body to `tmp/` while hashing it, rejects past 32 MB, verifies the hash against the URL
