@@ -1,5 +1,7 @@
 import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
+import { authRoutes } from "./auth/routes.ts";
+import { ownerOnly } from "./auth/session.ts";
 import { BUILD_VERSION } from "./config.ts";
 import { isReady } from "./readiness.ts";
 
@@ -7,6 +9,11 @@ export type AppOptions = {
   /** Where the built SPA lives, relative to cwd. Omitted when running from source. */
   staticRoot?: string;
 };
+
+// Chained, so the SPA's typed client can read the routes off this value.
+const api = new Hono().use("*", ownerOnly).route("/auth", authRoutes);
+
+export type Api = typeof api;
 
 export function createApp(options: AppOptions = {}): Hono {
   const app = new Hono();
@@ -21,6 +28,8 @@ export function createApp(options: AppOptions = {}): Hono {
   app.get("/health/ready", (c) =>
     isReady() ? c.json({ status: "ready" }) : c.json({ status: "draining" }, 503),
   );
+
+  app.route("/api", api);
 
   // Ahead of the static handler, so an unknown API path answers as an API
   // rather than being handed the SPA's index.html with a 200.
@@ -39,7 +48,11 @@ export function createApp(options: AppOptions = {}): Hono {
     );
     // A missing asset is a 404, not the SPA: a stale tab asking for a chunk
     // from the previous build must not be handed HTML to run as JavaScript.
-    app.all("/assets/*", (c) => c.notFound());
+    // Never cached: Cloudflare would otherwise hold a 404 for a script path.
+    app.all("/assets/*", (c) => {
+      c.header("Cache-Control", "no-store");
+      return c.notFound();
+    });
 
     // Revalidated every time: index.html is the only pointer to the hashed
     // assets, and a cached copy would pin a browser to an old build.

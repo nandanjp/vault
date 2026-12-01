@@ -11,6 +11,16 @@ ingress:
   # Single-level: the Cloudflare wildcard matches one label.
   host: vault.nandan-hl.dev
 
+env:
+  # Not derivable from the request; cloudflared forwards plain HTTP. Decides
+  # whether the session cookie is marked Secure.
+  publicScheme: https
+
+# Created out of band, never committed; see DEPLOY.md. Every key is optional,
+# so a missing secret leaves sign-in disabled instead of stopping the pod.
+secrets:
+  existingSecret: vault
+
 # The whole library: database, originals and derivatives (ADR-0005).
 storage:
   # The k3s node the data disk is attached to.

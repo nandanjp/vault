@@ -63,15 +63,41 @@ the first sync pulls `sha-0000000` and sits in `ImagePullBackOff`.
    `argocd-secret`, which is shared with every repository on this Argo CD: read the
    existing value, do not overwrite it.
 
-6. **Acceptance.** `/health` reports the pinned tag:
+6. **Owner sign-in** (from roadmap step 4). Two keys in one secret, created out of
+   band. The password is typed into the hashing script and never leaves the machine;
+   only its scrypt hash goes to the cluster.
+
+   ```sh
+   kubectl -n vault create secret generic vault \
+     --from-literal=owner-password-hash="$(npm run -s hash-password)" \
+     --from-literal=session-secret="$(openssl rand -base64 48)"
+   kubectl -n vault rollout restart deploy/vault
+   ```
+
+   The restart is required: env-injected secrets are read once at process start.
+   Until the secret exists the pod runs normally with sign-in disabled, and
+   `/api/auth/me` reports `"loginEnabled": false`.
+
+   To change the password or sign out everywhere later, `patch` one key — `create`
+   fails on an existing secret — and restart again:
+
+   ```sh
+   kubectl -n vault patch secret vault \
+     -p "{\"stringData\":{\"owner-password-hash\":\"$(npm run -s hash-password)\"}}"
+   kubectl -n vault patch secret vault \
+     -p "{\"stringData\":{\"session-secret\":\"$(openssl rand -base64 48)\"}}"
+   kubectl -n vault rollout restart deploy/vault
+   ```
+
+7. **Acceptance.** `/health` reports the pinned tag:
 
    ```sh
    curl -s https://vault.nandan-hl.dev/health
    ```
 
    Then push a commit to `main` that touches no chart or docs path and watch that
-   value change with no manual step. Step 2 is done when it does, and is ticked in
-   `README.md` then, not before.
+   value change with no manual step. Observed 2026-12-01: merging step 3 moved it
+   from `sha-a6484db` to `sha-2f135c5` with nothing done by hand.
 
 ## Rollback
 

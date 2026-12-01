@@ -32,6 +32,20 @@ spec:
               value: {{ .Values.service.port | quote }}
             - name: DATA_DIR
               value: {{ .Values.storage.mountPath | quote }}
+            - name: PUBLIC_SCHEME
+              value: {{ .Values.env.publicScheme | quote }}
+            - name: OWNER_PASSWORD_HASH
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.existingSecret }}
+                  key: owner-password-hash
+                  optional: true
+            - name: SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.existingSecret }}
+                  key: session-secret
+                  optional: true
           volumeMounts:
             - name: data
               mountPath: {{ .Values.storage.mountPath }}

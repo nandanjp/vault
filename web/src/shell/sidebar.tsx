@@ -1,6 +1,7 @@
-import { Link, useLocation } from "@tanstack/react-router";
-import { BookImage, ChevronsLeft, Heart, Images, Moon, Shapes, Sun } from "lucide-react";
+import { Link, useLocation, useRouter } from "@tanstack/react-router";
+import { BookImage, ChevronsLeft, Heart, Images, LogOut, Moon, Shapes, Sun, type LucideIcon } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
+import { useSignOut } from "@/lib/session.ts";
 import { useTheme } from "@/lib/theme.ts";
 import { SidebarFrame, type ShellControls } from "@/ui/app-shell.tsx";
 import { Button } from "@/ui/button.tsx";
@@ -22,10 +23,26 @@ function NavLink({ href, ...props }: ComponentPropsWithoutRef<"a">) {
   return <Link to={href} {...props} />;
 }
 
+function FooterAction({ icon: Icon, onClick, children }: { icon: LucideIcon; onClick: () => void; children: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex h-[30px] w-full items-center gap-1.5 rounded-control px-2 text-sm font-medium text-ink-secondary transition-colors duration-100 hover:bg-tint-hover"
+    >
+      <span className="flex size-5 items-center justify-center">
+        <Icon className="size-4" />
+      </span>
+      {children}
+    </button>
+  );
+}
+
 export function Sidebar({ closeSidebar }: ShellControls) {
   const { pathname } = useLocation();
+  const router = useRouter();
   const { theme, toggle } = useTheme();
-  const ThemeIcon = theme === "dark" ? Sun : Moon;
+  const signOut = useSignOut();
 
   return (
     <SidebarFrame
@@ -49,16 +66,14 @@ export function Sidebar({ closeSidebar }: ShellControls) {
         </>
       }
       footer={
-        <button
-          type="button"
-          onClick={toggle}
-          className="flex h-[30px] w-full items-center gap-1.5 rounded-control px-2 text-sm font-medium text-ink-secondary transition-colors duration-100 hover:bg-tint-hover"
-        >
-          <span className="flex size-5 items-center justify-center">
-            <ThemeIcon className="size-4" />
-          </span>
-          {theme === "dark" ? "Light mode" : "Dark mode"}
-        </button>
+        <>
+          <FooterAction icon={theme === "dark" ? Sun : Moon} onClick={toggle}>
+            {theme === "dark" ? "Light mode" : "Dark mode"}
+          </FooterAction>
+          <FooterAction icon={LogOut} onClick={() => signOut.mutate(undefined, { onSuccess: () => router.navigate({ to: "/" }) })}>
+            Sign out
+          </FooterAction>
+        </>
       }
     >
       <div className="mt-1">

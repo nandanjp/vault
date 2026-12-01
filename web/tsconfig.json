@@ -5,7 +5,8 @@
   "compilerOptions": {
     "target": "es2023",
     "lib": ["es2023", "dom", "dom.iterable"],
-    "types": ["vite/client"],
+    // "node" only because the typed API client imports the server's route types.
+    "types": ["vite/client", "node"],
     "module": "esnext",
     "moduleResolution": "bundler",
     "strict": true,

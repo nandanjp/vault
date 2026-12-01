@@ -27,6 +27,7 @@ browser
   └── Traefik (Cloudflare Tunnel, vault.nandan-hl.dev)
         └── vault ── Hono on Node, :8080
               ├── /api/auth/*        login · logout · me
+              ├── /api/*             owner only unless listed as public (ADR-0009)
               ├── /api/uploads/*     hash pre-check · PUT one file by sha256
               ├── /api/photos/*      list (cursor) · get · favourite · public · delete
               ├── /api/collections/* albums and moods · items · order · cover
