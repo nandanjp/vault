@@ -54,7 +54,7 @@ the first sync pulls `sha-0000000` and sits in `ImagePullBackOff`.
    kubectl -n vault get pv,pvc,pods
    ```
 
-   Argo CD is shared and installed by `../dramadive`. Never apply an `argocd-cm` or
+   Argo CD is shared with the other homelab apps and not installed from here. Never apply an `argocd-cm` or
    `argocd-cmd-params-cm` from here.
 
 5. **Webhook**, so a push syncs at once instead of on the poll interval. In the

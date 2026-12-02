@@ -95,7 +95,8 @@ and the single owner's session.
   no per-user anything. Adding a second user is a redesign, not a feature.
 - **An object store.** The filesystem is the store (ADR-0005).
 - **A message broker.** The photo row is the queue (ADR-0006).
-- **Argo CD configuration.** Shared and owned by `../dramadive`. This repo contributes
+- **Argo CD configuration.** Shared by every app on the homelab and owned by none of
+  their repos (the one that installed it was deleted on 2026-12-02). This repo contributes
   exactly one cluster object: its own `Application`.
 
 The tempting absorption is **the public side**. A landing page can grow into a
