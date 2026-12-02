@@ -86,8 +86,10 @@ and the single owner's session.
 
 - **Raw files.** JPEG in. `.ARW` would need LibRaw in the image and a development step;
   raws are developed before they get here.
-- **Editing.** No filters, crops or adjustments. The previous `transformer` service is
-  gone and not replaced.
+- **Editing.** No crops or adjustments, and nothing that changes a stored photo. The
+  previous `transformer` service is gone and not replaced. The image view can try a
+  look on a photo, but that is a CSS filter on the screen: it is not saved, not
+  applied to any file and not what a visitor sees.
 - **Video, reels, music.** Stories and the Spotify integration are removed outright.
 - **Multiple users.** There is one owner. No registration, no sharing with accounts,
   no per-user anything. Adding a second user is a redesign, not a feature.

@@ -88,3 +88,9 @@ The body font is the system stack and ships no bytes.
   to keep in step where the library alone was one.
 - Page titles use a new `text-display` size that scales with the window. The kit's
   `text-title` is no longer used for them.
+- **Looks are previews (2026-12-02).** The image view offers nine looks, each a CSS
+  filter built from the same six adjustments so one slider can turn any of them
+  down. They exist only on screen. Saving one would mean a new derivative or an
+  edited original, a processing step that reproduces the CSS exactly, and a decision
+  about what the front page shows; none of that is built. A look in the browser and
+  the same adjustments in an image library would not match pixel for pixel.

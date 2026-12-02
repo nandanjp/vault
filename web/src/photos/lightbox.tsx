@@ -19,6 +19,7 @@ import {
   RotateCw,
   Ruler,
   ScanSearch,
+  SlidersHorizontal,
   Timer,
   Trash2,
   X,
@@ -36,6 +37,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Tooltip } from "@/ui/tooltip.tsx";
 import { setActivePhoto } from "./active.ts";
 import { photoQuery, useDeletePhoto, useRetryPhoto, useSetFavourite, useSetPublic, type Photo } from "./api.ts";
+import { FilterStrip, lookCss } from "./filters.tsx";
 import { aspect, camera, dimensions, exposure, fileSize, lens, takenLabel, uploadedLabel, type Setting } from "./format.ts";
 
 const INFO_KEY = "lightbox-info";
@@ -230,6 +232,19 @@ export function Lightbox({
     });
   };
 
+  // Trying looks on the photo. Kept while stepping, so one look can be seen
+  // across several photos; forgotten when the strip is closed.
+  const [looks, setLooks] = useState(false);
+  const [look, setLook] = useState("original");
+  const [strength, setStrength] = useState(1);
+  const [comparing, setComparing] = useState(false);
+  const toggleLooks = () => {
+    setLooks((open) => !open);
+    setLook("original");
+    setStrength(1);
+    setComparing(false);
+  };
+
   const toggleFavourite = () => {
     if (photo !== undefined && photo.status === "ready") setFavourite.mutate({ id: photo.id, favourite: !photo.favourite });
   };
@@ -245,6 +260,7 @@ export function Lightbox({
       else if (event.key === "ArrowRight" && after !== undefined) onShow(after.id);
       else if (event.key === "f") toggleFavourite();
       else if (event.key === "i") toggleInfo();
+      else if (event.key === "e") toggleLooks();
       else if (event.key === "Backspace" || event.key === "Delete") setConfirming(true);
     };
     window.addEventListener("keydown", onKey);
@@ -341,6 +357,13 @@ export function Lightbox({
                     <Trash2 />
                   </Button>
                 </Tooltip>
+                {photo.status === "ready" && (
+                  <Tooltip content={looks ? "Stop trying looks" : "Try a look"} shortcut="E" side="bottom">
+                    <Button variant="ghost" size="icon" aria-label="Try a look" aria-pressed={looks} onClick={toggleLooks} className={looks ? "bg-tint-hover" : undefined}>
+                      <SlidersHorizontal />
+                    </Button>
+                  </Tooltip>
+                )}
                 <Tooltip content={info ? "Hide details" : "Show details"} shortcut="I" side="bottom">
                   <Button variant="ghost" size="icon" aria-label="Details" aria-pressed={info} onClick={toggleInfo} className={info ? "bg-tint-hover" : undefined}>
                     <PanelRight />
@@ -353,71 +376,80 @@ export function Lightbox({
           <div className="flex min-h-0 flex-1 flex-col md:flex-row">
             {/* A size container, so the photo can be told to be as large as
                 fits both ways while keeping its shape. */}
-            <div className="group relative flex min-h-0 min-w-0 flex-1 items-center justify-center p-3 [container-type:size] md:p-6">
-              {photo === undefined ? (
-                alone.isError && <p className="text-sm text-ink-secondary">This photo is no longer in the library.</p>
-              ) : photo.status === "ready" ? (
-                <img
-                  key={photo.id}
-                  src={`/media/${photo.id}/display`}
-                  alt={photo.filename}
-                  // The thumbnail, already in the cache from the grid, holds
-                  // the place while the larger copy arrives. The name pairs
-                  // this element with its tile for opening and closing.
-                  style={
-                    {
-                      width: `min(100cqw, calc(100cqh * ${aspect(photo)}))`,
-                      aspectRatio: aspect(photo),
-                      backgroundImage: `url(/media/${photo.id}/thumb)`,
-                      backgroundSize: "cover",
-                      viewTransitionName: "photo",
-                      "--from": from,
-                    } as CSSProperties
-                  }
-                  // Only a step slides in. The first photo arrives by growing
-                  // out of its tile, and must not also slide.
-                  className={cn("rounded-[6px] shadow-md", stepped && "animate-step-in")}
-                />
-              ) : (
-                <div className="max-w-xs text-center">
-                  <p className="text-sm text-ink">
-                    {photo.status === "failed" ? "This file could not be processed." : "Still being processed."}
-                  </p>
-                  {photo.status === "failed" && (
-                    <>
-                      <p className="mt-1 text-sm text-ink-secondary">The original is stored. It may be damaged; retry, or delete it.</p>
-                      <Button className="mt-4" onClick={() => retryPhoto.mutate(photo.id)} disabled={retryPhoto.isPending}>
-                        <RotateCw />
-                        Retry
-                      </Button>
-                    </>
-                  )}
-                </div>
-              )}
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              <div className="group relative flex min-h-0 min-w-0 flex-1 items-center justify-center p-3 [container-type:size] md:p-6">
+                {photo === undefined ? (
+                  alone.isError && <p className="text-sm text-ink-secondary">This photo is no longer in the library.</p>
+                ) : photo.status === "ready" ? (
+                  <img
+                    key={photo.id}
+                    src={`/media/${photo.id}/display`}
+                    alt={photo.filename}
+                    // The thumbnail, already in the cache from the grid, holds
+                    // the place while the larger copy arrives. The name pairs
+                    // this element with its tile for opening and closing.
+                    style={
+                      {
+                        width: `min(100cqw, calc(100cqh * ${aspect(photo)}))`,
+                        aspectRatio: aspect(photo),
+                        backgroundImage: `url(/media/${photo.id}/thumb)`,
+                        backgroundSize: "cover",
+                        viewTransitionName: "photo",
+                        "--from": from,
+                        // The look being tried, if any. Eased, so changing it
+                        // or dragging its strength reads as one photo changing.
+                        filter: looks && !comparing ? lookCss(look, strength) : "none",
+                      } as CSSProperties
+                    }
+                    // Only a step slides in. The first photo arrives by growing
+                    // out of its tile, and must not also slide.
+                    className={cn("rounded-[6px] shadow-md transition-[filter] duration-150 ease-out-notion", stepped && "animate-step-in")}
+                  />
+                ) : (
+                  <div className="max-w-xs text-center">
+                    <p className="text-sm text-ink">
+                      {photo.status === "failed" ? "This file could not be processed." : "Still being processed."}
+                    </p>
+                    {photo.status === "failed" && (
+                      <>
+                        <p className="mt-1 text-sm text-ink-secondary">The original is stored. It may be damaged; retry, or delete it.</p>
+                        <Button className="mt-4" onClick={() => retryPhoto.mutate(photo.id)} disabled={retryPhoto.isPending}>
+                          <RotateCw />
+                          Retry
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                )}
 
-              {before !== undefined && (
-                <Button
-                  variant="subtle"
-                  size="icon"
-                  aria-label="Previous photo"
-                  onClick={() => onShow(before.id)}
-                  className="affordance absolute top-1/2 left-3 -translate-y-1/2 rounded-full bg-surface-overlay shadow-sm hover:bg-surface-overlay max-md:opacity-100"
-                >
-                  <ChevronLeft />
-                </Button>
+                {before !== undefined && (
+                  <Button
+                    variant="subtle"
+                    size="icon"
+                    aria-label="Previous photo"
+                    onClick={() => onShow(before.id)}
+                    className="affordance absolute top-1/2 left-3 -translate-y-1/2 rounded-full bg-surface-overlay shadow-sm hover:bg-surface-overlay max-md:opacity-100"
+                  >
+                    <ChevronLeft />
+                  </Button>
+                )}
+                {after !== undefined && (
+                  <Button
+                    variant="subtle"
+                    size="icon"
+                    aria-label="Next photo"
+                    onClick={() => onShow(after.id)}
+                    className="affordance absolute top-1/2 right-3 -translate-y-1/2 rounded-full bg-surface-overlay shadow-sm hover:bg-surface-overlay max-md:opacity-100"
+                  >
+                    <ChevronRight />
+                  </Button>
+                )}
+              </div>
+
+              {looks && photo !== undefined && photo.status === "ready" && (
+                <FilterStrip photo={photo} look={look} strength={strength} onLook={setLook} onStrength={setStrength} onCompare={setComparing} />
               )}
-              {after !== undefined && (
-                <Button
-                  variant="subtle"
-                  size="icon"
-                  aria-label="Next photo"
-                  onClick={() => onShow(after.id)}
-                  className="affordance absolute top-1/2 right-3 -translate-y-1/2 rounded-full bg-surface-overlay shadow-sm hover:bg-surface-overlay max-md:opacity-100"
-                >
-                  <ChevronRight />
-                </Button>
-              )}
-            </div>
+              </div>
 
             {/* The details, built like the main sidebar: a sunken column that
                 slides its width open and shut, and is out of reach when shut. */}
