@@ -40,3 +40,9 @@ failed 24 MB upload is cheap to send again.
 - Three parallel uploads is a guess at what the home uplink and the tunnel handle
   well. It is a constant to tune, not a derived value.
 - Raw request bodies need `XMLHttpRequest` for progress events (ADR-0003).
+- A failed upload is retried twice by itself, and holds its place among the three
+  while it waits, so a dead connection stalls the batch instead of racing through it.
+  After a dropped connection the client asks whether the server kept the file before
+  sending it again, because the response may be the part that was lost.
+- The queue lives in the page. Closing the tab abandons whatever has not been sent;
+  dropping the same folder again skips what did arrive.

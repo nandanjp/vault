@@ -27,7 +27,7 @@ work.
 - [x] **6 — Processing pipeline.** Named steps per photo (thumbnail, display, EXIF),
       resumed on boot, status over server-sent events, and the media routes that serve
       derivatives.
-- [ ] **7 — Batch upload UI.** Drop a folder; a client queue with three in flight,
+- [x] **7 — Batch upload UI.** Drop a folder; a client queue with three in flight,
       per-file progress and retry, duplicates skipped before they upload.
 - [ ] **8 — Library.** A virtualised timeline by taken date, the lightbox with EXIF,
       favourites, delete.
