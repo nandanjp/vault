@@ -35,8 +35,9 @@ work.
 - [x] **10 — Moods.** Collections capped at ten photos, with their own board layout.
 - [x] **11 — Public landing page.** Mark a photo public; public photos appear on the
       landing page, with link-preview tags injected server-side.
-- [ ] **12 — Backup.** A scheduled copy of the data volume off the node. Until this
-      lands, the library has one copy.
+- **12 — Backup. Not being built.** Decided 2026-12-02: a scheduled copy of the data
+      volume does not matter to the owner for now. The library has one copy, on one
+      disk (see Accepted risks in `docs/ARCHITECTURE.md`).
 - [ ] **13 — Interface review.** One pass over the whole interface once every feature
       exists, for changes and additions that are easier to judge together. Known so far:
   - **Upload flow.** Uploading becomes a guided, animated modal: steps that transition

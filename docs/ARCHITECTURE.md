@@ -131,13 +131,15 @@ still occupies have not been checked.
 - **Public media URLs** (`/media/:id/display` for a public photo) are the one thing
   outsiders may link to or that a link preview may cache. Changing that path breaks
   links already shared.
-- **The on-disk layout** is a contract with the backup job (step 12) and with any
+- **The on-disk layout** is a contract with any backup that is ever added and with any
   future worker that reads originals directly (ADR-0011).
 
 ## Accepted risks
 
-- **One copy of the library until step 12.** A single disk, unreplicated, no backup.
-  Recorded as outstanding debt, not as solved.
+- **One copy of the library, and no backup.** A single disk, unreplicated. The backup
+  step was dropped on 2026-12-02 because it does not matter to the owner for now. A
+  failed disk, or a photo deleted by mistake, is a permanent loss unless the original
+  is still on the camera card or another machine.
 - **No tests in v1** (ADR-0012). Every step is verified by hand against the running
   service.
 - **Uploads round-trip through Cloudflare** even from the same LAN, so a 200-photo

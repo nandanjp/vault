@@ -126,4 +126,6 @@ the volume `Released`, and a `Released` volume does not rebind. To reuse it:
 kubectl patch pv vault-data --type json -p '[{"op":"remove","path":"/spec/claimRef"}]'
 ```
 
-There is no backup until roadmap step 12.
+There is no backup, by decision (2026-12-02). Everything in `/mnt/drive1/vault` exists
+once. If that changes, the database must be copied with `VACUUM INTO` or SQLite's
+backup API, not `cp`, because it is a live WAL database (ADR-0004).
