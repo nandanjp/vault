@@ -44,3 +44,6 @@ The body font is the system stack and ships no bytes.
   browser code has its own `web/tsconfig.json` and the type check runs twice.
 - As the library fills up the sketches disappear from view. The app's character then
   rests on the tokens and the type alone.
+- The lightbox is dark in both themes, by putting the `dark` class on its own root: a
+  photograph is judged against a dark surround. Anything it portals out, such as the
+  delete confirmation, has to carry the class too or it renders in the light theme.

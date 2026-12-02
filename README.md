@@ -29,8 +29,11 @@ work.
       derivatives.
 - [x] **7 — Batch upload UI.** Drop a folder; a client queue with three in flight,
       per-file progress and retry, duplicates skipped before they upload.
-- [ ] **8 — Library.** A virtualised timeline by taken date, the lightbox with EXIF,
+- [x] **8 — Library.** A virtualised timeline by taken date, the lightbox with EXIF,
       favourites, delete.
+- [ ] **8a — Upload flow.** Uploading becomes a guided, animated modal: steps that
+      transition from choosing files, through previews of what was chosen, to progress
+      and the result. Replaces the corner tray as the main way in.
 - [ ] **9 — Albums.** Ordered collections: create, add, reorder, cover.
 - [ ] **10 — Moods.** Collections capped at ten photos, with their own board layout.
 - [ ] **11 — Public landing page.** Mark a photo public; public photos appear on the
@@ -55,7 +58,10 @@ work.
 | POST   | `/api/auth/logout` | Clears it                                |
 | POST   | `/api/uploads/check` | `{ "hashes" }` → the ones not yet held |
 | PUT    | `/api/uploads/:sha256?filename=` | One JPEG as the raw body, 32 MiB at most |
+| GET    | `/api/photos?cursor=&limit=&favourite=true` | The timeline, newest first, a page at a time |
 | GET    | `/api/photos/:id` | Metadata, EXIF summary and processing status |
+| PATCH  | `/api/photos/:id` | `{ "favourite" }` |
+| DELETE | `/api/photos/:id` | Removes the row, the derivatives and the original |
 | POST   | `/api/photos/:id/retry` | Re-run a photo's failed steps |
 | GET    | `/api/events` | Server-sent events: a photo's status as it changes |
 | GET    | `/media/:id/thumb` | WebP, 400 px high |

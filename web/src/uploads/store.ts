@@ -203,6 +203,8 @@ async function upload(item: Item): Promise<void> {
     const photoId = outcome.body.id;
     if (outcome.body.duplicate === true) return set(item, { state: "duplicate", progress: 1, photoId, message: "Already in the library" });
     set(item, { state: "processing", progress: 1, photoId });
+    // A tile for it can appear now, as a placeholder until it is ready.
+    for (const listener of settledListeners) listener();
     // The event may have beaten the response here.
     return applyStatus(photoId, earlyStatus.get(photoId));
   }
@@ -234,6 +236,15 @@ function applyStatus(photoId: string, status: Status | undefined): void {
   earlyStatus.delete(photoId);
   if (item.state !== "processing") return;
   set(item, status === "ready" ? { state: "ready" } : { state: "failed", message: "Uploaded, but processing failed" });
+  for (const listener of settledListeners) listener();
+}
+
+const settledListeners = new Set<() => void>();
+
+/** Called when an uploaded photo finishes processing, so the library can show it. */
+export function onPhotoSettled(listener: () => void): () => void {
+  settledListeners.add(listener);
+  return () => settledListeners.delete(listener);
 }
 
 let stream: EventSource | undefined;
