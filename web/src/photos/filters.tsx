@@ -71,8 +71,8 @@ export function LooksPanel({
 }) {
   const changed = look !== "original";
   return (
-    <div className="flex h-full w-full flex-col overflow-y-auto p-4 md:w-80">
-      <ul role="radiogroup" aria-label="Looks" className="grid grid-cols-3 gap-1">
+    <div className="flex h-full w-full flex-col overflow-y-auto p-3 md:w-80">
+      <ul role="radiogroup" aria-label="Looks" className="grid grid-cols-3 gap-1.5">
         {LOOKS.map(({ id, name }) => (
           <li key={id}>
             <button
@@ -80,18 +80,20 @@ export function LooksPanel({
               role="radio"
               aria-checked={look === id}
               onClick={() => onLook(id)}
-              className="block w-full rounded-[8px] p-1 text-center outline-offset-0 transition-colors duration-100 hover:bg-tint-hover aria-checked:bg-accent-tint"
+              // Room between the highlight and the picture, so the selected look reads
+              // as a tile with a picture on it and not as a picture with a border.
+              className="block w-full rounded-[10px] px-2 pt-2 pb-1.5 text-center outline-offset-0 transition-colors duration-100 hover:bg-tint-hover aria-checked:bg-accent-tint"
             >
               <span className={cn("block aspect-square overflow-hidden rounded-[6px] shadow-xs", look === id && "shadow-[0_0_0_2px_var(--accent)]")}>
                 <img src={`/media/${photo.id}/thumb`} alt="" draggable={false} className="h-full w-full object-cover" style={{ filter: lookCss(id) }} />
               </span>
-              <span className={cn("mt-1 block truncate text-caption", look === id ? "font-medium text-accent-text" : "text-ink-secondary")}>{name}</span>
+              <span className={cn("mt-1.5 block truncate text-caption", look === id ? "font-medium text-accent-text" : "text-ink-secondary")}>{name}</span>
             </button>
           </li>
         ))}
       </ul>
 
-      <label className={cn("mt-5 block text-sm transition-colors duration-100", changed ? "text-ink-secondary" : "text-ink-disabled")}>
+      <label className={cn("mx-1 mt-5 block text-sm transition-colors duration-100", changed ? "text-ink-secondary" : "text-ink-disabled")}>
         <span className="flex items-baseline">
           <span className="flex-1">Strength</span>
           <span className="tabular-nums">{Math.round(strength * 100)}%</span>
@@ -120,13 +122,13 @@ export function LooksPanel({
         onPointerLeave={() => onCompare(false)}
         onKeyDown={(e) => (e.key === " " || e.key === "Enter") && onCompare(true)}
         onKeyUp={() => onCompare(false)}
-        className="mt-4 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-control bg-tint-hover px-3 text-sm font-medium text-ink transition-colors duration-100 select-none hover:bg-tint-active active:bg-tint-active disabled:text-ink-disabled"
+        className="mx-1 mt-4 inline-flex h-8 w-[calc(100%-0.5rem)] items-center justify-center gap-1.5 rounded-control bg-tint-hover px-3 text-sm font-medium text-ink transition-colors duration-100 select-none hover:bg-tint-active active:bg-tint-active disabled:text-ink-disabled"
       >
         <Eye className="size-4" />
         Hold for the original
       </button>
 
-      <p className="mt-4 text-caption text-ink-tertiary">A preview only. The photo itself is not changed and nothing is saved.</p>
+      <p className="mx-1 mt-4 text-caption text-ink-tertiary">A preview only. The photo itself is not changed and nothing is saved.</p>
     </div>
   );
 }
