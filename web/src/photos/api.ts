@@ -8,6 +8,9 @@ export type Filter = "all" | "favourites";
 
 /** Every cached list starts with this, so one call reaches all of them. */
 const LISTS = ["photos"] as const;
+// Albums hold photos too. Spelled out here, not imported, so the two modules
+// do not import each other.
+const COLLECTIONS = ["collections"] as const;
 
 export const photosQuery = (filter: Filter) =>
   infiniteQueryOptions({
@@ -38,8 +41,17 @@ export const photoQuery = (id: string) =>
 
 type Lists = InfiniteData<Page>;
 
-/** Rewrites one photo wherever a list has it; returning null drops it. */
+/** Rewrites one photo wherever a list or an album has it; returning null drops it. */
 function editEverywhere(queryClient: ReturnType<typeof useQueryClient>, id: string, edit: (photo: Photo) => Photo | null): void {
+  const rewrite = (photos: Photo[]): Photo[] =>
+    photos.flatMap((photo) => {
+      if (photo.id !== id) return [photo];
+      const edited = edit(photo);
+      return edited === null ? [] : [edited];
+    });
+  queryClient.setQueriesData<{ photos: Photo[] }>({ queryKey: [...COLLECTIONS, "detail"] }, (album) =>
+    album === undefined ? album : { ...album, photos: rewrite(album.photos) },
+  );
   queryClient.setQueriesData<Lists>({ queryKey: LISTS }, (data) =>
     data === undefined
       ? data
@@ -47,11 +59,7 @@ function editEverywhere(queryClient: ReturnType<typeof useQueryClient>, id: stri
           ...data,
           pages: data.pages.map((page) => ({
             ...page,
-            photos: page.photos.flatMap((photo) => {
-              if (photo.id !== id) return [photo];
-              const edited = edit(photo);
-              return edited === null ? [] : [edited];
-            }),
+            photos: rewrite(page.photos),
           })),
         },
   );
@@ -71,7 +79,7 @@ export function useSetFavourite() {
     },
     // Success or failure, the lists are re-read: the Favourites list gains or
     // loses a member, and a failed change is put back.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: LISTS }),
+    onSettled: () => Promise.all([queryClient.invalidateQueries({ queryKey: LISTS }), queryClient.invalidateQueries({ queryKey: COLLECTIONS })]),
   });
 }
 
@@ -85,7 +93,8 @@ export function useDeletePhoto() {
     onSuccess: (_data, id) => {
       editEverywhere(queryClient, id, () => null);
       queryClient.removeQueries({ queryKey: photoQuery(id).queryKey });
-      return queryClient.invalidateQueries({ queryKey: LISTS });
+      // An album may have lost a photo, a count and a cover.
+      return Promise.all([queryClient.invalidateQueries({ queryKey: LISTS }), queryClient.invalidateQueries({ queryKey: COLLECTIONS })]);
     },
   });
 }

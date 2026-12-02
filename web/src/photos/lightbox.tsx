@@ -1,10 +1,12 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Download, Heart, PanelRight, RotateCw, Trash2, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Download, FolderPlus, Heart, PanelRight, RotateCw, Trash2, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { albumsQuery, useAddToAlbum } from "@/collections/api.ts";
 import { cn } from "@/lib/utils.ts";
 import { Button } from "@/ui/button.tsx";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog.tsx";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/ui/dropdown-menu.tsx";
 import { Tooltip } from "@/ui/tooltip.tsx";
 import { photoQuery, useDeletePhoto, useRetryPhoto, useSetFavourite, type Photo } from "./api.ts";
 import { aspect, camera, dimensions, exposure, fileSize, lens, takenLabel, uploadedLabel } from "./format.ts";
@@ -49,10 +51,62 @@ function Info({ photo }: { photo: Photo }) {
   );
 }
 
+/* Where a photo can be filed. Adding is idempotent on the server, so a tick
+   here only records what was pressed while the menu has been open. */
+function AddToAlbum({ photo }: { photo: Photo }) {
+  const albums = useQuery(albumsQuery);
+  const add = useAddToAlbum();
+  const [added, setAdded] = useState<Set<string>>(new Set());
+  useEffect(() => setAdded(new Set()), [photo.id]);
+
+  return (
+    <DropdownMenu>
+      <Tooltip content="Add to an album" side="bottom">
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" aria-label="Add to an album">
+            <FolderPlus />
+          </Button>
+        </DropdownMenuTrigger>
+      </Tooltip>
+      {/* Portalled out of the sheet, so it has to be told it is dark too. */}
+      <DropdownMenuContent align="end" className="dark max-h-80 w-56 overflow-y-auto text-ink">
+        <DropdownMenuLabel>Add to an album</DropdownMenuLabel>
+        {albums.data?.length === 0 && <p className="px-2 py-1.5 text-sm text-ink-tertiary">No albums yet. Make one under Albums.</p>}
+        {albums.data?.map((album) => (
+          <DropdownMenuItem
+            key={album.id}
+            // Stays open, so one photo can go into several albums.
+            onSelect={(event) => {
+              event.preventDefault();
+              add.mutate({ id: album.id, photoIds: [photo.id] }, { onSuccess: () => setAdded((prev) => new Set(prev).add(album.id)) });
+            }}
+          >
+            <span className="min-w-0 flex-1 truncate">{album.title}</span>
+            {added.has(album.id) && <Check className="size-4 text-tag-green-ink" />}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 /* One photo at a time, as large as the window allows. Always dark, whatever
    the theme: a photograph is judged against a dark surround, and a white
    one flattens it. `photos` is the list behind it, in order, for stepping. */
-export function Lightbox({ id, photos, onShow, onClose }: { id: string; photos: Photo[]; onShow: (id: string) => void; onClose: () => void }) {
+export function Lightbox({
+  id,
+  photos,
+  onShow,
+  onClose,
+  actions,
+}: {
+  id: string;
+  photos: Photo[];
+  onShow: (id: string) => void;
+  onClose: () => void;
+  /** Extra buttons for the place it was opened from: an album's "remove", say. */
+  actions?: (photo: Photo) => ReactNode;
+}) {
   const index = photos.findIndex((p) => p.id === id);
   // Opened from a link to a photo the list has not paged in yet.
   const alone = useQuery({ ...photoQuery(id), enabled: index === -1 });
@@ -152,6 +206,8 @@ export function Lightbox({ id, photos, onShow, onClose }: { id: string; photos: 
                     </Button>
                   </Tooltip>
                 )}
+                {actions?.(photo)}
+                <AddToAlbum photo={photo} />
                 <Tooltip content="Download the original" side="bottom">
                   <Button asChild variant="ghost" size="icon">
                     <a href={`/media/${photo.id}/original`} aria-label="Download the original">

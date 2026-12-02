@@ -31,7 +31,7 @@ work.
       per-file progress and retry, duplicates skipped before they upload.
 - [x] **8 — Library.** A virtualised timeline by taken date, the lightbox with EXIF,
       favourites, delete.
-- [ ] **9 — Albums.** Ordered collections: create, add, reorder, cover.
+- [x] **9 — Albums.** Ordered collections: create, add, reorder, cover.
 - [ ] **10 — Moods.** Collections capped at ten photos, with their own board layout.
 - [ ] **11 — Public landing page.** Mark a photo public; public photos appear on the
       landing page, with link-preview tags injected server-side.
@@ -42,6 +42,10 @@ work.
   - **Upload flow.** Uploading becomes a guided, animated modal: steps that transition
     from choosing files, through previews of what was chosen, to progress and the
     result.
+  - **Selecting several photos in the library**, to add them to an album in one go.
+    Today it is one at a time from the lightbox, or the picker inside the album.
+  - **Reordering an album without a mouse.** Drag and drop does nothing on a touch
+    screen and has no keyboard equivalent.
 
 ### v1.1
 
@@ -64,6 +68,14 @@ work.
 | GET    | `/api/photos/:id` | Metadata, EXIF summary and processing status |
 | PATCH  | `/api/photos/:id` | `{ "favourite" }` |
 | DELETE | `/api/photos/:id` | Removes the row, the derivatives and the original |
+| GET    | `/api/collections?kind=album` | Albums, newest first, with count and cover |
+| POST   | `/api/collections` | `{ "kind", "title" }` |
+| GET    | `/api/collections/:id` | One album and its photos, in order |
+| PATCH  | `/api/collections/:id` | `{ "title", "description", "coverPhotoId" }`, any of them |
+| DELETE | `/api/collections/:id` | The album only; its photos stay |
+| POST   | `/api/collections/:id/photos` | `{ "photoIds" }`, appended in that order |
+| DELETE | `/api/collections/:id/photos` | `{ "photoIds" }` |
+| PUT    | `/api/collections/:id/order` | `{ "photoIds" }`, the whole order |
 | POST   | `/api/photos/:id/retry` | Re-run a photo's failed steps |
 | GET    | `/api/events` | Server-sent events: a photo's status as it changes |
 | GET    | `/media/:id/thumb` | WebP, 400 px high |

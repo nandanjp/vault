@@ -3,49 +3,9 @@ import { rm } from "node:fs/promises";
 import { Hono } from "hono";
 import { z } from "zod";
 import { db } from "../db/client.ts";
-import type { PhotoStatus } from "../events.ts";
 import { retryFailed } from "../pipeline/runner.ts";
+import { present, SELECT, type Row } from "./shape.ts";
 import { derivedDir, originalPath } from "../storage/store.ts";
-
-type Row = {
-  id: string;
-  sha256: string;
-  filename: string;
-  bytes: number;
-  width: number | null;
-  height: number | null;
-  taken_at: string | null;
-  sort_at: string;
-  exif: string | null;
-  favourite: number;
-  created_at: string;
-  failed: number;
-  pending: number;
-};
-
-// Status is read off the steps every time, never stored, so it cannot drift
-// from them (ADR-0006).
-const SELECT = `
-  SELECT p.id, p.sha256, p.filename, p.bytes, p.width, p.height, p.taken_at, p.sort_at, p.exif, p.favourite, p.created_at,
-    (SELECT COUNT(*) FROM photo_steps s WHERE s.photo_id = p.id AND s.status = 'failed') AS failed,
-    (SELECT COUNT(*) FROM photo_steps s WHERE s.photo_id = p.id AND s.status = 'pending') AS pending
-  FROM photos p`;
-
-const present = (row: Row) => ({
-  id: row.id,
-  filename: row.filename,
-  bytes: row.bytes,
-  width: row.width,
-  height: row.height,
-  /** The camera's wall clock, no zone; null if the file did not carry one. */
-  takenAt: row.taken_at,
-  /** Its place on the timeline: takenAt, or the upload time when that is missing. */
-  sortAt: row.sort_at,
-  exif: row.exif === null ? null : (JSON.parse(row.exif) as Record<string, string | number>),
-  favourite: row.favourite === 1,
-  uploadedAt: row.created_at,
-  status: (row.failed > 0 ? "failed" : row.pending > 0 ? "processing" : "ready") as PhotoStatus,
-});
 
 const find = (id: string) => db().prepare(`${SELECT} WHERE p.id = ?`).get(id) as Row | undefined;
 
