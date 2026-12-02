@@ -5,6 +5,8 @@ import type { ComponentPropsWithoutRef } from "react";
 import { albumsQuery, moodsQuery } from "@/collections/api.ts";
 import { useSignOut } from "@/lib/session.ts";
 import { useTheme } from "@/lib/theme.ts";
+import { ColourPicker } from "./colour-picker.tsx";
+import { Wordmark } from "./logo.tsx";
 import { SidebarFrame, type ShellControls } from "@/ui/app-shell.tsx";
 import { Button } from "@/ui/button.tsx";
 import { NavTree, type NavNode } from "@/ui/nav-tree.tsx";
@@ -66,8 +68,8 @@ export function Sidebar({ closeSidebar }: ShellControls) {
       label="Library"
       header={
         <>
-          <Link to="/" className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
-            vault
+          <Link to="/" className="min-w-0 flex-1 truncate text-sm">
+            <Wordmark />
           </Link>
           <Tooltip content="Close sidebar" shortcut="⌘\">
             <Button
@@ -84,6 +86,7 @@ export function Sidebar({ closeSidebar }: ShellControls) {
       }
       footer={
         <>
+          <ColourPicker />
           <FooterAction icon={theme === "dark" ? Sun : Moon} onClick={toggle}>
             {theme === "dark" ? "Light mode" : "Dark mode"}
           </FooterAction>

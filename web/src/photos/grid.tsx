@@ -1,6 +1,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Page, PageHeader } from "@/shell/page.tsx";
 import { photosQuery, type Filter, type Photo } from "./api.ts";
 import { GAP, layOut } from "./layout.ts";
 import { Tile } from "./tile.tsx";
@@ -76,15 +77,11 @@ export function PhotoGrid({
   }, [lastShown, lines.length, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
-    <div className="px-4 pt-8 pb-24 @4xl:px-8">
-      <header className="mb-2 px-1">
-        <h1 className="text-title text-ink">{title}</h1>
-        <p className="mt-1 text-ink-secondary">{total !== undefined && total > 0 ? photosWord(total) : lead}</p>
-        {note !== undefined && <p className="mt-2 max-w-2xl text-sm text-ink-tertiary">{note}</p>}
-      </header>
+    <Page>
+      <PageHeader title={title} lead={total !== undefined && total > 0 ? photosWord(total) : lead} note={note} />
 
       {query.isError ? (
-        <p className="mt-10 px-1 text-sm text-danger">The library could not be loaded. Reload the page to try again.</p>
+        <p className="mt-10 text-sm text-danger">The library could not be loaded. Reload the page to try again.</p>
       ) : query.isPending ? null : photos.length === 0 ? (
         empty
       ) : (
@@ -98,7 +95,7 @@ export function PhotoGrid({
                 style={{ height: row.size, transform: `translateY(${row.start - virtual.options.scrollMargin}px)` }}
               >
                 {line.kind === "month" ? (
-                  <h2 className="flex h-full items-end px-1 pb-2 text-h3 text-ink">{line.label}</h2>
+                  <h2 className="flex h-full items-end pb-2 text-h3 text-ink">{line.label}</h2>
                 ) : (
                   <div className="flex" style={{ gap: GAP }}>
                     {line.cells.map((cell) => (
@@ -113,6 +110,6 @@ export function PhotoGrid({
       )}
 
       {children(photos)}
-    </div>
+    </Page>
   );
 }

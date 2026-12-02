@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Images, Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { albumsQuery, useCreateCollection } from "@/collections/api.ts";
+import { Page, PageHeader } from "@/shell/page.tsx";
 import { RoughBox } from "@/sketch/rough.tsx";
 import { Button } from "@/ui/button.tsx";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog.tsx";
@@ -58,28 +59,28 @@ function Albums() {
   const [creating, setCreating] = useState(false);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-6 pt-8 pb-24 @4xl:px-12">
-      <header className="flex items-end gap-4">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-title text-ink">Albums</h1>
-          <p className="mt-1 text-ink-secondary">Photos grouped by a trip, a place or a day.</p>
-        </div>
-        <Button onClick={() => setCreating(true)}>
-          <Plus />
-          New album
-        </Button>
-      </header>
+    <Page>
+      <PageHeader
+        title="Albums"
+        lead="Photos grouped by a trip, a place or a day."
+        actions={
+          <Button onClick={() => setCreating(true)}>
+            <Plus />
+            New album
+          </Button>
+        }
+      />
 
       {albums.isError ? (
         <p className="mt-10 text-sm text-danger">The albums could not be loaded. Reload the page to try again.</p>
       ) : albums.isPending ? null : albums.data.length === 0 ? (
-        <RoughBox pen={{ seed: 37, stroke: "var(--ink-tertiary)", dashed: true }} className="mt-10">
+        <RoughBox pen={{ seed: 37, stroke: "var(--ink-tertiary)", dashed: true }} className="mt-2">
           <p className="px-6 py-16 text-center font-hand text-2xl text-ink-secondary">No albums yet. Start one with New album.</p>
         </RoughBox>
       ) : (
         // No cards: the cover is the object, and its name sits under it like
         // a label under a print.
-        <ul className="mt-8 grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-x-5 gap-y-8">
+        <ul className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-x-5 gap-y-8">
           {albums.data.map((album) => (
             <li key={album.id}>
               <Link to="/albums/$albumId" params={{ albumId: album.id }} className="group block outline-offset-4">
@@ -108,6 +109,6 @@ function Albums() {
       )}
 
       <NewAlbum open={creating} onOpenChange={setCreating} />
-    </div>
+    </Page>
   );
 }

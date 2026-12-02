@@ -3,6 +3,7 @@ import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-rout
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { sessionQuery, useSignIn } from "@/lib/session.ts";
+import { Logo } from "@/shell/logo.tsx";
 import { Button } from "@/ui/button.tsx";
 import { Field, Input } from "@/ui/input.tsx";
 
@@ -33,7 +34,8 @@ function Login() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-xs flex-col justify-center px-6 py-16">
-      <h1 className="text-h2 text-ink">Sign in</h1>
+      <Logo className="mb-5 size-9" />
+      <h1 className="text-h1 text-ink">Sign in</h1>
       <p className="mt-1 text-sm text-ink-secondary">The library is private. The photos on the front page are not.</p>
 
       {session.loginEnabled ? (

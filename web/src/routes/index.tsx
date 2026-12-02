@@ -5,6 +5,7 @@ import { sessionQuery } from "@/lib/session.ts";
 import { publicPhotosQuery } from "@/public/api.ts";
 import { PublicViewer } from "@/public/viewer.tsx";
 import { Wall } from "@/public/wall.tsx";
+import { Logo } from "@/shell/logo.tsx";
 import { RoughPaths } from "@/sketch/rough.tsx";
 
 export const Route = createFileRoute("/")({
@@ -24,8 +25,11 @@ function Header() {
   return (
     <header className="mx-auto flex w-full max-w-[1500px] items-baseline gap-4 px-1 pt-8 pb-8">
       <div className="min-w-0 flex-1">
-        <h1 className="text-title text-ink">vault</h1>
-        <p className="mt-1 text-ink-secondary">Photographs by Nandan Patel.</p>
+        <h1 className="flex items-center gap-3 text-display text-ink">
+          <Logo className="size-[0.8em]" />
+          vault
+        </h1>
+        <p className="mt-2 text-ink-secondary">Photographs by Nandan Patel.</p>
       </div>
       {/* Said once the answer is known, so it does not flip after loading. */}
       {session.data !== undefined && (

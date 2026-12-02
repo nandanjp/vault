@@ -13,6 +13,10 @@
         var stored = localStorage.getItem("theme");
         var dark = stored ? stored === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
         if (dark) document.documentElement.classList.add("dark");
+        // The colour theme, kept separately from light and dark. "paper" is
+        // the plain default and sets nothing.
+        var colour = localStorage.getItem("colour");
+        if (colour && colour !== "paper") document.documentElement.dataset.accent = colour;
       } catch (e) {}
     </script>
   </head>

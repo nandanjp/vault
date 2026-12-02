@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { Button } from "@/ui/button.tsx";
 import { monthCaption, type PublicPhoto } from "./api.ts";
 
-/* One public photograph, large, on a dark surround. A visitor's version of
+/* One public photograph, large, on the page's own surface. A visitor's version of
    the owner's lightbox: the picture, the month, and a way to the next one.
    No details, no actions. */
 export function PublicViewer({
@@ -45,7 +45,7 @@ export function PublicViewer({
             event.preventDefault();
             (event.currentTarget as HTMLElement).focus();
           }}
-          className="dark fixed inset-0 z-50 flex animate-fade-in flex-col bg-surface text-ink outline-none"
+          className="fixed inset-0 z-50 flex animate-fade-in flex-col bg-surface text-ink outline-none"
         >
           <DialogPrimitive.Title className="sr-only">Photograph{photo ? `, ${monthCaption(photo)}` : ""}</DialogPrimitive.Title>
           <header className="flex h-12 shrink-0 items-center gap-1 px-2">
@@ -77,7 +77,7 @@ export function PublicViewer({
                 size="icon"
                 aria-label="Previous photograph"
                 onClick={() => onShow(before.id)}
-                className="affordance absolute top-1/2 left-3 -translate-y-1/2 rounded-full bg-black/40 text-white backdrop-blur-sm hover:bg-black/60 max-md:opacity-100"
+                className="affordance absolute top-1/2 left-3 -translate-y-1/2 rounded-full bg-surface-overlay shadow-sm hover:bg-surface-overlay max-md:opacity-100"
               >
                 <ChevronLeft />
               </Button>
@@ -88,7 +88,7 @@ export function PublicViewer({
                 size="icon"
                 aria-label="Next photograph"
                 onClick={() => onShow(after.id)}
-                className="affordance absolute top-1/2 right-3 -translate-y-1/2 rounded-full bg-black/40 text-white backdrop-blur-sm hover:bg-black/60 max-md:opacity-100"
+                className="affordance absolute top-1/2 right-3 -translate-y-1/2 rounded-full bg-surface-overlay shadow-sm hover:bg-surface-overlay max-md:opacity-100"
               >
                 <ChevronRight />
               </Button>

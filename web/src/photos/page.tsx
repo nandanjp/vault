@@ -38,7 +38,7 @@ export function PhotoPage({
       lead={lead}
       note={note}
       empty={
-        <RoughBox pen={{ seed, stroke: "var(--ink-tertiary)", dashed: true }} className="mx-1 mt-8">
+        <RoughBox pen={{ seed, stroke: "var(--ink-tertiary)", dashed: true }} className="mt-2">
           <p className="px-6 py-16 text-center font-hand text-2xl text-ink-secondary">{emptyNote}</p>
         </RoughBox>
       }

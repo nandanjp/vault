@@ -38,21 +38,45 @@ work.
 - **12 — Backup. Not being built.** Decided 2026-12-02: a scheduled copy of the data
       volume does not matter to the owner for now. The library has one copy, on one
       disk (see Accepted risks in `docs/ARCHITECTURE.md`).
-- [ ] **13 — Interface review.** One pass over the whole interface once every feature
-      exists, for changes and additions that are easier to judge together. Known so far:
-  - **Upload flow.** Uploading becomes a guided, animated modal: steps that transition
-    from choosing files, through previews of what was chosen, to progress and the
-    result.
-  - **Selecting several photos in the library**, to add them to an album in one go.
-    Today it is one at a time from the lightbox, or the picker inside the album.
-  - **Reordering an album or a mood without a mouse.** Drag and drop does nothing on
-    a touch screen and has no keyboard equivalent.
-  - **Adding to a mood from the lightbox.** Its menu lists albums only.
-  - **Arranging the front page.** Public photos appear most recently published
-    first; there is no way to order them by hand or choose which lie on top of the
-    pile.
-  - **A mid-sized image for the front page's board.** It loads the 2048 px display
-    copy for every photo, because the thumbnail is too small for a wide column.
+- [ ] **13 — Interface review.** One pass over the whole interface now that every
+      feature exists, from the owner's notes of 2026-12-02 and the items collected
+      along the way. Taken in parts, each its own pull request:
+  - [x] **13a — Foundations.** Colour themes that tint the backgrounds, chosen in the
+        sidebar. Larger page titles. A logo beside the name. One page width across
+        every view. An image view that follows light and dark mode.
+  - [ ] **13b — Library and image view.**
+    - A photo that finishes uploading moves straight into the grid, with no
+      placeholder flashing at the top first.
+    - Photos animate as they load in, and opening one grows it out of its tile.
+    - Rows adapt to the screen: fewer, larger photos on a small one.
+    - Rounded corners and more space between thumbnails.
+    - A transition between one photo and the next.
+    - The details panel behaves like the main sidebar: animated, toggled by a
+      shortcut, with icons and colour instead of plain text.
+    - The main sidebar can be opened from the image view.
+  - [ ] **13c — Front page.**
+    - More colour.
+    - A short last row fills from the left, not the right.
+    - The board sits inside a page that feels like part of an application: spacing,
+      sections, something beyond the pictures.
+    - Arranging the photos by hand, and a mid-sized image so the board does not load
+      the largest copy of every photo.
+  - [ ] **13d — Favourites, albums and moods.**
+    - Favourites gets a layout of its own, not the library's.
+    - Albums show larger photos in a layout with some character, and are edited
+      with the form fields and inputs used in `endgame`.
+    - The mood board uses the room it has, on any screen.
+    - The mood preview no longer squashes its photos into a strip.
+    - Adding to a mood from the image view; reordering an album or a mood without a
+      mouse.
+  - [ ] **13e — Modals and the upload flow.**
+    - The dialog component is used for every task that interrupts: creating,
+      confirming, picking.
+    - Uploading becomes a guided, animated modal: steps that transition from choosing
+      files, through previews of what was chosen, to progress and the result.
+    - Selecting several photos in the library, to add them to an album in one go.
+  - [ ] **13f — Filter previews.** In the image view, try a preset on the photo and
+        watch it change live.
 
 ### v1.1
 
