@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Images, Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { albumsQuery, useCreateAlbum } from "@/collections/api.ts";
+import { albumsQuery, useCreateCollection } from "@/collections/api.ts";
 import { RoughBox } from "@/sketch/rough.tsx";
 import { Button } from "@/ui/button.tsx";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog.tsx";
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_app/albums/")({ component: Albums });
 
 function NewAlbum({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const navigate = useNavigate();
-  const create = useCreateAlbum();
+  const create = useCreateCollection("album");
   const [title, setTitle] = useState("");
 
   const submit = (event: FormEvent) => {

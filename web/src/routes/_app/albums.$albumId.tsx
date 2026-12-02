@@ -1,15 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { FolderMinus, ImageUp, Plus, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { z } from "zod";
 import { AlbumGrid } from "@/collections/album-grid.tsx";
-import { albumQuery, useAddToAlbum, useDeleteAlbum, useRemoveFromAlbum, useReorderAlbum, useUpdateAlbum, type AlbumDetail } from "@/collections/api.ts";
+import { collectionQuery, useAddToCollection, useDeleteCollection, useRemoveFromCollection, useReorderCollection, useUpdateCollection, type CollectionDetail } from "@/collections/api.ts";
 import { PhotoPicker } from "@/collections/picker.tsx";
 import { Lightbox } from "@/photos/lightbox.tsx";
 import { RoughBox } from "@/sketch/rough.tsx";
 import { Button } from "@/ui/button.tsx";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog.tsx";
+import { QuietField } from "@/ui/quiet-field.tsx";
 import { Tooltip } from "@/ui/tooltip.tsx";
 
 export const Route = createFileRoute("/_app/albums/$albumId")({
@@ -17,56 +18,13 @@ export const Route = createFileRoute("/_app/albums/$albumId")({
   component: AlbumPage,
 });
 
-/* A heading that is also its own editor: no box until it is focused, saved
-   when focus leaves or Enter is pressed, put back with Escape. */
-function QuietField({
-  value,
-  onSave,
-  label,
-  placeholder,
-  className,
-}: {
-  value: string;
-  onSave: (next: string) => void;
-  label: string;
-  placeholder?: string;
-  className: string;
-}) {
-  const [draft, setDraft] = useState(value);
-  useEffect(() => setDraft(value), [value]);
-
-  return (
-    <input
-      aria-label={label}
-      value={draft}
-      placeholder={placeholder}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={() => {
-        const next = draft.trim();
-        if (next !== value) onSave(next);
-        setDraft(next === "" && placeholder === undefined ? value : next);
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") e.currentTarget.blur();
-        if (e.key === "Escape") {
-          setDraft(value);
-          // After the state is back, so the blur saves nothing.
-          const input = e.currentTarget;
-          setTimeout(() => input.blur());
-        }
-      }}
-      className={`-mx-1.5 w-full truncate rounded-control bg-transparent px-1.5 outline-none placeholder:text-ink-tertiary hover:bg-tint-hover focus:bg-tint-hover ${className}`}
-    />
-  );
-}
-
-function Album({ album, open }: { album: AlbumDetail; open: string | undefined }) {
+function Album({ album, open }: { album: CollectionDetail; open: string | undefined }) {
   const navigate = useNavigate();
-  const update = useUpdateAlbum(album.id);
-  const remove = useRemoveFromAlbum(album.id);
-  const reorder = useReorderAlbum(album.id);
-  const add = useAddToAlbum();
-  const deleteAlbum = useDeleteAlbum(album.id, () => void navigate({ to: "/albums" }));
+  const update = useUpdateCollection(album.id);
+  const remove = useRemoveFromCollection(album.id);
+  const reorder = useReorderCollection(album.id);
+  const add = useAddToCollection();
+  const deleteAlbum = useDeleteCollection(album.id, () => void navigate({ to: "/albums" }));
   const [picking, setPicking] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -200,9 +158,10 @@ function Album({ album, open }: { album: AlbumDetail; open: string | undefined }
 function AlbumPage() {
   const { albumId } = Route.useParams();
   const { photo } = Route.useSearch();
-  const album = useQuery(albumQuery(albumId));
+  const album = useQuery(collectionQuery(albumId));
 
-  if (album.isError) {
+  // A mood's id under /albums would otherwise be drawn as an album.
+  if (album.isError || (album.data !== undefined && album.data.kind !== "album")) {
     return (
       <div className="px-6 pt-10">
         <p className="text-sm text-ink-secondary">This album does not exist. It may have been deleted.</p>

@@ -4,22 +4,27 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { db } from "../db/client.ts";
 import { present, SELECT, type Row } from "../photos/shape.ts";
+import { MOOD_LIMIT } from "./limits.ts";
 
 type CollectionRow = {
   id: string;
-  kind: "album";
+  kind: "album" | "mood";
   title: string;
   description: string;
   cover_photo_id: string | null;
   created_at: string;
   count: number;
   first_photo_id: string | null;
+  preview: string;
 };
 
 const COLLECTIONS = `
   SELECT c.id, c.kind, c.title, c.description, c.cover_photo_id, c.created_at,
     (SELECT COUNT(*) FROM collection_photos cp WHERE cp.collection_id = c.id) AS count,
-    (SELECT cp.photo_id FROM collection_photos cp WHERE cp.collection_id = c.id ORDER BY cp.position LIMIT 1) AS first_photo_id
+    (SELECT cp.photo_id FROM collection_photos cp WHERE cp.collection_id = c.id ORDER BY cp.position LIMIT 1) AS first_photo_id,
+    (SELECT json_group_array(photo_id) FROM (
+      SELECT cp.photo_id FROM collection_photos cp WHERE cp.collection_id = c.id ORDER BY cp.position LIMIT ${MOOD_LIMIT}
+    )) AS preview
   FROM collections c`;
 
 const summary = (row: CollectionRow) => ({
@@ -30,6 +35,8 @@ const summary = (row: CollectionRow) => ({
   count: row.count,
   /** The chosen cover, or the first photo when none is chosen; null only when empty. */
   coverPhotoId: row.cover_photo_id ?? row.first_photo_id,
+  /** Its first photos in order: enough to draw a whole mood without opening it. */
+  preview: JSON.parse(row.preview) as string[],
   createdAt: row.created_at,
 });
 
@@ -57,15 +64,16 @@ function transaction<T>(work: () => T): T {
 
 const title = z.string().trim().min(1).max(120);
 const photoIds = z.array(z.string().min(1).max(64)).min(1).max(2000);
+const kind = z.enum(["album", "mood"]);
 
 export const collectionRoutes = new Hono()
-  .get("/", zValidator("query", z.object({ kind: z.enum(["album"]) })), (c) => {
+  .get("/", zValidator("query", z.object({ kind })), (c) => {
     const rows = db()
       .prepare(`${COLLECTIONS} WHERE c.kind = ? ORDER BY c.created_at DESC`)
       .all(c.req.valid("query").kind) as CollectionRow[];
     return c.json({ collections: rows.map(summary) });
   })
-  .post("/", zValidator("json", z.object({ kind: z.enum(["album"]), title })), (c) => {
+  .post("/", zValidator("json", z.object({ kind, title })), (c) => {
     const body = c.req.valid("json");
     const id = randomBytes(9).toString("base64url");
     db().prepare("INSERT INTO collections (id, kind, title) VALUES (?, ?, ?)").run(id, body.kind, body.title);
@@ -110,7 +118,24 @@ export const collectionRoutes = new Hono()
   // Appends, in the order given. A photo already present keeps its place.
   .post("/:id/photos", zValidator("json", z.object({ photoIds })), (c) => {
     const id = c.req.param("id");
-    if (find(id) === undefined) return c.json({ error: "not found" }, 404);
+    const collection = find(id);
+    if (collection === undefined) return c.json({ error: "not found" }, 404);
+
+    if (collection.kind === "mood") {
+      // Counted the way the insert below will behave: real photos, each once,
+      // not already here. All or nothing, so a mood is never left part-added.
+      const wanted = [...new Set(c.req.valid("json").photoIds)];
+      const fresh = db()
+        .prepare(
+          `SELECT COUNT(*) AS n FROM photos WHERE id IN (SELECT value FROM json_each(?))
+           AND id NOT IN (SELECT photo_id FROM collection_photos WHERE collection_id = ?)`,
+        )
+        .get(JSON.stringify(wanted), id) as { n: number };
+      if (collection.count + fresh.n > MOOD_LIMIT) {
+        return c.json({ error: `a mood holds at most ${MOOD_LIMIT} photos` }, 422);
+      }
+    }
+
     transaction(() => {
       const last = db().prepare("SELECT COALESCE(MAX(position), 0) AS n FROM collection_photos WHERE collection_id = ?").get(id) as { n: number };
       // Through the photos table, so an id that does not exist adds nothing.

@@ -32,7 +32,7 @@ work.
 - [x] **8 — Library.** A virtualised timeline by taken date, the lightbox with EXIF,
       favourites, delete.
 - [x] **9 — Albums.** Ordered collections: create, add, reorder, cover.
-- [ ] **10 — Moods.** Collections capped at ten photos, with their own board layout.
+- [x] **10 — Moods.** Collections capped at ten photos, with their own board layout.
 - [ ] **11 — Public landing page.** Mark a photo public; public photos appear on the
       landing page, with link-preview tags injected server-side.
 - [ ] **12 — Backup.** A scheduled copy of the data volume off the node. Until this
@@ -44,8 +44,9 @@ work.
     result.
   - **Selecting several photos in the library**, to add them to an album in one go.
     Today it is one at a time from the lightbox, or the picker inside the album.
-  - **Reordering an album without a mouse.** Drag and drop does nothing on a touch
-    screen and has no keyboard equivalent.
+  - **Reordering an album or a mood without a mouse.** Drag and drop does nothing on
+    a touch screen and has no keyboard equivalent.
+  - **Adding to a mood from the lightbox.** Its menu lists albums only.
 
 ### v1.1
 
@@ -68,12 +69,12 @@ work.
 | GET    | `/api/photos/:id` | Metadata, EXIF summary and processing status |
 | PATCH  | `/api/photos/:id` | `{ "favourite" }` |
 | DELETE | `/api/photos/:id` | Removes the row, the derivatives and the original |
-| GET    | `/api/collections?kind=album` | Albums, newest first, with count and cover |
+| GET    | `/api/collections?kind=album\|mood` | Albums or moods, newest first, with count, cover and first photos |
 | POST   | `/api/collections` | `{ "kind", "title" }` |
 | GET    | `/api/collections/:id` | One album and its photos, in order |
 | PATCH  | `/api/collections/:id` | `{ "title", "description", "coverPhotoId" }`, any of them |
 | DELETE | `/api/collections/:id` | The album only; its photos stay |
-| POST   | `/api/collections/:id/photos` | `{ "photoIds" }`, appended in that order |
+| POST   | `/api/collections/:id/photos` | `{ "photoIds" }`, appended in that order; 422 past a mood's ten |
 | DELETE | `/api/collections/:id/photos` | `{ "photoIds" }` |
 | PUT    | `/api/collections/:id/order` | `{ "photoIds" }`, the whole order |
 | POST   | `/api/photos/:id/retry` | Re-run a photo's failed steps |
