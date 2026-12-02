@@ -44,12 +44,12 @@ function Albums() {
                 <div className="relative aspect-[4/3]">
                   <span
                     aria-hidden
-                    className="absolute inset-0 rounded-[14px] bg-surface-raised shadow-sm transition-transform duration-200 ease-out-notion group-hover:rotate-[5deg]"
+                    className="absolute inset-0 rounded-[14px] bg-surface-overlay shadow-md transition-transform duration-200 ease-out-notion group-hover:rotate-[5deg]"
                     style={{ transform: `rotate(${index % 2 === 0 ? 3.2 : -3.2}deg) translateY(2px)` }}
                   />
                   <span
                     aria-hidden
-                    className="absolute inset-0 rounded-[14px] bg-surface-raised shadow-sm transition-transform duration-200 ease-out-notion group-hover:-rotate-[3deg]"
+                    className="absolute inset-0 rounded-[14px] bg-surface-overlay shadow-md transition-transform duration-200 ease-out-notion group-hover:-rotate-[3deg]"
                     style={{ transform: `rotate(${index % 2 === 0 ? -1.8 : 1.8}deg)` }}
                   />
                   <div className="relative h-full overflow-hidden rounded-[14px] bg-surface-sunken shadow-md transition-transform duration-200 ease-out-notion group-hover:-translate-y-1">

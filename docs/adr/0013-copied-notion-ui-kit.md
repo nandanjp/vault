@@ -97,3 +97,11 @@ The body font is the system stack and ships no bytes.
   edited original, a processing step that reproduces the CSS exactly, and a decision
   about what the front page shows; none of that is built. A look in the browser and
   the same adjustments in an image library would not match pixel for pixel.
+- **Tooltips follow the theme (2026-12-02).** The kit draws a tooltip as a dark chip
+  in both modes, to raise contrast. Here it is the overlay surface with the theme's
+  ink, so it is light in light mode and takes the colour theme. Another divergence
+  from the kit to re-apply if the component is re-copied.
+- A sweep of every screen in both modes found two places where a surface token was
+  the wrong tool: in dark mode `surface-raised` and `surface-sunken` are the same
+  colour, so one drawn on the other vanishes. Where something has to show against
+  whatever is under it, a tint (`tint-active`) or the overlay surface is used.

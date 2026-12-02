@@ -142,7 +142,9 @@ export function MiniBoard({ photoIds }: { photoIds: string[] }) {
       {PLACES.map((place, index) => {
         const id = photoIds[index];
         return (
-          <div key={index} className={cn(place, "overflow-hidden rounded-[5px] bg-surface-sunken")}>
+          // A tint, not a surface: it has to show against the card in dark mode too,
+          // where the sunken surface and the card are the same colour.
+          <div key={index} className={cn(place, "overflow-hidden rounded-[5px] bg-tint-active")}>
             {id !== undefined && <img src={`/media/${id}/thumb`} alt="" loading="lazy" className="h-full w-full object-cover" />}
           </div>
         );

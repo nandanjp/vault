@@ -138,7 +138,7 @@ function Sending({ uploads }: { uploads: Upload[] }) {
                 <span
                   className={cn(
                     "absolute top-1.5 right-1.5 flex size-6 animate-scale-in items-center justify-center rounded-full shadow-sm",
-                    state === "ready" ? "bg-tag-green-ink text-white" : "bg-white/85 text-ink-secondary",
+                    state === "ready" ? "bg-tag-green-ink text-white" : "bg-surface-overlay text-ink-secondary",
                   )}
                 >
                   {state === "ready" ? <Check className="size-3.5" /> : <CopyCheck className="size-3.5" />}
