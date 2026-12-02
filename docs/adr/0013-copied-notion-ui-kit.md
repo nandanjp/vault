@@ -105,3 +105,13 @@ The body font is the system stack and ships no bytes.
   the wrong tool: in dark mode `surface-raised` and `surface-sunken` are the same
   colour, so one drawn on the other vanishes. Where something has to show against
   whatever is under it, a tint (`tint-active`) or the overlay surface is used.
+- **Copied back to the kit on 2026-12-02**, in generalised form: `Image` (blur-up),
+  `ImageCard`, `ImageViewer`, `StepDialog` and `Stepper`, `SelectionBar` and
+  `useSelection`, `Segmented`, `Page` and `PageHeader`, `FilePreview`, the row and
+  column layouts, the shared view-transition store, the colour wash, the display
+  title size, the step-in animation, the theme-following tooltip, and the shell's
+  `--sidebar-w` and `toggleSidebar()`. The kit's versions are not the ones this app
+  runs: they take plain props where these read this app's photos and router, and
+  nothing checks that the two agree. Left here on purpose: the pile that settles
+  into a board, the mood board, the upload queue, the looks, and the album stacks.
+  The kit's `STATE.md` has the list.
