@@ -44,5 +44,11 @@ failed 24 MB upload is cheap to send again.
   while it waits, so a dead connection stalls the batch instead of racing through it.
   After a dropped connection the client asks whether the server kept the file before
   sending it again, because the response may be the part that was lost.
+- **Uploading is a dialog of four steps (2026-12-02):** choose, review, upload,
+  done. Nothing is sent until the files have been looked over, which is a press more
+  than dropping and walking away. Previews are decoded straight to a few hundred
+  pixels, two at a time and only when scrolled into view, because a folder of 24 MP
+  files decoded whole would stall the tab. Closing the dialog mid-upload hands the
+  report to the corner tray; the upload itself is unaffected.
 - The queue lives in the page. Closing the tab abandons whatever has not been sent;
   dropping the same folder again skips what did arrive.

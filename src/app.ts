@@ -10,7 +10,7 @@ import { mediaRoutes } from "./media/routes.ts";
 import { eventRoutes } from "./photos/events.ts";
 import { photoRoutes } from "./photos/routes.ts";
 import { REQUIRED_ONLY } from "./pipeline/required.ts";
-import { publicRoutes } from "./public/routes.ts";
+import { publicRoutes, WALL_ORDER } from "./public/routes.ts";
 import { isReady } from "./readiness.ts";
 import { uploadRoutes } from "./uploads/routes.ts";
 
@@ -46,7 +46,7 @@ function previewTags(photoId: string | undefined, host: string | undefined): str
     (photoId === undefined
       ? undefined
       : (db().prepare(`SELECT p.id, p.width, p.height FROM photos p WHERE p.id = ? AND ${ready}`).get(photoId) as PreviewRow | undefined)) ??
-    (db().prepare(`SELECT p.id, p.width, p.height FROM photos p WHERE ${ready} ORDER BY p.published_at DESC LIMIT 1`).get() as PreviewRow | undefined);
+    (db().prepare(`SELECT p.id, p.width, p.height FROM photos p WHERE ${ready} ORDER BY ${WALL_ORDER} LIMIT 1`).get() as PreviewRow | undefined);
 
   const tags: [string, string][] = [
     ["og:type", "website"],

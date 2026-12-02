@@ -2,7 +2,12 @@ import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { RoughBox } from "@/sketch/rough.tsx";
 import type { Filter } from "./api.ts";
+import { CheckCheck } from "lucide-react";
+import { useRef } from "react";
+import { Button } from "@/ui/button.tsx";
+import type { Photo } from "./api.ts";
 import { PhotoGrid } from "./grid.tsx";
+import { SelectionBar, useSelection } from "./selection.tsx";
 import { Lightbox } from "./lightbox.tsx";
 
 /* A timeline and the lightbox over it, shared by Library and Favourites.
@@ -33,6 +38,10 @@ export function PhotoPage({
   const show = (id: string) => void navigate({ to: ".", search: (prev) => ({ ...prev, photo: id }), replace: true });
   const close = () => void navigate({ to: ".", search: (prev) => ({ ...prev, photo: undefined }), viewTransition: true });
 
+  // The grid owns the photos; the selection needs their order for Shift.
+  const order = useRef<string[]>([]);
+  const { selection, start, stop } = useSelection(order.current);
+
   return (
     <PhotoGrid
       filter={filter}
@@ -40,13 +49,28 @@ export function PhotoPage({
       title={title}
       lead={lead}
       note={note}
+      selection={selection}
+      actions={(photos: Photo[]) => {
+        order.current = photos.map((p) => p.id);
+        return (
+          <Button onClick={selection === null ? start : stop} className={selection !== null ? "bg-tint-active" : undefined}>
+            <CheckCheck />
+            {selection === null ? "Select" : "Done"}
+          </Button>
+        );
+      }}
       empty={
         <RoughBox pen={{ seed, stroke: "var(--ink-tertiary)", dashed: true }} className="mt-2">
           <p className="px-6 py-16 text-center font-hand text-2xl text-ink-secondary">{emptyNote}</p>
         </RoughBox>
       }
     >
-      {(photos) => open !== undefined && <Lightbox id={open} photos={photos} onShow={show} onClose={close} />}
+      {(photos) => (
+        <>
+          {open !== undefined && <Lightbox id={open} photos={photos} onShow={show} onClose={close} />}
+          {selection !== null && <SelectionBar selection={selection} onDone={stop} />}
+        </>
+      )}
     </PhotoGrid>
   );
 }

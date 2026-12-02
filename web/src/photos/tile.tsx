@@ -1,14 +1,18 @@
 import { Link, useSearch } from "@tanstack/react-router";
-import { CircleAlert, Globe, Heart } from "lucide-react";
+import { Check, CircleAlert, Globe, Heart } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils.ts";
 import { setActivePhoto, useActivePhoto } from "./active.ts";
 import { useSetFavourite, type Photo } from "./api.ts";
+import type { Selection } from "./selection.tsx";
 
 /* One photo in the grid. The image is the whole tile; the only control is
    the heart, which stays out of sight until the tile is hovered or focused
    unless the photo is already a favourite. */
-export function Tile({ photo, width, height }: { photo: Photo; width: number; height: number }) {
+export function Tile({ photo, width, height, selection }: { photo: Photo; width: number; height: number; selection?: Selection | null }) {
+  // While photos are being picked, a press picks; it does not open.
+  const picking = selection !== undefined && selection !== null;
+  const picked = picking && selection.ids.has(photo.id);
   const setFavourite = useSetFavourite();
   // Shown as it arrives: a photo fades in over its placeholder once loaded.
   // One already in the cache is shown at once, so scrolling back up does not
@@ -22,7 +26,33 @@ export function Tile({ photo, width, height }: { photo: Photo; width: number; he
   const paired = active === photo.id && !viewing;
 
   return (
-    <div className="group relative shrink-0 overflow-hidden rounded-[10px] bg-surface-sunken" style={{ width, height }}>
+    <div
+      className={cn(
+        "group relative shrink-0 overflow-hidden rounded-[10px] bg-surface-sunken transition-[scale,box-shadow] duration-150 ease-out-notion",
+        picked && "scale-[0.94] shadow-[0_0_0_3px_var(--accent)]",
+      )}
+      style={{ width, height }}
+      onClickCapture={
+        picking
+          ? (event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              selection.toggle(photo.id, event.shiftKey);
+            }
+          : undefined
+      }
+    >
+      {picking && (
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute top-2 left-2 z-10 flex size-6 items-center justify-center rounded-full shadow-sm transition-colors duration-100",
+            picked ? "bg-accent text-accent-ink" : "bg-white/70 text-transparent backdrop-blur-sm",
+          )}
+        >
+          <Check className="size-4" />
+        </span>
+      )}
       <Link
         to="."
         search={(prev) => ({ ...prev, photo: photo.id })}
@@ -30,7 +60,8 @@ export function Tile({ photo, width, height }: { photo: Photo; width: number; he
         // picture already has this tile marked.
         onClick={() => setActivePhoto(photo.id)}
         viewTransition
-        aria-label={`Open ${photo.filename}`}
+        aria-label={picking ? `${picked ? "Unselect" : "Select"} ${photo.filename}` : `Open ${photo.filename}`}
+        aria-pressed={picking ? picked : undefined}
         // Dragging is the album grid's business, done on its own wrapper.
         draggable={false}
         className="block h-full w-full rounded-[10px] outline-offset-[-2px]"
@@ -72,7 +103,7 @@ export function Tile({ photo, width, height }: { photo: Photo; width: number; he
         </span>
       )}
 
-      {photo.status === "ready" && (
+      {photo.status === "ready" && !picking && (
         <button
           type="button"
           aria-label={photo.favourite ? `Remove ${photo.filename} from favourites` : `Add ${photo.filename} to favourites`}

@@ -1,14 +1,19 @@
-import { addFiles } from "./store.ts";
-
-/** The system file dialog. Built on demand: nothing in the page needs to own an <input>. */
-export function pickFiles(): void {
+/** The system dialog for files, or for a whole folder. Built on demand: nothing in the page needs to own an <input>. */
+export function pickFiles(onPicked: (files: File[]) => void, folder = false): void {
   const input = document.createElement("input");
   input.type = "file";
   input.multiple = true;
-  input.accept = "image/jpeg";
-  input.onchange = () => addFiles([...(input.files ?? [])]);
+  if (folder) input.webkitdirectory = true;
+  else input.accept = "image/jpeg";
+  input.onchange = () => {
+    const files = [...(input.files ?? [])];
+    // A folder brings everything in it; only the photos are wanted.
+    onPicked(sorted(folder ? files.filter((file) => file.type === "image/jpeg") : files));
+  };
   input.click();
 }
+
+const sorted = (files: File[]): File[] => files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 
 const fileOf = (entry: FileSystemFileEntry): Promise<File> => new Promise((resolve, reject) => entry.file(resolve, reject));
 
@@ -42,8 +47,8 @@ export async function filesFromDrop(data: DataTransfer): Promise<File[]> {
   for (const { entry, file } of dropped) {
     if (entry?.isDirectory) await walk(entry, files);
     // A file dropped by name is kept even if it is the wrong type, so the
-    // tray can say why it was turned away.
+    // review step can say why it will be skipped.
     else if (file !== null) files.push(file);
   }
-  return files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  return sorted(files);
 }

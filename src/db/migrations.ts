@@ -75,4 +75,9 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE photos ADD COLUMN published_at TEXT;
   CREATE INDEX photos_public ON photos (published_at DESC, id DESC) WHERE public = 1;
   `,
+  `
+  -- The owner's own order for the front page. Null until it has been arranged
+  -- by hand; a photo made public afterwards has none and goes first.
+  ALTER TABLE photos ADD COLUMN public_position INTEGER;
+  `,
 ];

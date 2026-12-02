@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { db } from "../db/client.ts";
 import { REQUIRED_ONLY } from "../pipeline/required.ts";
+import { WALL_ORDER } from "../public/routes.ts";
 import { retryFailed } from "../pipeline/runner.ts";
 import { present, SELECT, type Row } from "./shape.ts";
 import { derivedDir, originalPath } from "../storage/store.ts";
@@ -48,6 +49,28 @@ export const photoRoutes = new Hono()
       total: total.n,
     });
   })
+  // The front page as the owner arranges it: every public photo, in the order
+  // visitors see. Registered ahead of "/:id", which would otherwise take it.
+  .get("/front-page", (c) => {
+    const rows = db().prepare(`${SELECT} WHERE p.public = 1 ORDER BY ${WALL_ORDER}`).all() as Row[];
+    return c.json({ photos: rows.map(present) });
+  })
+  // The whole order at once. Ids that are not public are ignored; a public
+  // photo left out keeps no place and so goes to the front.
+  .put("/front-page/order", zValidator("json", z.object({ photoIds: z.array(z.string().min(1).max(64)).max(2000) })), (c) => {
+    db().exec("BEGIN IMMEDIATE");
+    try {
+      db().exec("UPDATE photos SET public_position = NULL WHERE public_position IS NOT NULL");
+      const place = db().prepare("UPDATE photos SET public_position = ? WHERE id = ? AND public = 1");
+      c.req.valid("json").photoIds.forEach((id, index) => place.run(index + 1, id));
+      db().exec("COMMIT");
+    } catch (error) {
+      db().exec("ROLLBACK");
+      throw error;
+    }
+    const rows = db().prepare(`${SELECT} WHERE p.public = 1 ORDER BY ${WALL_ORDER}`).all() as Row[];
+    return c.json({ photos: rows.map(present) });
+  })
   .get("/:id", (c) => {
     const row = find(c.req.param("id"));
     return row === undefined ? c.json({ error: "not found" }, 404) : c.json(present(row));
@@ -63,7 +86,9 @@ export const photoRoutes = new Hono()
       db()
         .prepare(
           `UPDATE photos SET public = ?1,
-             published_at = CASE WHEN ?1 = 1 AND public = 0 THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE published_at END
+             published_at = CASE WHEN ?1 = 1 AND public = 0 THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE published_at END,
+             -- Taken off the front page, it gives up its place there.
+             public_position = CASE WHEN ?1 = 1 THEN public_position ELSE NULL END
            WHERE id = ?2`,
         )
         .run(body.public ? 1 : 0, id);
