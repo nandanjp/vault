@@ -16,7 +16,7 @@ them is the mood — ten photos that follow a theme.
   database does not.
 - A photo may be in any number of collections.
 - **Favourite is a column on the photo.** With one owner, the join table had nothing
-  to join.
+  to join. It arrived with the library in step 8, ahead of collections.
 
 ## Consequences
 

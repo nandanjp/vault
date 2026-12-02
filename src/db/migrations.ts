@@ -35,4 +35,14 @@ export const MIGRATIONS: string[] = [
 
   CREATE INDEX photo_steps_unfinished ON photo_steps (status) WHERE status <> 'done';
   `,
+  `
+  ALTER TABLE photos ADD COLUMN favourite INTEGER NOT NULL DEFAULT 0;
+
+  -- Where a photo sits on the timeline: when it was taken, or when it arrived
+  -- if the camera did not say. Virtual, because SQLite cannot add a stored
+  -- generated column to an existing table; the index is what makes it cheap.
+  ALTER TABLE photos ADD COLUMN sort_at TEXT GENERATED ALWAYS AS (COALESCE(taken_at, substr(created_at, 1, 19))) VIRTUAL;
+  CREATE INDEX photos_timeline ON photos (sort_at DESC, id DESC);
+  CREATE INDEX photos_favourites ON photos (sort_at DESC, id DESC) WHERE favourite = 1;
+  `,
 ];

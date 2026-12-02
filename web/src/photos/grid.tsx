@@ -1,0 +1,114 @@
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { photosQuery, type Filter, type Photo } from "./api.ts";
+import { GAP, layOut } from "./layout.ts";
+import { Tile } from "./tile.tsx";
+
+const photosWord = (n: number): string => `${n.toLocaleString()} photo${n === 1 ? "" : "s"}`;
+
+/* The timeline: every photo, newest first, under the month it was taken.
+   Only the rows near the viewport exist in the page, so a library of
+   thousands scrolls like one of dozens. */
+export function PhotoGrid({
+  filter,
+  title,
+  lead,
+  empty,
+  children,
+}: {
+  filter: Filter;
+  title: string;
+  lead: string;
+  /** Shown in place of the grid when there is nothing to show. */
+  empty: ReactNode;
+  /** The lightbox; handed the loaded photos so it can step through them. */
+  children: (photos: Photo[]) => ReactNode;
+}) {
+  const query = useInfiniteQuery(photosQuery(filter));
+  const photos = useMemo(() => query.data?.pages.flatMap((page) => page.photos) ?? [], [query.data]);
+  const total = query.data?.pages[0]?.total;
+
+  const list = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  // The shell's <main> is what scrolls; the list sits some way down inside it.
+  const [scroller, setScroller] = useState<HTMLElement | null>(null);
+  const [offset, setOffset] = useState(0);
+
+  useLayoutEffect(() => {
+    const el = list.current;
+    if (el === null) return;
+    const main = el.closest("main");
+    setScroller(main);
+    const measure = () => {
+      setWidth(el.clientWidth);
+      if (main !== null) setOffset(el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [photos.length === 0]);
+
+  // Shorter rows on a phone, or two photos would fill the screen.
+  const lines = useMemo(() => layOut(photos, width, width < 640 ? 130 : 220), [photos, width]);
+
+  const virtual = useVirtualizer({
+    count: lines.length,
+    getScrollElement: () => scroller,
+    estimateSize: (index) => lines[index]!.height,
+    getItemKey: (index) => lines[index]!.key,
+    scrollMargin: offset,
+    overscan: 6,
+  });
+  // Sizes come from the layout, not from measurement, so a new layout has to
+  // be announced.
+  useEffect(() => virtual.measure(), [lines, virtual]);
+
+  const rows = virtual.getVirtualItems();
+  const lastShown = rows.at(-1)?.index ?? 0;
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
+  useEffect(() => {
+    if (hasNextPage && !isFetchingNextPage && lastShown >= lines.length - 8) void fetchNextPage();
+  }, [lastShown, lines.length, hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  return (
+    <div className="px-4 pt-8 pb-24 @4xl:px-8">
+      <header className="mb-2 px-1">
+        <h1 className="text-title text-ink">{title}</h1>
+        <p className="mt-1 text-ink-secondary">{total !== undefined && total > 0 ? photosWord(total) : lead}</p>
+      </header>
+
+      {query.isError ? (
+        <p className="mt-10 px-1 text-sm text-danger">The library could not be loaded. Reload the page to try again.</p>
+      ) : query.isPending ? null : photos.length === 0 ? (
+        empty
+      ) : (
+        <div ref={list} className="relative" style={{ height: virtual.getTotalSize() }}>
+          {rows.map((row) => {
+            const line = lines[row.index]!;
+            return (
+              <div
+                key={row.key}
+                className="absolute top-0 left-0 w-full"
+                style={{ height: row.size, transform: `translateY(${row.start - virtual.options.scrollMargin}px)` }}
+              >
+                {line.kind === "month" ? (
+                  <h2 className="flex h-full items-end px-1 pb-2 text-h3 text-ink">{line.label}</h2>
+                ) : (
+                  <div className="flex" style={{ gap: GAP }}>
+                    {line.cells.map((cell) => (
+                      <Tile key={cell.photo.id} photo={cell.photo} width={cell.width} height={line.height - GAP} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {children(photos)}
+    </div>
+  );
+}
