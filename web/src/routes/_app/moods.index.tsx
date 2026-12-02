@@ -1,85 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
-import { useState, type FormEvent } from "react";
-import { moodsQuery, useCreateCollection, type Collection } from "@/collections/api.ts";
-import { MOOD_LIMIT } from "@/collections/board.tsx";
+import { useState } from "react";
+import { moodsQuery } from "@/collections/api.ts";
+import { MiniBoard, MOOD_LIMIT } from "@/collections/board.tsx";
+import { NewCollection } from "@/collections/edit-dialog.tsx";
 import { Page, PageHeader } from "@/shell/page.tsx";
 import { RoughBox } from "@/sketch/rough.tsx";
 import { Button } from "@/ui/button.tsx";
-import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog.tsx";
-import { Field, Input } from "@/ui/input.tsx";
 
 export const Route = createFileRoute("/_app/moods/")({ component: Moods });
 
-function NewMood({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const navigate = useNavigate();
-  const create = useCreateCollection("mood");
-  const [title, setTitle] = useState("");
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    create.mutate(title, {
-      onSuccess: (mood) => {
-        onOpenChange(false);
-        setTitle("");
-        void navigate({ to: "/moods/$moodId", params: { moodId: mood.id } });
-      },
-    });
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm">
-        <form onSubmit={submit}>
-          <DialogHeader>
-            <DialogTitle>New mood</DialogTitle>
-          </DialogHeader>
-          <DialogBody>
-            <Field
-              label="Name"
-              htmlFor="mood-title"
-              hint="The feeling the ten photos share."
-              error={create.isError ? "The mood could not be created. Try again." : undefined}
-            >
-              <Input id="mood-title" autoFocus required maxLength={120} placeholder="Blue hour" value={title} onChange={(e) => setTitle(e.target.value)} />
-            </Field>
-          </DialogBody>
-          <DialogFooter>
-            <Button type="button" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary" disabled={title.trim() === "" || create.isPending}>
-              Create mood
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-/* A mood in miniature: its photos as a strip of ten, so how full it is can be
-   read without a number. */
-function Strip({ mood }: { mood: Collection }) {
-  return (
-    <div className="grid grid-cols-10 gap-0.5 overflow-hidden rounded-surface">
-      {Array.from({ length: MOOD_LIMIT }, (_, index) => {
-        const id = mood.preview[index];
-        return (
-          <div key={index} className="aspect-[2/3] bg-surface-sunken">
-            {id !== undefined && (
-              <img src={`/media/${id}/thumb`} alt="" loading="lazy" className="h-full w-full object-cover transition-[filter] duration-100 group-hover:brightness-[0.92]" />
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 function Moods() {
   const moods = useQuery(moodsQuery);
+  const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
 
   return (
@@ -102,24 +36,26 @@ function Moods() {
           <p className="px-6 py-16 text-center font-hand text-2xl text-ink-secondary">No moods yet. Start one with New mood.</p>
         </RoughBox>
       ) : (
-        <ul className="mt-2 flex flex-col gap-8">
+        <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(20rem,1fr))] gap-x-8 gap-y-10">
           {moods.data.map((mood) => (
             <li key={mood.id}>
-              <Link to="/moods/$moodId" params={{ moodId: mood.id }} className="group block outline-offset-4">
-                <div className="mb-2 flex items-baseline gap-3">
-                  <p className="min-w-0 truncate text-h3 text-ink">{mood.title}</p>
+              <Link to="/moods/$moodId" params={{ moodId: mood.id }} className="group block outline-offset-8">
+                <div className="rounded-[16px] bg-surface-raised p-2 shadow-sm transition-[box-shadow,translate] duration-150 ease-out-notion group-hover:-translate-y-0.5 group-hover:shadow-md">
+                  <MiniBoard photoIds={mood.preview} />
+                </div>
+                <div className="mt-3 flex items-baseline gap-3">
+                  <p className="min-w-0 flex-1 truncate text-h3 text-ink">{mood.title}</p>
                   <p className="shrink-0 text-sm text-ink-tertiary tabular-nums">
                     {mood.count} of {MOOD_LIMIT}
                   </p>
                 </div>
-                <Strip mood={mood} />
               </Link>
             </li>
           ))}
         </ul>
       )}
 
-      <NewMood open={creating} onOpenChange={setCreating} />
+      <NewCollection kind="mood" open={creating} onOpenChange={setCreating} onCreated={(id) => void navigate({ to: "/moods/$moodId", params: { moodId: id } })} />
     </Page>
   );
 }

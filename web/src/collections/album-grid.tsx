@@ -23,7 +23,7 @@ export function AlbumGrid({ photos, onReorder }: { photos: Photo[]; onReorder: (
     return () => observer.disconnect();
   }, []);
 
-  const lines = useMemo(() => layOut(photos, width, rowHeightFor(width), false), [photos, width]);
+  const lines = useMemo(() => layOut(photos, width, Math.round(Math.min(440, rowHeightFor(width) * 1.45)), false), [photos, width]);
   const [dragging, setDragging] = useState<string | null>(null);
   const [target, setTarget] = useState<{ id: string; after: boolean } | null>(null);
 

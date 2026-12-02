@@ -60,7 +60,7 @@ work.
     - The board sits inside a page that feels like part of an application: spacing,
       sections, something beyond the pictures.
     - A mid-sized image, so the board does not load the largest copy of every photo.
-  - [ ] **13d — Favourites, albums and moods.**
+  - [x] **13d — Favourites, albums and moods.**
     - Favourites gets a layout of its own, not the library's.
     - Albums show larger photos in a layout with some character, and are edited
       with the form fields and inputs used in `endgame`.

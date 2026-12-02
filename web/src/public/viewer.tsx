@@ -1,6 +1,8 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
+import { setActivePhoto } from "@/photos/active.ts";
+import { cn } from "@/lib/utils.ts";
 import { Button } from "@/ui/button.tsx";
 import { monthCaption, type PublicPhoto } from "./api.ts";
 
@@ -22,6 +24,17 @@ export function PublicViewer({
   const photo = photos[index];
   const before = index > 0 ? photos[index - 1] : undefined;
   const after = index !== -1 ? photos[index + 1] : undefined;
+
+  // Closing shrinks the photograph back into whichever print it is now on.
+  useEffect(() => setActivePhoto(id), [id]);
+
+  // Which way the last step went, so the next photograph arrives from that side.
+  const lastIndex = useRef(index);
+  const from = index >= lastIndex.current ? 1 : -1;
+  const stepped = lastIndex.current !== index;
+  useEffect(() => {
+    lastIndex.current = index;
+  }, [index]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -45,7 +58,7 @@ export function PublicViewer({
             event.preventDefault();
             (event.currentTarget as HTMLElement).focus();
           }}
-          className="fixed inset-0 z-50 flex animate-fade-in flex-col bg-surface text-ink outline-none"
+          className="fixed inset-0 z-50 flex flex-col bg-surface text-ink outline-none"
         >
           <DialogPrimitive.Title className="sr-only">Photograph{photo ? `, ${monthCaption(photo)}` : ""}</DialogPrimitive.Title>
           <header className="flex h-12 shrink-0 items-center gap-1 px-2">
@@ -63,12 +76,18 @@ export function PublicViewer({
                 key={photo.id}
                 src={`/media/${photo.id}/display`}
                 alt={`Photograph${monthCaption(photo) ? ` from ${monthCaption(photo)}` : ""}`}
-                style={{
-                  width: `min(100cqw, calc(100cqh * ${photo.width / photo.height}))`,
-                  aspectRatio: photo.width / photo.height,
-                  backgroundImage: `url(/media/${photo.id}/thumb)`,
-                  backgroundSize: "cover",
-                }}
+                style={
+                  {
+                    width: `min(100cqw, calc(100cqh * ${photo.width / photo.height}))`,
+                    aspectRatio: photo.width / photo.height,
+                    backgroundImage: `url(/media/${photo.id}/thumb)`,
+                    backgroundSize: "cover",
+                    viewTransitionName: "photo",
+                    "--from": from,
+                  } as CSSProperties
+                }
+                // Only a step slides in; the first arrives by growing out of its print.
+                className={cn("rounded-[6px] shadow-md", stepped && "animate-step-in")}
               />
             )}
             {before !== undefined && (

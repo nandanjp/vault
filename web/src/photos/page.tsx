@@ -10,6 +10,7 @@ import { Lightbox } from "./lightbox.tsx";
    closes it. */
 export function PhotoPage({
   filter,
+  variant,
   title,
   lead,
   note,
@@ -18,7 +19,8 @@ export function PhotoPage({
   open,
 }: {
   filter: Filter;
-  title: string;
+  variant?: "timeline" | "editorial";
+  title: ReactNode;
   lead: string;
   note?: ReactNode;
   emptyNote: string;
@@ -34,6 +36,7 @@ export function PhotoPage({
   return (
     <PhotoGrid
       filter={filter}
+      variant={variant}
       title={title}
       lead={lead}
       note={note}

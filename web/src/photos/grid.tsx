@@ -3,7 +3,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Page, PageHeader } from "@/shell/page.tsx";
 import { photosQuery, type Filter, type Photo } from "./api.ts";
-import { GAP, layOut, rowHeightFor } from "./layout.ts";
+import { editorialRhythm, GAP, layOut, rowHeightFor } from "./layout.ts";
 import { Tile } from "./tile.tsx";
 
 const photosWord = (n: number): string => `${n.toLocaleString()} photo${n === 1 ? "" : "s"}`;
@@ -13,6 +13,7 @@ const photosWord = (n: number): string => `${n.toLocaleString()} photo${n === 1 
    thousands scrolls like one of dozens. */
 export function PhotoGrid({
   filter,
+  variant = "timeline",
   title,
   lead,
   note,
@@ -20,7 +21,9 @@ export function PhotoGrid({
   children,
 }: {
   filter: Filter;
-  title: string;
+  /** "timeline" is the archive, by month. "editorial" is a selection, laid out with a rhythm and no dates. */
+  variant?: "timeline" | "editorial";
+  title: ReactNode;
   lead: string;
   /** A standing remark under the heading, whatever the grid holds. */
   note?: ReactNode;
@@ -54,7 +57,10 @@ export function PhotoGrid({
     return () => observer.disconnect();
   }, [photos.length === 0]);
 
-  const lines = useMemo(() => layOut(photos, width, rowHeightFor(width)), [photos, width]);
+  const lines = useMemo(
+    () => (variant === "editorial" ? layOut(photos, width, editorialRhythm(width), false) : layOut(photos, width, rowHeightFor(width))),
+    [photos, width, variant],
+  );
 
   const virtual = useVirtualizer({
     count: lines.length,

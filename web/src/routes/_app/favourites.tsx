@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Heart } from "lucide-react";
 import { z } from "zod";
 import { PhotoPage } from "@/photos/page.tsx";
 
@@ -12,7 +13,15 @@ function Favourites() {
   return (
     <PhotoPage
       filter="favourites"
-      title="Favourites"
+      // A selection, not an archive: no months, and a rhythm of tall and
+      // short rows so the best ones get room.
+      variant="editorial"
+      title={
+        <span className="inline-flex items-center gap-[0.3em]">
+          Favourites
+          <Heart className="size-[0.62em] fill-current text-tag-red-ink" />
+        </span>
+      }
       lead="The ones worth coming back to."
       emptyNote="Nothing marked yet. Press the heart on a photo."
       seed={23}

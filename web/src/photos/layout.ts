@@ -27,20 +27,39 @@ const clamped = (photo: Photo): number => Math.min(Math.max(aspect(photo), 0.5),
  */
 export const rowHeightFor = (width: number): number => Math.round(Math.min(300, Math.max(170, width / 4.6)));
 
-export function layOut(photos: Photo[], width: number, targetHeight: number, byMonth = true): Line[] {
+/** One height for every row, or a rhythm: a height chosen by the row's number. */
+export type RowHeight = number | ((row: number) => number);
+
+/**
+ * A magazine's rhythm instead of a contact sheet's: every fourth row is a tall
+ * one holding one or two photos, and the rows between alternate a little
+ * taller and a little shorter than usual. For pages that are a selection,
+ * not an archive.
+ */
+export const editorialRhythm =
+  (width: number): ((row: number) => number) =>
+  (row) => {
+    const base = rowHeightFor(width);
+    if (row % 4 === 0) return Math.round(Math.min(560, Math.max(base * 1.5, width * 0.4)));
+    return Math.round(base * (row % 2 === 1 ? 1.2 : 0.95));
+  };
+
+export function layOut(photos: Photo[], width: number, rowHeight: RowHeight, byMonth = true): Line[] {
   const lines: Line[] = [];
   if (width <= 0) return lines;
 
   let month = "";
   let pending: Photo[] = [];
   let ratios = 0;
+  let row = 0;
+  const target = (): number => (typeof rowHeight === "number" ? rowHeight : rowHeight(row));
 
   const flush = (justify: boolean): void => {
     if (pending.length === 0) return;
     const room = width - GAP * (pending.length - 1);
     // The last row of a month keeps the target height and stays ragged;
     // stretching three photos across the page would blow them up.
-    const height = justify ? room / ratios : Math.min(targetHeight, room / ratios);
+    const height = justify ? room / ratios : Math.min(target(), room / ratios);
     lines.push({
       kind: "photos",
       key: pending[0]!.id,
@@ -49,6 +68,7 @@ export function layOut(photos: Photo[], width: number, targetHeight: number, byM
     });
     pending = [];
     ratios = 0;
+    row += 1;
   };
 
   for (const photo of photos) {
@@ -60,7 +80,7 @@ export function layOut(photos: Photo[], width: number, targetHeight: number, byM
     }
     pending.push(photo);
     ratios += clamped(photo);
-    if (ratios * targetHeight + GAP * (pending.length - 1) >= width) flush(true);
+    if (ratios * target() + GAP * (pending.length - 1) >= width) flush(true);
   }
   flush(false);
   return lines;
