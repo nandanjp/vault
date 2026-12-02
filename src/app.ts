@@ -4,6 +4,7 @@ import { authRoutes } from "./auth/routes.ts";
 import { ownerOnly } from "./auth/session.ts";
 import { BUILD_VERSION } from "./config.ts";
 import { isReady } from "./readiness.ts";
+import { uploadRoutes } from "./uploads/routes.ts";
 
 export type AppOptions = {
   /** Where the built SPA lives, relative to cwd. Omitted when running from source. */
@@ -11,7 +12,7 @@ export type AppOptions = {
 };
 
 // Chained, so the SPA's typed client can read the routes off this value.
-const api = new Hono().use("*", ownerOnly).route("/auth", authRoutes);
+const api = new Hono().use("*", ownerOnly).route("/auth", authRoutes).route("/uploads", uploadRoutes);
 
 export type Api = typeof api;
 

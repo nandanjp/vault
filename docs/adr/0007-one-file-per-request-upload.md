@@ -28,8 +28,12 @@ failed 24 MB upload is cheap to send again.
 
 - `PUT` by hash is idempotent: a retry after a dropped connection is safe, and so is
   dropping the same folder twice.
-- The cap is a hard number in the server. A camera upgrade past 32 MB is a code
-  change, deliberately.
+- The cap is a hard number in the server — 32 MiB, 33,554,432 bytes. A camera
+  upgrade past it is a code change, deliberately.
+- An upload that already exists is answered before its body is read, and one
+  whose `Content-Length` is over the cap is refused the same way. Both leave an
+  unread body on the connection, which the client and every proxy in between must
+  tolerate.
 - No resume within a file. On a bad connection a 24 MB upload restarts from zero.
 - Hashing 24 MB in the browser reads the whole file into memory. Hashing a large
   batch has to be sequential or it will exhaust the tab.
