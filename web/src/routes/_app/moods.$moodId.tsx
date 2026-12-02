@@ -15,6 +15,7 @@ import {
 import { MOOD_LIMIT, MoodBoard } from "@/collections/board.tsx";
 import { PhotoPicker } from "@/collections/picker.tsx";
 import { Lightbox } from "@/photos/lightbox.tsx";
+import { Page } from "@/shell/page.tsx";
 import { Button } from "@/ui/button.tsx";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog.tsx";
 import { QuietField } from "@/ui/quiet-field.tsx";
@@ -41,14 +42,14 @@ function Mood({ mood, open }: { mood: CollectionDetail; open: string | undefined
   const room = MOOD_LIMIT - count;
 
   return (
-    <div className="px-4 pt-8 pb-16 @4xl:px-8">
+    <Page>
       <header className="mx-auto mb-6 flex max-w-[calc((100dvh-15rem)*1.5)] items-start gap-4 px-1 max-sm:max-w-none">
         <div className="min-w-0 flex-1">
           <QuietField
             label="Mood name"
             value={mood.title}
             onSave={(title) => title !== "" && update.mutate({ title })}
-            className="text-title text-ink"
+            className="text-display text-ink"
           />
           <QuietField
             label="Description"
@@ -133,7 +134,7 @@ function Mood({ mood, open }: { mood: CollectionDetail; open: string | undefined
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </Page>
   );
 }
 

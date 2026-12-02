@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { moodsQuery, useCreateCollection, type Collection } from "@/collections/api.ts";
 import { MOOD_LIMIT } from "@/collections/board.tsx";
+import { Page, PageHeader } from "@/shell/page.tsx";
 import { RoughBox } from "@/sketch/rough.tsx";
 import { Button } from "@/ui/button.tsx";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog.tsx";
@@ -82,26 +83,26 @@ function Moods() {
   const [creating, setCreating] = useState(false);
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-6 pt-8 pb-24 @4xl:px-12">
-      <header className="flex items-end gap-4">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-title text-ink">Moods</h1>
-          <p className="mt-1 text-ink-secondary">Ten photos that share a feeling.</p>
-        </div>
-        <Button onClick={() => setCreating(true)}>
-          <Plus />
-          New mood
-        </Button>
-      </header>
+    <Page>
+      <PageHeader
+        title="Moods"
+        lead="Ten photos that share a feeling."
+        actions={
+          <Button onClick={() => setCreating(true)}>
+            <Plus />
+            New mood
+          </Button>
+        }
+      />
 
       {moods.isError ? (
         <p className="mt-10 text-sm text-danger">The moods could not be loaded. Reload the page to try again.</p>
       ) : moods.isPending ? null : moods.data.length === 0 ? (
-        <RoughBox pen={{ seed: 41, stroke: "var(--ink-tertiary)", dashed: true }} className="mt-10">
+        <RoughBox pen={{ seed: 41, stroke: "var(--ink-tertiary)", dashed: true }} className="mt-2">
           <p className="px-6 py-16 text-center font-hand text-2xl text-ink-secondary">No moods yet. Start one with New mood.</p>
         </RoughBox>
       ) : (
-        <ul className="mt-8 flex flex-col gap-8">
+        <ul className="mt-2 flex flex-col gap-8">
           {moods.data.map((mood) => (
             <li key={mood.id}>
               <Link to="/moods/$moodId" params={{ moodId: mood.id }} className="group block outline-offset-4">
@@ -119,6 +120,6 @@ function Moods() {
       )}
 
       <NewMood open={creating} onOpenChange={setCreating} />
-    </div>
+    </Page>
   );
 }

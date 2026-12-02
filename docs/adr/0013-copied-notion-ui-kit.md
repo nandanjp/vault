@@ -56,6 +56,13 @@ The body font is the system stack and ships no bytes.
 - The pile's arrangement is computed from each photo's position in the list, with no
   randomness, so it is the same pile on every visit. Adding one public photo
   rearranges all of it.
-- The lightbox is dark in both themes, by putting the `dark` class on its own root: a
-  photograph is judged against a dark surround. Anything it portals out, such as the
-  delete confirmation, has to carry the class too or it renders in the light theme.
+- The lightbox was dark in both themes until 2026-12-02, when the owner asked for it
+  to follow light and dark mode like everything else. A photograph in light mode is
+  now seen against a light surround.
+- **Colour themes (2026-12-02).** Eight are offered: plain paper and seven colours.
+  A colour sets the accent and also washes every surface with it, by mixing the
+  accent into each surface token through one `--wash` percentage. The kit's own
+  accent themes change only the accent; this is a divergence from the kit, and a
+  component that hardcodes white would stand out against a tinted page.
+- Page titles use a new `text-display` size that scales with the window. The kit's
+  `text-title` is no longer used for them.

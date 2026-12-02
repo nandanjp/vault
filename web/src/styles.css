@@ -20,10 +20,15 @@
     color-scheme: light;
 
     /* ── Surfaces ─────────────────────────────────────────────────── */
-    --surface: #ffffff;
-    --surface-sunken: #f7f6f3; /* warm, not grey — sidebars, wells   */
-    --surface-raised: #ffffff; /* cards sitting on sunken            */
-    --surface-overlay: #ffffff; /* menus, dialogs                     */
+    /* Each surface is its neutral with a wash of the accent mixed in. The
+       wash is nothing until a colour theme is chosen, so the default is the
+       plain paper below; a theme tints the page, the sidebar and the menus
+       together and nothing has to be restyled. */
+    --wash: 0%;
+    --surface: color-mix(in oklab, var(--accent) var(--wash), #ffffff);
+    --surface-sunken: color-mix(in oklab, var(--accent) calc(var(--wash) * 2.2), #f7f6f3); /* sidebars, wells */
+    --surface-raised: color-mix(in oklab, var(--accent) calc(var(--wash) * 0.5), #ffffff); /* cards on sunken */
+    --surface-overlay: color-mix(in oklab, var(--accent) calc(var(--wash) * 0.5), #ffffff); /* menus, dialogs */
 
     /* ── Ink: #37352f, a warm brown-black. Never pure #000. ───────── */
     --ink: #37352f;
@@ -97,10 +102,10 @@
 .dark {
     color-scheme: dark;
 
-    --surface: #191919;
-    --surface-sunken: #202020;
-    --surface-raised: #202020;
-    --surface-overlay: #252525;
+    --surface: color-mix(in oklab, var(--accent) var(--wash), #191919);
+    --surface-sunken: color-mix(in oklab, var(--accent) calc(var(--wash) * 1.6), #202020);
+    --surface-raised: color-mix(in oklab, var(--accent) calc(var(--wash) * 1.6), #202020);
+    --surface-overlay: color-mix(in oklab, var(--accent) calc(var(--wash) * 1.6), #252525);
 
     /* Dark-mode ink is white at 81% — pure white vibrates on dark. */
     --ink: rgb(255 255 255 / 0.81);
@@ -164,6 +169,10 @@
 
 /* ── Accent themes. Chosen in the sidebar, set as data-accent on <html>. The hues
       are the tag inks, so an accent never clashes with a badge beside it. ──────── */
+/* A chosen theme also washes the surfaces with its colour. Stronger in dark,
+   where the same share of colour reads as less. */
+[data-accent] { --wash: 5%; }
+.dark[data-accent] { --wash: 9%; }
 [data-accent="blue"] { --accent: #2383e2; }
 [data-accent="green"] { --accent: #448361; }
 [data-accent="purple"] { --accent: #9065b0; }
@@ -171,7 +180,11 @@
 [data-accent="orange"] { --accent: #d9730d; }
 [data-accent="red"] { --accent: #d44c47; }
 [data-accent="brown"] { --accent: #9f6b53; }
-.dark [data-accent="blue"] { --accent: #2383e2; }
+.dark /* A chosen theme also washes the surfaces with its colour. Stronger in dark,
+   where the same share of colour reads as less. */
+[data-accent] { --wash: 5%; }
+.dark[data-accent] { --wash: 9%; }
+[data-accent="blue"] { --accent: #2383e2; }
 .dark [data-accent="green"] { --accent: #529e72; }
 .dark [data-accent="purple"] { --accent: #9d68d3; }
 .dark [data-accent="pink"] { --accent: #d15796; }
@@ -260,6 +273,12 @@
     /* ── Type scale. The negative tracking on large sizes is what
           separates "designed" from "default browser". Headings sit
           at 1.3; body opens up to 1.5 for long-form reading. ──────── */
+    /* A page's name: the largest thing on it, tight enough to read as one shape. */
+    --text-display: clamp(2.5rem, 1.6rem + 3.2vw, 3.75rem);
+    --text-display--line-height: 1.05;
+    --text-display--letter-spacing: -0.035em;
+    --text-display--font-weight: 700;
+
     --text-title: 2.5rem;
     --text-title--line-height: 1.2;
     --text-title--letter-spacing: -0.022em;

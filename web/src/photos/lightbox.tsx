@@ -69,8 +69,7 @@ function AddToAlbum({ photo }: { photo: Photo }) {
           </Button>
         </DropdownMenuTrigger>
       </Tooltip>
-      {/* Portalled out of the sheet, so it has to be told it is dark too. */}
-      <DropdownMenuContent align="end" className="dark max-h-80 w-56 overflow-y-auto text-ink">
+      <DropdownMenuContent align="end" className="max-h-80 w-56 overflow-y-auto">
         <DropdownMenuLabel>Add to an album</DropdownMenuLabel>
         {albums.data?.length === 0 && <p className="px-2 py-1.5 text-sm text-ink-tertiary">No albums yet. Make one under Albums.</p>}
         {albums.data?.map((album) => (
@@ -91,9 +90,9 @@ function AddToAlbum({ photo }: { photo: Photo }) {
   );
 }
 
-/* One photo at a time, as large as the window allows. Always dark, whatever
-   the theme: a photograph is judged against a dark surround, and a white
-   one flattens it. `photos` is the list behind it, in order, for stepping. */
+/* One photo at a time, as large as the window allows, on the page's own
+   surface: light in light mode, dark in dark, tinted by the colour theme.
+   `photos` is the list behind it, in order, for stepping. */
 export function Lightbox({
   id,
   photos,
@@ -185,8 +184,7 @@ export function Lightbox({
             event.preventDefault();
             (event.currentTarget as HTMLElement).focus();
           }}
-          // `dark` here makes every token inside resolve to the dark theme.
-          className="dark fixed inset-0 z-50 flex animate-fade-in flex-col bg-surface text-ink outline-none"
+          className="fixed inset-0 z-50 flex animate-fade-in flex-col bg-surface text-ink outline-none"
         >
           <DialogPrimitive.Title className="sr-only">{photo?.filename ?? "Photo"}</DialogPrimitive.Title>
 
@@ -288,7 +286,7 @@ export function Lightbox({
                   size="icon"
                   aria-label="Previous photo"
                   onClick={() => onShow(before.id)}
-                  className="affordance absolute top-1/2 left-3 -translate-y-1/2 rounded-full bg-black/40 text-white backdrop-blur-sm hover:bg-black/60 max-md:opacity-100"
+                  className="affordance absolute top-1/2 left-3 -translate-y-1/2 rounded-full bg-surface-overlay shadow-sm hover:bg-surface-overlay max-md:opacity-100"
                 >
                   <ChevronLeft />
                 </Button>
@@ -299,7 +297,7 @@ export function Lightbox({
                   size="icon"
                   aria-label="Next photo"
                   onClick={() => onShow(after.id)}
-                  className="affordance absolute top-1/2 right-3 -translate-y-1/2 rounded-full bg-black/40 text-white backdrop-blur-sm hover:bg-black/60 max-md:opacity-100"
+                  className="affordance absolute top-1/2 right-3 -translate-y-1/2 rounded-full bg-surface-overlay shadow-sm hover:bg-surface-overlay max-md:opacity-100"
                 >
                   <ChevronRight />
                 </Button>
@@ -310,8 +308,7 @@ export function Lightbox({
           </div>
 
           <Dialog open={confirming} onOpenChange={setConfirming}>
-            {/* Portalled out of the sheet, so it has to be told it is dark too. */}
-            <DialogContent showClose={false} className="dark max-w-sm text-ink">
+            <DialogContent showClose={false} className="max-w-sm">
               <DialogHeader className="pr-5">
                 <DialogTitle>Delete this photo?</DialogTitle>
                 <DialogDescription>

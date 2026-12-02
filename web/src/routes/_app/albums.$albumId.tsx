@@ -7,6 +7,7 @@ import { AlbumGrid } from "@/collections/album-grid.tsx";
 import { collectionQuery, useAddToCollection, useDeleteCollection, useRemoveFromCollection, useReorderCollection, useUpdateCollection, type CollectionDetail } from "@/collections/api.ts";
 import { PhotoPicker } from "@/collections/picker.tsx";
 import { Lightbox } from "@/photos/lightbox.tsx";
+import { Page } from "@/shell/page.tsx";
 import { RoughBox } from "@/sketch/rough.tsx";
 import { Button } from "@/ui/button.tsx";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog.tsx";
@@ -33,8 +34,8 @@ function Album({ album, open }: { album: CollectionDetail; open: string | undefi
   const count = album.photos.length;
 
   return (
-    <div className="px-4 pt-8 pb-24 @4xl:px-8">
-      <header className="mb-6 px-1">
+    <Page>
+      <header className="mb-6">
         <div className="flex items-start gap-4">
           <div className="min-w-0 flex-1">
             <QuietField
@@ -42,7 +43,7 @@ function Album({ album, open }: { album: CollectionDetail; open: string | undefi
               value={album.title}
               // A name cannot be emptied; an empty draft goes back to what it was.
               onSave={(title) => title !== "" && update.mutate({ title })}
-              className="text-title text-ink"
+              className="text-display text-ink"
             />
             <QuietField
               label="Description"
@@ -71,7 +72,7 @@ function Album({ album, open }: { album: CollectionDetail; open: string | undefi
       </header>
 
       {count === 0 ? (
-        <RoughBox pen={{ seed: 53, stroke: "var(--ink-tertiary)", dashed: true }} className="mx-1">
+        <RoughBox pen={{ seed: 53, stroke: "var(--ink-tertiary)", dashed: true }} >
           <p className="px-6 py-16 text-center font-hand text-2xl text-ink-secondary">Nothing in here yet. Add photos from the library.</p>
         </RoughBox>
       ) : (
@@ -151,7 +152,7 @@ function Album({ album, open }: { album: CollectionDetail; open: string | undefi
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </Page>
   );
 }
 
