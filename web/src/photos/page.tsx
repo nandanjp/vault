@@ -1,4 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { RoughBox } from "@/sketch/rough.tsx";
 import type { Filter } from "./api.ts";
 import { PhotoGrid } from "./grid.tsx";
@@ -11,6 +12,7 @@ export function PhotoPage({
   filter,
   title,
   lead,
+  note,
   emptyNote,
   seed,
   open,
@@ -18,6 +20,7 @@ export function PhotoPage({
   filter: Filter;
   title: string;
   lead: string;
+  note?: ReactNode;
   emptyNote: string;
   seed: number;
   open: string | undefined;
@@ -33,6 +36,7 @@ export function PhotoPage({
       filter={filter}
       title={title}
       lead={lead}
+      note={note}
       empty={
         <RoughBox pen={{ seed, stroke: "var(--ink-tertiary)", dashed: true }} className="mx-1 mt-8">
           <p className="px-6 py-16 text-center font-hand text-2xl text-ink-secondary">{emptyNote}</p>

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CircleAlert, Heart } from "lucide-react";
+import { CircleAlert, Globe, Heart } from "lucide-react";
 import { cn } from "@/lib/utils.ts";
 import { useSetFavourite, type Photo } from "./api.ts";
 
@@ -35,6 +35,18 @@ export function Tile({ photo, width, height }: { photo: Photo; width: number; he
           </span>
         )}
       </Link>
+
+      {/* Always shown, never hidden behind a hover: what strangers can see
+          should not take a mouse to find out. */}
+      {photo.public && (
+        <span
+          title="On the front page"
+          className="pointer-events-none absolute bottom-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm"
+        >
+          <Globe className="size-3.5" />
+          <span className="sr-only">On the front page</span>
+        </span>
+      )}
 
       {photo.status === "ready" && (
         <button

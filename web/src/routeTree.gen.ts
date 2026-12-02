@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppFavouritesRouteImport } from './routes/_app/favourites'
+import { Route as AppFrontPageRouteImport } from './routes/_app/front-page'
 import { Route as AppLibraryRouteImport } from './routes/_app/library'
 import { Route as AppAlbumsIndexRouteImport } from './routes/_app/albums.index'
 import { Route as AppAlbumsAlbumIdRouteImport } from './routes/_app/albums.$albumId'
@@ -36,6 +37,11 @@ const LoginRoute = LoginRouteImport.update({
 const AppFavouritesRoute = AppFavouritesRouteImport.update({
   id: '/favourites',
   path: '/favourites',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFrontPageRoute = AppFrontPageRouteImport.update({
+  id: '/front-page',
+  path: '/front-page',
   getParentRoute: () => AppRoute,
 } as any)
 const AppLibraryRoute = AppLibraryRouteImport.update({
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/favourites': typeof AppFavouritesRoute
+  '/front-page': typeof AppFrontPageRoute
   '/library': typeof AppLibraryRoute
   '/albums/$albumId': typeof AppAlbumsAlbumIdRoute
   '/moods/$moodId': typeof AppMoodsMoodIdRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/favourites': typeof AppFavouritesRoute
+  '/front-page': typeof AppFrontPageRoute
   '/library': typeof AppLibraryRoute
   '/albums/$albumId': typeof AppAlbumsAlbumIdRoute
   '/moods/$moodId': typeof AppMoodsMoodIdRoute
@@ -90,6 +98,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/_app/favourites': typeof AppFavouritesRoute
+  '/_app/front-page': typeof AppFrontPageRoute
   '/_app/library': typeof AppLibraryRoute
   '/_app/albums/$albumId': typeof AppAlbumsAlbumIdRoute
   '/_app/moods/$moodId': typeof AppMoodsMoodIdRoute
@@ -102,6 +111,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/favourites'
+    | '/front-page'
     | '/library'
     | '/albums/$albumId'
     | '/moods/$moodId'
@@ -112,6 +122,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/favourites'
+    | '/front-page'
     | '/library'
     | '/albums/$albumId'
     | '/moods/$moodId'
@@ -123,6 +134,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/login'
     | '/_app/favourites'
+    | '/_app/front-page'
     | '/_app/library'
     | '/_app/albums/$albumId'
     | '/_app/moods/$moodId'
@@ -166,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFavouritesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/front-page': {
+      id: '/_app/front-page'
+      path: '/front-page'
+      fullPath: '/front-page'
+      preLoaderRoute: typeof AppFrontPageRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/library': {
       id: '/_app/library'
       path: '/library'
@@ -206,6 +225,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppFavouritesRoute: typeof AppFavouritesRoute
+  AppFrontPageRoute: typeof AppFrontPageRoute
   AppLibraryRoute: typeof AppLibraryRoute
   AppAlbumsAlbumIdRoute: typeof AppAlbumsAlbumIdRoute
   AppMoodsMoodIdRoute: typeof AppMoodsMoodIdRoute
@@ -215,6 +235,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppFavouritesRoute: AppFavouritesRoute,
+  AppFrontPageRoute: AppFrontPageRoute,
   AppLibraryRoute: AppLibraryRoute,
   AppAlbumsAlbumIdRoute: AppAlbumsAlbumIdRoute,
   AppMoodsMoodIdRoute: AppMoodsMoodIdRoute,

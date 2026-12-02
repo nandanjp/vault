@@ -1,12 +1,15 @@
 import { serveStatic } from "@hono/node-server/serve-static";
+import { readFileSync } from "node:fs";
 import { Hono } from "hono";
 import { authRoutes } from "./auth/routes.ts";
-import { ownerOnly, ownerOnlyMedia } from "./auth/session.ts";
+import { ownerOnly } from "./auth/session.ts";
 import { collectionRoutes } from "./collections/routes.ts";
-import { BUILD_VERSION } from "./config.ts";
+import { BUILD_VERSION, publicScheme } from "./config.ts";
+import { db } from "./db/client.ts";
 import { mediaRoutes } from "./media/routes.ts";
 import { eventRoutes } from "./photos/events.ts";
 import { photoRoutes } from "./photos/routes.ts";
+import { publicRoutes } from "./public/routes.ts";
 import { isReady } from "./readiness.ts";
 import { uploadRoutes } from "./uploads/routes.ts";
 
@@ -22,9 +25,44 @@ const api = new Hono()
   .route("/uploads", uploadRoutes)
   .route("/photos", photoRoutes)
   .route("/collections", collectionRoutes)
+  .route("/public", publicRoutes)
   .route("/events", eventRoutes);
 
 export type Api = typeof api;
+
+const escapeAttribute = (value: string): string =>
+  value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/**
+ * Open Graph tags for the front page: the photo the link points at if it is
+ * public, otherwise the newest public one, otherwise no picture at all. A
+ * private photo's id in the link gets the same tags as no id, so the preview
+ * gives nothing away.
+ */
+function previewTags(photoId: string | undefined, host: string | undefined): string {
+  const ready = "p.public = 1 AND NOT EXISTS (SELECT 1 FROM photo_steps s WHERE s.photo_id = p.id AND s.status <> 'done')";
+  const pick =
+    (photoId === undefined
+      ? undefined
+      : (db().prepare(`SELECT p.id, p.width, p.height FROM photos p WHERE p.id = ? AND ${ready}`).get(photoId) as PreviewRow | undefined)) ??
+    (db().prepare(`SELECT p.id, p.width, p.height FROM photos p WHERE ${ready} ORDER BY p.published_at DESC LIMIT 1`).get() as PreviewRow | undefined);
+
+  const tags: [string, string][] = [
+    ["og:type", "website"],
+    ["og:title", "vault"],
+    ["og:description", "Photographs by Nandan Patel."],
+  ];
+  if (pick !== undefined && host !== undefined) {
+    // The scheme comes from configuration: behind Cloudflare the request
+    // itself arrives as plain HTTP.
+    tags.push(["og:image", `${publicScheme()}://${host}/media/${pick.id}/display`], ["twitter:card", "summary_large_image"]);
+  }
+  return tags
+    .map(([name, content]) => `<meta ${name.startsWith("og:") ? "property" : "name"}="${name}" content="${escapeAttribute(content)}" />`)
+    .join("");
+}
+
+type PreviewRow = { id: string; width: number; height: number };
 
 export function createApp(options: AppOptions = {}): Hono {
   const app = new Hono();
@@ -42,7 +80,7 @@ export function createApp(options: AppOptions = {}): Hono {
 
   app.route("/api", api);
 
-  app.use("/media/*", ownerOnlyMedia);
+  // Access is decided per photo inside, because some are public.
   app.route("/media", mediaRoutes);
   app.all("/media/*", (c) => c.notFound());
 
@@ -76,7 +114,14 @@ export function createApp(options: AppOptions = {}): Hono {
       onFound: (_path, c) => c.header("Cache-Control", "no-cache"),
     });
 
-    app.get("/", index);
+    // The front page is the one address that gets shared, so it alone is
+    // sent with a preview: a link pasted into a chat shows a photograph, not a
+    // blank card. A scraper never runs the SPA, so this has to be in the HTML.
+    const template = readFileSync(`${root}/index.html`, "utf8");
+    app.get("/", (c) => {
+      c.header("Cache-Control", "no-cache");
+      return c.html(template.replace("</head>", `${previewTags(c.req.query("photo"), c.req.header("host"))}</head>`));
+    });
     app.use("/*", serveStatic({ root }));
     // Client-side routing: anything not matched above is the SPA's problem.
     app.get("*", index);

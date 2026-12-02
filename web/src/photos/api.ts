@@ -4,7 +4,7 @@ import { api } from "@/lib/api.ts";
 
 type Page = InferResponseType<typeof api.photos.$get, 200>;
 export type Photo = Page["photos"][number];
-export type Filter = "all" | "favourites";
+export type Filter = "all" | "favourites" | "public";
 
 /** Every cached list starts with this, so one call reaches all of them. */
 const LISTS = ["photos"] as const;
@@ -17,7 +17,11 @@ export const photosQuery = (filter: Filter) =>
     queryKey: [...LISTS, filter],
     queryFn: async ({ pageParam }) => {
       const res = await api.photos.$get({
-        query: { cursor: pageParam, favourite: filter === "favourites" ? "true" : undefined },
+        query: {
+          cursor: pageParam,
+          favourite: filter === "favourites" ? "true" : undefined,
+          public: filter === "public" ? "true" : undefined,
+        },
       });
       if (!res.ok) throw new Error(`photos answered ${res.status}`);
       return res.json();
@@ -80,6 +84,28 @@ export function useSetFavourite() {
     // Success or failure, the lists are re-read: the Favourites list gains or
     // loses a member, and a failed change is put back.
     onSettled: () => Promise.all([queryClient.invalidateQueries({ queryKey: LISTS }), queryClient.invalidateQueries({ queryKey: COLLECTIONS })]),
+  });
+}
+
+/** Puts a photo on the front page or takes it off. Shown at once, like the heart. */
+export function useSetPublic() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, isPublic }: { id: string; isPublic: boolean }) => {
+      const res = await api.photos[":id"].$patch({ param: { id }, json: { public: isPublic } });
+      if (!res.ok) throw new Error(`public answered ${res.status}`);
+    },
+    onMutate: ({ id, isPublic }) => {
+      editEverywhere(queryClient, id, (photo) => ({ ...photo, public: isPublic }));
+      queryClient.setQueryData(photoQuery(id).queryKey, (photo) => (photo === undefined ? photo : { ...photo, public: isPublic }));
+    },
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: LISTS }),
+        queryClient.invalidateQueries({ queryKey: COLLECTIONS }),
+        // The front page's own list, in case it is open in this tab's history.
+        queryClient.invalidateQueries({ queryKey: ["public-photos"] }),
+      ]),
   });
 }
 

@@ -29,8 +29,9 @@ npm is the package manager, as in `triptrack` and `endgame`.
 
 ## Consequences
 
-- No server rendering. Link previews for public photos need tags injected into
-  `index.html` by the server for those routes; search engines see little else.
+- No server rendering. Link previews need tags injected into `index.html` by the
+  server, which is done for `/` and nowhere else; search engines see little more. The
+  preview image is WebP, which some link scrapers do not show.
 - `fetch` cannot report upload progress, so the upload queue uses `XMLHttpRequest` and
   sits outside TanStack Query. That is two ways of talking to the server.
 - `triptrack` hand-rolls its routing and API client; this app does not, so the two

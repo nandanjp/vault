@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useRouter } from "@tanstack/react-router";
-import { BookImage, ChevronsLeft, Heart, Images, LogOut, Moon, Shapes, Sun, type LucideIcon } from "lucide-react";
+import { BookImage, ChevronsLeft, Globe, Heart, Images, LogOut, Moon, Shapes, Sun, type LucideIcon } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
 import { albumsQuery, moodsQuery } from "@/collections/api.ts";
 import { useSignOut } from "@/lib/session.ts";
@@ -15,6 +15,7 @@ export const DESTINATIONS: NavNode[] = [
   { id: "favourites", title: "Favourites", href: "/favourites", icon: Heart },
   { id: "albums", title: "Albums", href: "/albums", icon: BookImage },
   { id: "moods", title: "Moods", href: "/moods", icon: Shapes },
+  { id: "front-page", title: "Front page", href: "/front-page", icon: Globe },
 ];
 
 export const destinationFor = (pathname: string): NavNode | undefined =>
