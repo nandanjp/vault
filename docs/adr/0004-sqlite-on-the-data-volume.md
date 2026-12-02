@@ -23,7 +23,8 @@ applied at boot and tracked by `PRAGMA user_version`.
   outage. The skill's chart template assumes a surge rollout and must be changed.
 - A second process cannot share the database. A future out-of-process worker has to
   go through the server's API (ADR-0011).
-- `node:sqlite` is not marked stable and logs an `ExperimentalWarning` at boot. The
+- `node:sqlite` is not marked stable and logs an `ExperimentalWarning` at boot on the
+  image's Node 24.14, though not on the dev machine's 24.21. The
   Node version in the Dockerfile, CI and the dev machine must move together.
 - No query builder and no migration tool. Fine for four tables; annoying if the
   schema churns. `better-sqlite3` is a near drop-in if the driver has to go.

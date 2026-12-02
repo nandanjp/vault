@@ -21,7 +21,7 @@ work.
       landing page.
 - [x] **4 — Owner login.** One password, a signed session cookie, and the guard every
       write route sits behind.
-- [ ] **5 — Storage and upload endpoint.** SQLite schema and migrations, the
+- [x] **5 — Storage and upload endpoint.** SQLite schema and migrations, the
       content-addressed store, `PUT /api/uploads/:sha256` with the 32 MB cap, and the
       pre-flight hash check.
 - [ ] **6 — Processing pipeline.** Named steps per photo (thumbnail, display, EXIF),
@@ -53,6 +53,8 @@ work.
 | GET    | `/api/auth/me`  | Whether the caller is the owner             |
 | POST   | `/api/auth/login` | `{ "password" }`; sets the session cookie |
 | POST   | `/api/auth/logout` | Clears it                                |
+| POST   | `/api/uploads/check` | `{ "hashes" }` → the ones not yet held |
+| PUT    | `/api/uploads/:sha256?filename=` | One JPEG as the raw body, 32 MiB at most |
 
 Everything else under `/api` answers 401 without a session (ADR-0009).
 
@@ -60,7 +62,7 @@ Everything else under `/api` answers 401 without a session (ADR-0009).
 
 ```bash
 npm install
-npm run dev       # the API on :8080, reading .env if there is one
+npm run dev       # the API on :8080, reading .env if there is one; data goes in ./data
 npm run dev:web   # the SPA on :5173, proxying /api and /health to :8080
 ```
 

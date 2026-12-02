@@ -107,9 +107,11 @@ Everything lives on one PersistentVolume backed by `/mnt/drive1/vault` on the no
 | Derivatives | `derived/ab/cd/<sha256>/` | Rebuilt by re-running the pipeline |
 | In-flight uploads | `tmp/` | Nothing; the client retries |
 
-Tables: `photos` (identity, sha256, dimensions, taken-at, EXIF, status, `favourite`,
-`public`), `photo_steps` (one row per named step per photo), `collections`
-(`kind` = `album` | `mood`), `collection_photos` (membership and position).
+Tables, as they will stand at v1: `photos` (identity, sha256, dimensions, taken-at,
+EXIF, status, `favourite`, `public`), `photo_steps` (one row per named step per
+photo), `collections` (`kind` = `album` | `mood`), `collection_photos` (membership
+and position). Each table and column arrives with the step that first uses it;
+`src/db/migrations.ts` is what exists today.
 
 The pod is replaceable; the volume is not. One writer means one replica and a
 `Recreate` rollout, so every deploy is a few seconds of downtime.

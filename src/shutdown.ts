@@ -26,6 +26,8 @@ type DrainableServer = {
  */
 export function installShutdownHandlers(
   server: DrainableServer,
+  /** Runs after the listener closes, so a request in flight keeps what it needs. */
+  cleanup: () => void,
   log: (message: string) => void = console.log,
 ): void {
   let shuttingDown = false;
@@ -53,6 +55,8 @@ export function installShutdownHandlers(
       log(`in-flight requests exceeded ${SHUTDOWN_TIMEOUT_MS}ms: forcing close`);
       server.closeAllConnections?.();
     }
+
+    cleanup();
 
     log("shutdown complete");
     process.exit(0);

@@ -12,8 +12,8 @@ export const PORT = Number(process.env.PORT ?? 8080);
 /** Replaced at bundle time by scripts/build-server.mjs, so the artifact is self-describing. */
 export const BUILD_VERSION = process.env.BUILD_VERSION ?? "dev";
 
-/** The data volume. Unset when running from source, until something stores data. */
-export const dataDir = (): string | undefined => process.env.DATA_DIR || undefined;
+/** The data volume: database, originals, derivatives. `./data` when running from source. */
+export const dataDir = (): string => process.env.DATA_DIR || "./data";
 
 const optionalEnv = (name: string): string | undefined => process.env[name] || undefined;
 
