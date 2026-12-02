@@ -51,9 +51,9 @@ export function lookCss(id: string, strength = 1): string {
   ].join(" ");
 }
 
-/* The row of looks under a photo: each one is the photo itself, small, with
-   the look on it, so choosing is by eye and not by name. */
-export function FilterStrip({
+/* The looks, in the image view's side panel: each one is the photo itself,
+   small, with the look on it, so choosing is by eye and not by name. */
+export function LooksPanel({
   photo,
   look,
   strength,
@@ -71,18 +71,18 @@ export function FilterStrip({
 }) {
   const changed = look !== "original";
   return (
-    <div className="shrink-0 animate-slide-in bg-surface-sunken px-3 pt-3 pb-2 shadow-[inset_0_1px_0_var(--hairline)]">
-      <ul role="radiogroup" aria-label="Looks" className="flex gap-2 overflow-x-auto pb-1">
+    <div className="flex h-full w-full flex-col overflow-y-auto p-4 md:w-80">
+      <ul role="radiogroup" aria-label="Looks" className="grid grid-cols-3 gap-1">
         {LOOKS.map(({ id, name }) => (
-          <li key={id} className="shrink-0">
+          <li key={id}>
             <button
               type="button"
               role="radio"
               aria-checked={look === id}
               onClick={() => onLook(id)}
-              className="group block w-[5.5rem] rounded-[8px] p-1 text-center outline-offset-0 transition-colors duration-100 hover:bg-tint-hover aria-checked:bg-accent-tint"
+              className="block w-full rounded-[8px] p-1 text-center outline-offset-0 transition-colors duration-100 hover:bg-tint-hover aria-checked:bg-accent-tint"
             >
-              <span className={cn("block aspect-[4/3] overflow-hidden rounded-[6px] shadow-xs", look === id && "shadow-[0_0_0_2px_var(--accent)]")}>
+              <span className={cn("block aspect-square overflow-hidden rounded-[6px] shadow-xs", look === id && "shadow-[0_0_0_2px_var(--accent)]")}>
                 <img src={`/media/${photo.id}/thumb`} alt="" draggable={false} className="h-full w-full object-cover" style={{ filter: lookCss(id) }} />
               </span>
               <span className={cn("mt-1 block truncate text-caption", look === id ? "font-medium text-accent-text" : "text-ink-secondary")}>{name}</span>
@@ -91,36 +91,42 @@ export function FilterStrip({
         ))}
       </ul>
 
-      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-        <label className={cn("flex min-w-48 flex-1 items-center gap-3 text-sm transition-opacity duration-100", changed ? "text-ink-secondary" : "text-ink-disabled")}>
-          Strength
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={Math.round(strength * 100)}
-            disabled={!changed}
-            onChange={(e) => onStrength(Number(e.target.value) / 100)}
-            className="h-1 min-w-0 flex-1 accent-(--accent)"
-          />
-          <span className="w-11 shrink-0 text-right whitespace-nowrap tabular-nums">{Math.round(strength * 100)}%</span>
-        </label>
-        {/* Held, not toggled: the point is to flick between the two. */}
-        <button
-          type="button"
+      <label className={cn("mt-5 block text-sm transition-colors duration-100", changed ? "text-ink-secondary" : "text-ink-disabled")}>
+        <span className="flex items-baseline">
+          <span className="flex-1">Strength</span>
+          <span className="tabular-nums">{Math.round(strength * 100)}%</span>
+        </span>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={Math.round(strength * 100)}
           disabled={!changed}
-          onPointerDown={() => onCompare(true)}
-          onPointerUp={() => onCompare(false)}
-          onPointerLeave={() => onCompare(false)}
-          onKeyDown={(e) => (e.key === " " || e.key === "Enter") && onCompare(true)}
-          onKeyUp={() => onCompare(false)}
-          className="inline-flex h-7 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-ink transition-colors duration-100 select-none hover:bg-tint-hover active:bg-tint-active disabled:text-ink-disabled"
-        >
-          <Eye className="size-3.5" />
-          Hold for the original
-        </button>
-        <p className="text-caption text-ink-tertiary">A preview only. The photo itself is not changed and nothing is saved.</p>
-      </div>
+          onChange={(e) => onStrength(Number(e.target.value) / 100)}
+          // Left and right step between photos everywhere in this view, the
+          // slider included: it must not also move when they are pressed.
+          // Up and down still adjust it from the keyboard.
+          onKeyDown={(e) => (e.key === "ArrowLeft" || e.key === "ArrowRight") && e.preventDefault()}
+          className="mt-2 block h-1 w-full accent-(--accent)"
+        />
+      </label>
+
+      {/* Held, not toggled: the point is to flick between the two. */}
+      <button
+        type="button"
+        disabled={!changed}
+        onPointerDown={() => onCompare(true)}
+        onPointerUp={() => onCompare(false)}
+        onPointerLeave={() => onCompare(false)}
+        onKeyDown={(e) => (e.key === " " || e.key === "Enter") && onCompare(true)}
+        onKeyUp={() => onCompare(false)}
+        className="mt-4 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-control bg-tint-hover px-3 text-sm font-medium text-ink transition-colors duration-100 select-none hover:bg-tint-active active:bg-tint-active disabled:text-ink-disabled"
+      >
+        <Eye className="size-4" />
+        Hold for the original
+      </button>
+
+      <p className="mt-4 text-caption text-ink-tertiary">A preview only. The photo itself is not changed and nothing is saved.</p>
     </div>
   );
 }

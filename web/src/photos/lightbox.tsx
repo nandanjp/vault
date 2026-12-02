@@ -37,7 +37,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Tooltip } from "@/ui/tooltip.tsx";
 import { setActivePhoto } from "./active.ts";
 import { photoQuery, useDeletePhoto, useRetryPhoto, useSetFavourite, useSetPublic, type Photo } from "./api.ts";
-import { FilterStrip, lookCss } from "./filters.tsx";
+import { LOOKS, lookCss, LooksPanel } from "./filters.tsx";
 import { aspect, camera, dimensions, exposure, fileSize, lens, takenLabel, uploadedLabel, type Setting } from "./format.ts";
 
 const INFO_KEY = "lightbox-info";
@@ -214,35 +214,36 @@ export function Lightbox({
   const deletePhoto = useDeletePhoto();
   const retryPhoto = useRetryPhoto();
   const [confirming, setConfirming] = useState(false);
-  const [info, setInfo] = useState(() => {
+  // The side panel shows the photo's details or the looks to try on it, or is
+  // shut. Only "details or shut" is remembered between photos and visits;
+  // the looks are something reached for, not a place to start.
+  const [panel, setPanel] = useState<"details" | "looks" | null>(() => {
     try {
-      return localStorage.getItem(INFO_KEY) !== "closed";
+      return localStorage.getItem(INFO_KEY) === "closed" ? null : "details";
     } catch {
-      return true;
+      return "details";
     }
   });
-  const toggleInfo = () => {
-    setInfo((open) => {
-      try {
-        localStorage.setItem(INFO_KEY, open ? "closed" : "open");
-      } catch {
-        // Private mode: the choice lasts for this page view only.
-      }
-      return !open;
-    });
+  const showPanel = (next: "details" | "looks" | null) => {
+    setPanel(next);
+    try {
+      if (next !== "looks") localStorage.setItem(INFO_KEY, next === null ? "closed" : "open");
+    } catch {
+      // Private mode: the choice lasts for this page view only.
+    }
   };
+  const toggleInfo = () => showPanel(panel === "details" ? null : "details");
+  const toggleLooks = () => showPanel(panel === "looks" ? null : "looks");
 
-  // Trying looks on the photo. Kept while stepping, so one look can be seen
-  // across several photos; forgotten when the strip is closed.
-  const [looks, setLooks] = useState(false);
+  // A look being tried on the photo. It stays on while stepping, so one look
+  // can be seen across several photos, and whichever tab the panel shows; a
+  // label over the photo says so. It is gone when the image view closes.
   const [look, setLook] = useState("original");
   const [strength, setStrength] = useState(1);
   const [comparing, setComparing] = useState(false);
-  const toggleLooks = () => {
-    setLooks((open) => !open);
+  const clearLook = () => {
     setLook("original");
     setStrength(1);
-    setComparing(false);
   };
 
   const toggleFavourite = () => {
@@ -254,7 +255,9 @@ export function Lightbox({
       // The sidebar is live beside this view; typing in a field there, or
       // anywhere, is not a shortcut.
       const target = event.target as HTMLElement | null;
-      if (target !== null && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      // A slider is not typing: the arrows still step between photos from it.
+      const slider = target instanceof HTMLInputElement && target.type === "range";
+      if (target !== null && !slider && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
       if (confirming || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === "ArrowLeft" && before !== undefined) onShow(before.id);
       else if (event.key === "ArrowRight" && after !== undefined) onShow(after.id);
@@ -358,14 +361,14 @@ export function Lightbox({
                   </Button>
                 </Tooltip>
                 {photo.status === "ready" && (
-                  <Tooltip content={looks ? "Stop trying looks" : "Try a look"} shortcut="E" side="bottom">
-                    <Button variant="ghost" size="icon" aria-label="Try a look" aria-pressed={looks} onClick={toggleLooks} className={looks ? "bg-tint-hover" : undefined}>
+                  <Tooltip content={panel === "looks" ? "Hide looks" : "Try a look"} shortcut="E" side="bottom">
+                    <Button variant="ghost" size="icon" aria-label="Try a look" aria-pressed={panel === "looks"} onClick={toggleLooks} className={panel === "looks" ? "bg-tint-hover" : undefined}>
                       <SlidersHorizontal />
                     </Button>
                   </Tooltip>
                 )}
-                <Tooltip content={info ? "Hide details" : "Show details"} shortcut="I" side="bottom">
-                  <Button variant="ghost" size="icon" aria-label="Details" aria-pressed={info} onClick={toggleInfo} className={info ? "bg-tint-hover" : undefined}>
+                <Tooltip content={panel === "details" ? "Hide details" : "Show details"} shortcut="I" side="bottom">
+                  <Button variant="ghost" size="icon" aria-label="Details" aria-pressed={panel === "details"} onClick={toggleInfo} className={panel === "details" ? "bg-tint-hover" : undefined}>
                     <PanelRight />
                   </Button>
                 </Tooltip>
@@ -376,7 +379,7 @@ export function Lightbox({
           <div className="flex min-h-0 flex-1 flex-col md:flex-row">
             {/* A size container, so the photo can be told to be as large as
                 fits both ways while keeping its shape. */}
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
               <div className="group relative flex min-h-0 min-w-0 flex-1 items-center justify-center p-3 [container-type:size] md:p-6">
                 {photo === undefined ? (
                   alone.isError && <p className="text-sm text-ink-secondary">This photo is no longer in the library.</p>
@@ -398,7 +401,7 @@ export function Lightbox({
                         "--from": from,
                         // The look being tried, if any. Eased, so changing it
                         // or dragging its strength reads as one photo changing.
-                        filter: looks && !comparing ? lookCss(look, strength) : "none",
+                        filter: comparing ? "none" : lookCss(look, strength),
                       } as CSSProperties
                     }
                     // Only a step slides in. The first photo arrives by growing
@@ -446,23 +449,60 @@ export function Lightbox({
                 )}
               </div>
 
-              {looks && photo !== undefined && photo.status === "ready" && (
-                <FilterStrip photo={photo} look={look} strength={strength} onLook={setLook} onStrength={setStrength} onCompare={setComparing} />
+              {/* Says a look is on, whichever tab is showing, and takes it off. */}
+              {look !== "original" && photo?.status === "ready" && (
+                <button
+                  type="button"
+                  onClick={clearLook}
+                  className="absolute top-4 left-1/2 flex h-7 -translate-x-1/2 animate-fade-in items-center gap-1.5 rounded-full bg-surface-overlay pr-2 pl-3 text-sm text-ink shadow-sm hover:bg-surface-overlay"
+                >
+                  Previewing {LOOKS.find((l) => l.id === look)?.name}
+                  <X className="size-3.5 text-ink-tertiary" />
+                </button>
               )}
-              </div>
+            </div>
 
             {/* The details, built like the main sidebar: a sunken column that
                 slides its width open and shut, and is out of reach when shut. */}
             <aside
               aria-label="Photo details"
-              inert={!info}
+              inert={panel === null}
               className={cn(
                 "shrink-0 overflow-hidden bg-surface-sunken transition-[width,max-height] duration-150 ease-out-notion",
                 "max-md:shadow-[inset_0_1px_0_var(--hairline)] md:shadow-[inset_1px_0_0_var(--hairline)]",
-                info ? "max-md:max-h-[42dvh] md:w-80" : "max-md:max-h-0 md:w-0",
+                panel !== null ? "max-md:max-h-[46dvh] md:w-80" : "max-md:max-h-0 md:w-0",
               )}
             >
-              {photo !== undefined && <Details photo={photo} />}
+              {photo !== undefined && (
+                <div className="flex h-full flex-col md:w-80">
+                  {/* Two things the panel can show, chosen like tabs. */}
+                  <div role="tablist" aria-label="Side panel" className="mx-4 mt-4 flex shrink-0 gap-1 rounded-control bg-tint-hover p-0.5">
+                    {(["details", "looks"] as const).map((tab) => (
+                      <button
+                        key={tab}
+                        type="button"
+                        role="tab"
+                        aria-selected={panel === tab}
+                        disabled={tab === "looks" && photo.status !== "ready"}
+                        onClick={() => showPanel(tab)}
+                        className={cn(
+                          "h-7 flex-1 rounded-[3px] text-sm font-medium transition-colors duration-100 disabled:text-ink-disabled",
+                          panel === tab ? "bg-surface-overlay text-ink shadow-xs" : "text-ink-secondary hover:text-ink",
+                        )}
+                      >
+                        {tab === "details" ? "Details" : "Looks"}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="min-h-0 flex-1">
+                    {panel === "looks" && photo.status === "ready" ? (
+                      <LooksPanel photo={photo} look={look} strength={strength} onLook={setLook} onStrength={setStrength} onCompare={setComparing} />
+                    ) : (
+                      <Details photo={photo} />
+                    )}
+                  </div>
+                </div>
+              )}
             </aside>
           </div>
 
