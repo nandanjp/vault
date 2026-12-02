@@ -37,3 +37,12 @@ export const ownerOnly: MiddlewareHandler = async (c, next) => {
   if (PUBLIC.some((pattern) => pattern.test(c.req.path)) || (await isOwner(c))) return next();
   return c.json({ error: "sign in required" }, 401);
 };
+
+/**
+ * For image bytes. A visitor is told the photo does not exist, not that it is
+ * private: the answer must be the same whether or not the id is real.
+ */
+export const ownerOnlyMedia: MiddlewareHandler = async (c, next) => {
+  if (await isOwner(c)) return next();
+  return c.notFound();
+};

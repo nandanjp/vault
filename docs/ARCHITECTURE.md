@@ -69,8 +69,8 @@ and renames the file into `originals/`. The photo row is created `uploaded`.
 the database. On boot, any step not finished is run again. Status changes go out on
 the event stream.
 
-**Reading.** The browser only ever receives derivatives: a thumbnail of about 400 px
-and a display copy of about 2048 px, held under 1 MB. Originals leave the server only
+**Reading.** The browser only ever receives derivatives: a thumbnail 400 px high
+and a display copy of 2048 px on the long edge, held under 1 MB. Originals leave the server only
 on the owner's explicit download.
 
 ## Boundaries
@@ -139,9 +139,10 @@ still occupies have not been checked.
 - **Uploads round-trip through Cloudflare** even from the same LAN, so a 200-photo
   batch moves about 5 GB out and back. Cloudflare's 100 MB request limit is above the
   32 MB cap, but throughput is the home uplink's.
-- **Unmeasured:** `sharp`'s memory per 24-megapixel decode, and whether a 2048 px WebP
-  of real camera output stays under 1 MB at acceptable quality. Both are measured in
-  step 6 and set the pool size and the quality ladder.
+- **Measured on synthetic 24 MP JPEGs, not on the camera's own.** Two photos in
+  flight peaked at 365 MiB in the image, against a 768 Mi limit, and 24 MP of pure
+  noise produced a 993 KB display copy at the first quality tried. How real a6400
+  files look at that quality has only the owner's eye to check it.
 - **A public photo can outlive its public flag** in caches (ADR-0009).
 - **`node:sqlite` is not marked stable** (ADR-0004).
 

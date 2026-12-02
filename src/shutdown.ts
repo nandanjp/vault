@@ -26,8 +26,12 @@ type DrainableServer = {
  */
 export function installShutdownHandlers(
   server: DrainableServer,
-  /** Runs after the listener closes, so a request in flight keeps what it needs. */
-  cleanup: () => void,
+  hooks: {
+    /** Ends connections that would never finish by themselves. */
+    beforeClose: () => void;
+    /** Runs after the listener closes, so a request in flight keeps what it needs. */
+    afterClose: () => void;
+  },
   log: (message: string) => void = console.log,
 ): void {
   let shuttingDown = false;
@@ -41,6 +45,7 @@ export function installShutdownHandlers(
     await sleep(DRAIN_DELAY_MS);
 
     log("drain window elapsed: closing listener");
+    hooks.beforeClose();
     const closed = new Promise<void>((resolve) => server.close(() => resolve()));
     // Keep-alive sockets with no request in flight would otherwise hold the
     // listener open for the whole timeout.
@@ -56,7 +61,7 @@ export function installShutdownHandlers(
       server.closeAllConnections?.();
     }
 
-    cleanup();
+    hooks.afterClose();
 
     log("shutdown complete");
     process.exit(0);

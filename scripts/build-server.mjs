@@ -11,6 +11,9 @@ await build({
   target: "node24",
   format: "esm",
   minify: true,
+  // Native binaries cannot be inlined. This is the one package the image
+  // carries in node_modules, and the only entry under "dependencies".
+  external: ["sharp"],
   define: { "process.env.BUILD_VERSION": JSON.stringify(version) },
   // A bundled CJS dependency may still call require(); ESM output has none.
   banner: {

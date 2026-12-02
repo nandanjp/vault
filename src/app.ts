@@ -1,8 +1,11 @@
 import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
 import { authRoutes } from "./auth/routes.ts";
-import { ownerOnly } from "./auth/session.ts";
+import { ownerOnly, ownerOnlyMedia } from "./auth/session.ts";
 import { BUILD_VERSION } from "./config.ts";
+import { mediaRoutes } from "./media/routes.ts";
+import { eventRoutes } from "./photos/events.ts";
+import { photoRoutes } from "./photos/routes.ts";
 import { isReady } from "./readiness.ts";
 import { uploadRoutes } from "./uploads/routes.ts";
 
@@ -12,7 +15,12 @@ export type AppOptions = {
 };
 
 // Chained, so the SPA's typed client can read the routes off this value.
-const api = new Hono().use("*", ownerOnly).route("/auth", authRoutes).route("/uploads", uploadRoutes);
+const api = new Hono()
+  .use("*", ownerOnly)
+  .route("/auth", authRoutes)
+  .route("/uploads", uploadRoutes)
+  .route("/photos", photoRoutes)
+  .route("/events", eventRoutes);
 
 export type Api = typeof api;
 
@@ -31,6 +39,10 @@ export function createApp(options: AppOptions = {}): Hono {
   );
 
   app.route("/api", api);
+
+  app.use("/media/*", ownerOnlyMedia);
+  app.route("/media", mediaRoutes);
+  app.all("/media/*", (c) => c.notFound());
 
   // Ahead of the static handler, so an unknown API path answers as an API
   // rather than being handed the SPA's index.html with a 200.

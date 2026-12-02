@@ -38,3 +38,11 @@ export const originalDir = (sha256: string): string =>
   join(base(), "originals", sha256.slice(0, 2), sha256.slice(2, 4));
 
 export const originalPath = (sha256: string): string => join(originalDir(sha256), `${sha256}.jpg`);
+
+export type Derivative = "thumb" | "display";
+
+/** Everything made from one original sits in one directory, so deleting a photo is one rm. */
+export const derivedDir = (sha256: string): string =>
+  join(base(), "derived", sha256.slice(0, 2), sha256.slice(2, 4), sha256);
+
+export const derivedPath = (sha256: string, kind: Derivative): string => join(derivedDir(sha256), `${kind}.webp`);
