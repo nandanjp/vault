@@ -16,6 +16,8 @@ export function PhotoPicker({
   alreadyIn,
   onAdd,
   pending,
+  room,
+  error,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -23,6 +25,9 @@ export function PhotoPicker({
   alreadyIn: Set<string>;
   onAdd: (photoIds: string[]) => void;
   pending: boolean;
+  /** How many more the destination can take; unlimited when absent. */
+  room?: number;
+  error?: string;
 }) {
   const query = useInfiniteQuery({ ...photosQuery("all"), enabled: open });
   const photos = query.data?.pages.flatMap((page) => page.photos).filter((photo) => photo.status === "ready") ?? [];
@@ -44,14 +49,22 @@ export function PhotoPicker({
     return () => observer.disconnect();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage, photos.length]);
 
-  const toggle = (id: string) => setChosen((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const full = room !== undefined && chosen.length >= room;
+  const toggle = (id: string) =>
+    setChosen((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : room !== undefined && prev.length >= room ? prev : [...prev, id]));
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[85dvh] max-w-3xl flex-col overflow-hidden">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>Newest first. Photos already here are ticked.</DialogDescription>
+          <DialogDescription>
+            {room === undefined
+              ? "Newest first. Photos already here are ticked."
+              : full
+                ? "That fills it. Untick one to choose another."
+                : `Room for ${room - chosen.length} more.`}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="mt-4 min-h-0 flex-1 overflow-y-auto px-5 pb-4">
@@ -66,7 +79,7 @@ export function PhotoPicker({
                   <li key={photo.id}>
                     <button
                       type="button"
-                      disabled={here}
+                      disabled={here || (full && !picked)}
                       aria-pressed={picked}
                       aria-label={`${here ? "Already added: " : picked ? "Chosen: " : "Choose "}${photo.filename}`}
                       onClick={() => toggle(photo.id)}
@@ -77,7 +90,7 @@ export function PhotoPicker({
                         alt=""
                         loading="lazy"
                         decoding="async"
-                        className={cn("h-full w-full object-cover transition-[opacity,transform] duration-100", here && "opacity-35", picked && "scale-90")}
+                        className={cn("h-full w-full object-cover transition-[opacity,transform] duration-100", (here || (full && !picked)) && "opacity-35", picked && "scale-90")}
                       />
                       {(here || picked) && (
                         <span
@@ -99,6 +112,7 @@ export function PhotoPicker({
         </div>
 
         <DialogFooter>
+          {error !== undefined && <p className="mr-auto text-sm text-danger">{error}</p>}
           <Button onClick={() => onOpenChange(false)}>Cancel</Button>
           <Button variant="primary" disabled={chosen.length === 0 || pending} onClick={() => onAdd(chosen)}>
             {chosen.length === 0 ? "Add photos" : `Add ${chosen.length} photo${chosen.length === 1 ? "" : "s"}`}

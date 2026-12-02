@@ -25,6 +25,12 @@ them is the mood — ten photos that follow a theme.
 - The cap lives in application code. Anything writing to the database directly can
   break it.
 - A mood with fewer than ten is valid. "Complete at ten" is presentation, not state.
+- An add that would take a mood past ten is refused whole, with 422; it is never
+  part-applied. Photos already in the mood, repeats and ids that do not exist are
+  not counted against the ten.
+- A mood's board has ten fixed places of different sizes, filled in order, so the
+  order is also the emphasis: the first photo is the largest. Photos are cropped to
+  their place there, which nothing else in the app does to a photo.
 - Positions are stored per row, so a reorder rewrites several rows in a transaction.
   Trivial at ten; fine at album sizes; not a design for collections of thousands.
   The client sends the whole order on every move, and an album's page loads all of

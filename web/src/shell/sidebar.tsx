@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useRouter } from "@tanstack/react-router";
 import { BookImage, ChevronsLeft, Heart, Images, LogOut, Moon, Shapes, Sun, type LucideIcon } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
-import { albumsQuery } from "@/collections/api.ts";
+import { albumsQuery, moodsQuery } from "@/collections/api.ts";
 import { useSignOut } from "@/lib/session.ts";
 import { useTheme } from "@/lib/theme.ts";
 import { SidebarFrame, type ShellControls } from "@/ui/app-shell.tsx";
@@ -46,12 +46,19 @@ export function Sidebar({ closeSidebar }: ShellControls) {
   const { theme, toggle } = useTheme();
   const signOut = useSignOut();
 
-  // Each album is a page of its own, so each gets a line under Albums.
+  // Each album and mood is a page of its own, so each gets a line under its kind.
   const albums = useQuery(albumsQuery).data ?? [];
-  const nodes = DESTINATIONS.map((node) =>
-    node.id !== "albums" ? node : { ...node, children: albums.map((album) => ({ id: `album:${album.id}`, title: album.title, href: `/albums/${album.id}` })) },
+  const moods = useQuery(moodsQuery).data ?? [];
+  const under = { albums, moods } as const;
+  const nodes = DESTINATIONS.map((node) => {
+    const children = under[node.id as keyof typeof under];
+    return children === undefined
+      ? node
+      : { ...node, children: children.map((c) => ({ id: `page:${c.id}`, title: c.title, href: `${node.href}/${c.id}` })) };
+  });
+  const here = [...albums.map((a) => ({ ...a, href: `/albums/${a.id}` })), ...moods.map((m) => ({ ...m, href: `/moods/${m.id}` }))].find(
+    (c) => pathname === c.href,
   );
-  const here = albums.find((album) => pathname === `/albums/${album.id}`);
 
   return (
     <SidebarFrame
@@ -87,8 +94,8 @@ export function Sidebar({ closeSidebar }: ShellControls) {
     >
       <div className="mt-1">
         {/* A branch decides whether it starts open when it mounts. Keyed on the
-            open album, so arriving at one opens Albums to show it. */}
-        <NavTree key={here?.id ?? "none"} nodes={nodes} activeId={here !== undefined ? `album:${here.id}` : destinationFor(pathname)?.id} link={NavLink} />
+            open page, so arriving at an album or a mood opens its branch. */}
+        <NavTree key={here?.id ?? "none"} nodes={nodes} activeId={here !== undefined ? `page:${here.id}` : destinationFor(pathname)?.id} link={NavLink} />
       </div>
     </SidebarFrame>
   );

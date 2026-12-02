@@ -2,7 +2,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useQuery } from "@tanstack/react-query";
 import { Check, ChevronLeft, ChevronRight, Download, FolderPlus, Heart, PanelRight, RotateCw, Trash2, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { albumsQuery, useAddToAlbum } from "@/collections/api.ts";
+import { albumsQuery, useAddToCollection } from "@/collections/api.ts";
 import { cn } from "@/lib/utils.ts";
 import { Button } from "@/ui/button.tsx";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog.tsx";
@@ -55,7 +55,7 @@ function Info({ photo }: { photo: Photo }) {
    here only records what was pressed while the menu has been open. */
 function AddToAlbum({ photo }: { photo: Photo }) {
   const albums = useQuery(albumsQuery);
-  const add = useAddToAlbum();
+  const add = useAddToCollection();
   const [added, setAdded] = useState<Set<string>>(new Set());
   useEffect(() => setAdded(new Set()), [photo.id]);
 
