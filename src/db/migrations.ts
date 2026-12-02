@@ -45,4 +45,27 @@ export const MIGRATIONS: string[] = [
   CREATE INDEX photos_timeline ON photos (sort_at DESC, id DESC);
   CREATE INDEX photos_favourites ON photos (sort_at DESC, id DESC) WHERE favourite = 1;
   `,
+  `
+  -- Albums and moods are one kind of thing (ADR-0010). Only albums exist so far.
+  CREATE TABLE collections (
+    id             TEXT PRIMARY KEY,
+    kind           TEXT NOT NULL CHECK (kind IN ('album', 'mood')),
+    title          TEXT NOT NULL,
+    description    TEXT NOT NULL DEFAULT '',
+    -- Chosen by the owner; when unset or deleted, the first photo stands in.
+    cover_photo_id TEXT REFERENCES photos (id) ON DELETE SET NULL,
+    created_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+  ) STRICT;
+
+  CREATE TABLE collection_photos (
+    collection_id TEXT NOT NULL REFERENCES collections (id) ON DELETE CASCADE,
+    photo_id      TEXT NOT NULL REFERENCES photos (id) ON DELETE CASCADE,
+    -- The owner's order. Dense is not required, only comparable.
+    position      INTEGER NOT NULL,
+    PRIMARY KEY (collection_id, photo_id)
+  ) STRICT, WITHOUT ROWID;
+
+  CREATE INDEX collection_photos_order ON collection_photos (collection_id, position);
+  CREATE INDEX collection_photos_photo ON collection_photos (photo_id);
+  `,
 ];

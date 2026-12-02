@@ -14,11 +14,12 @@ const clamped = (photo: Photo): number => Math.min(Math.max(aspect(photo), 0.5),
 
 /**
  * A contact sheet: photos in rows of one height, each row scaled so it fills
- * the width exactly, with a heading wherever the month changes. Heights are
+ * the width exactly, with a heading wherever the month changes — or, for an
+ * album, no headings, because its order is the owner's and not the calendar's. Heights are
  * known before anything is drawn, which is what lets the list be virtualised
  * without measuring.
  */
-export function layOut(photos: Photo[], width: number, targetHeight: number): Line[] {
+export function layOut(photos: Photo[], width: number, targetHeight: number, byMonth = true): Line[] {
   const lines: Line[] = [];
   if (width <= 0) return lines;
 
@@ -44,7 +45,7 @@ export function layOut(photos: Photo[], width: number, targetHeight: number): Li
 
   for (const photo of photos) {
     const photoMonth = photo.sortAt.slice(0, 7);
-    if (photoMonth !== month) {
+    if (byMonth && photoMonth !== month) {
       flush(false);
       month = photoMonth;
       lines.push({ kind: "month", key: month, label: monthLabel(month), height: MONTH_HEIGHT });

@@ -27,8 +27,12 @@ them is the mood — ten photos that follow a theme.
 - A mood with fewer than ten is valid. "Complete at ten" is presentation, not state.
 - Positions are stored per row, so a reorder rewrites several rows in a transaction.
   Trivial at ten; fine at album sizes; not a design for collections of thousands.
+  The client sends the whole order on every move, and an album's page loads all of
+  its photos at once with no paging, for the same reason.
 - Deleting a photo removes it from every collection and may leave a cover pointing
-  at nothing; the cover falls back to the first photo.
+  at nothing; the cover falls back to the first photo. Until a cover is chosen it is
+  whichever photo is first, so reordering an album changes its cover.
+- Reordering is drag and drop with a mouse and nothing else: no touch, no keyboard.
 - Stories are gone with no migration path and no export. That was agreed, not
   overlooked.
 - If moods grow their own attributes — a palette, a caption per photo — the shared

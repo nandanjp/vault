@@ -2,6 +2,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
 import { authRoutes } from "./auth/routes.ts";
 import { ownerOnly, ownerOnlyMedia } from "./auth/session.ts";
+import { collectionRoutes } from "./collections/routes.ts";
 import { BUILD_VERSION } from "./config.ts";
 import { mediaRoutes } from "./media/routes.ts";
 import { eventRoutes } from "./photos/events.ts";
@@ -20,6 +21,7 @@ const api = new Hono()
   .route("/auth", authRoutes)
   .route("/uploads", uploadRoutes)
   .route("/photos", photoRoutes)
+  .route("/collections", collectionRoutes)
   .route("/events", eventRoutes);
 
 export type Api = typeof api;

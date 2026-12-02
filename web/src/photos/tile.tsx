@@ -15,6 +15,8 @@ export function Tile({ photo, width, height }: { photo: Photo; width: number; he
         to="."
         search={(prev) => ({ ...prev, photo: photo.id })}
         aria-label={`Open ${photo.filename}`}
+        // Dragging is the album grid's business, done on its own wrapper.
+        draggable={false}
         className="block h-full w-full outline-offset-[-2px]"
       >
         {photo.status === "ready" ? (
@@ -22,6 +24,7 @@ export function Tile({ photo, width, height }: { photo: Photo; width: number; he
             src={`/media/${photo.id}/thumb`}
             alt=""
             loading="lazy"
+            draggable={false}
             decoding="async"
             className="h-full w-full object-cover transition-[filter] duration-100 group-hover:brightness-[0.92]"
           />

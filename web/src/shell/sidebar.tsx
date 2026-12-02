@@ -1,6 +1,8 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useRouter } from "@tanstack/react-router";
 import { BookImage, ChevronsLeft, Heart, Images, LogOut, Moon, Shapes, Sun, type LucideIcon } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
+import { albumsQuery } from "@/collections/api.ts";
 import { useSignOut } from "@/lib/session.ts";
 import { useTheme } from "@/lib/theme.ts";
 import { SidebarFrame, type ShellControls } from "@/ui/app-shell.tsx";
@@ -44,6 +46,13 @@ export function Sidebar({ closeSidebar }: ShellControls) {
   const { theme, toggle } = useTheme();
   const signOut = useSignOut();
 
+  // Each album is a page of its own, so each gets a line under Albums.
+  const albums = useQuery(albumsQuery).data ?? [];
+  const nodes = DESTINATIONS.map((node) =>
+    node.id !== "albums" ? node : { ...node, children: albums.map((album) => ({ id: `album:${album.id}`, title: album.title, href: `/albums/${album.id}` })) },
+  );
+  const here = albums.find((album) => pathname === `/albums/${album.id}`);
+
   return (
     <SidebarFrame
       label="Library"
@@ -77,7 +86,9 @@ export function Sidebar({ closeSidebar }: ShellControls) {
       }
     >
       <div className="mt-1">
-        <NavTree nodes={DESTINATIONS} activeId={destinationFor(pathname)?.id} link={NavLink} />
+        {/* A branch decides whether it starts open when it mounts. Keyed on the
+            open album, so arriving at one opens Albums to show it. */}
+        <NavTree key={here?.id ?? "none"} nodes={nodes} activeId={here !== undefined ? `album:${here.id}` : destinationFor(pathname)?.id} link={NavLink} />
       </div>
     </SidebarFrame>
   );
