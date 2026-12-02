@@ -67,11 +67,18 @@ the first sync pulls `sha-0000000` and sits in `ImagePullBackOff`.
    band. The password is typed into the hashing script and never leaves the machine;
    only its scrypt hash goes to the cluster.
 
+   `homelab` has `kubectl` but no Node, and the dev machine has Node but no
+   kubeconfig, so the hash is made here and only the hash crosses over. It contains
+   nothing but letters, digits, `-`, `_` and `:`, so single quotes hold it safely. The
+   session secret is generated on the node.
+
    ```sh
-   kubectl -n vault create secret generic vault \
-     --from-literal=owner-password-hash="$(npm run -s hash-password)" \
-     --from-literal=session-secret="$(openssl rand -base64 48)"
-   kubectl -n vault rollout restart deploy/vault
+   HASH="$(npm run -s hash-password)"
+
+   ssh homelab "kubectl -n vault create secret generic vault \
+     --from-literal=owner-password-hash='$HASH' \
+     --from-literal=session-secret=\"\$(openssl rand -base64 48)\" \
+     && kubectl -n vault rollout restart deploy/vault"
    ```
 
    The restart is required: env-injected secrets are read once at process start.
@@ -82,12 +89,14 @@ the first sync pulls `sha-0000000` and sits in `ImagePullBackOff`.
    fails on an existing secret — and restart again:
 
    ```sh
-   kubectl -n vault patch secret vault \
-     -p "{\"stringData\":{\"owner-password-hash\":\"$(npm run -s hash-password)\"}}"
-   kubectl -n vault patch secret vault \
-     -p "{\"stringData\":{\"session-secret\":\"$(openssl rand -base64 48)\"}}"
-   kubectl -n vault rollout restart deploy/vault
+   HASH="$(npm run -s hash-password)"
+   ssh homelab "kubectl -n vault patch secret vault \
+     -p '{\"stringData\":{\"owner-password-hash\":\"$HASH\"}}' \
+     && kubectl -n vault rollout restart deploy/vault"
    ```
+
+   Signing out everywhere is the same with `session-secret` and a fresh
+   `openssl rand -base64 48`.
 
 7. **Acceptance.** `/health` reports the pinned tag:
 
