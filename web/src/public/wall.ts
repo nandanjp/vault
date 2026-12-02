@@ -4,14 +4,19 @@ import type { PublicPhoto } from "./api.ts";
    from one to the other.
 
    The board is where a photo ends up: Pinterest columns, each photo at its
-   own shape, placed in whichever column is shortest.
+   own shape, dealt out across the columns in order like cards. That reads
+   left to right, and a last row that is not full starts at the left.
+   (Putting each photo in the shortest column packs tighter, but drops the
+   last photo wherever there is room, which is usually on the right.)
 
    The pile is where it starts: tossed on a table, turned a little, smaller,
    overlapping its neighbours. Nothing here is random. A photo's place in the
    pile comes from its position in the list, so the pile is the same pile on
    every visit and every resize. */
 
-export const GAP = 16;
+export const GAP = 22;
+/** Room under each photo on the board for its month. */
+export const CAPTION = 30;
 
 export type Place = {
   photo: PublicPhoto;
@@ -57,11 +62,11 @@ export function layOutWall(photos: PublicPhoto[], width: number, pileCentreY: nu
   const inPile = Math.min(photos.length, 16);
 
   const places = photos.map((photo, index): Place => {
-    const column = heights.indexOf(Math.min(...heights));
+    const column = index % columns;
     const h = columnWidth * (photo.height / photo.width);
     const x = inset + column * (columnWidth + GAP);
     const y = heights[column]!;
-    heights[column] = y + h + GAP;
+    heights[column] = y + h + CAPTION + GAP;
 
     const slot = index % inPile;
     const angle = slot * GOLDEN;

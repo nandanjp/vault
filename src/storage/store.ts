@@ -39,7 +39,7 @@ export const originalDir = (sha256: string): string =>
 
 export const originalPath = (sha256: string): string => join(originalDir(sha256), `${sha256}.jpg`);
 
-export type Derivative = "thumb" | "display";
+export type Derivative = "thumb" | "medium" | "display";
 
 /** Everything made from one original sits in one directory, so deleting a photo is one rm. */
 export const derivedDir = (sha256: string): string =>

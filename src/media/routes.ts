@@ -30,15 +30,15 @@ const PUBLIC_BRIEFLY = "public, max-age=300";
 
 /**
  * The only way image bytes leave the server. The owner may have anything.
- * A visitor may have the thumbnail and the display copy of a public photo,
+ * A visitor may have the thumbnail, medium and display copies of a public photo,
  * and is told everything else does not exist — the same answer whether the
  * id is private or made up, so ids cannot be probed.
  */
 export const mediaRoutes = new Hono()
-  .get("/:id/:kind{thumb|display}", async (c) => {
+  .get("/:id/:kind{thumb|medium|display}", async (c) => {
     const photo = find(c.req.param("id"));
     if (photo === undefined || (photo.public !== 1 && !(await isOwner(c)))) return c.notFound();
-    return send(derivedPath(photo.sha256, c.req.param("kind") as "thumb" | "display"), {
+    return send(derivedPath(photo.sha256, c.req.param("kind") as "thumb" | "medium" | "display"), {
       "Content-Type": "image/webp",
       "Cache-Control": photo.public === 1 ? PUBLIC_BRIEFLY : PRIVATE_FOREVER,
     });

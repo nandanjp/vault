@@ -9,6 +9,7 @@ import { db } from "./db/client.ts";
 import { mediaRoutes } from "./media/routes.ts";
 import { eventRoutes } from "./photos/events.ts";
 import { photoRoutes } from "./photos/routes.ts";
+import { REQUIRED_ONLY } from "./pipeline/required.ts";
 import { publicRoutes } from "./public/routes.ts";
 import { isReady } from "./readiness.ts";
 import { uploadRoutes } from "./uploads/routes.ts";
@@ -40,7 +41,7 @@ const escapeAttribute = (value: string): string =>
  * gives nothing away.
  */
 function previewTags(photoId: string | undefined, host: string | undefined): string {
-  const ready = "p.public = 1 AND NOT EXISTS (SELECT 1 FROM photo_steps s WHERE s.photo_id = p.id AND s.status <> 'done')";
+  const ready = `p.public = 1 AND NOT EXISTS (SELECT 1 FROM photo_steps s WHERE s.photo_id = p.id AND s.status <> 'done' AND ${REQUIRED_ONLY})`;
   const pick =
     (photoId === undefined
       ? undefined

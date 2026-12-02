@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { db } from "../db/client.ts";
+import { REQUIRED_ONLY } from "../pipeline/required.ts";
 
 type Row = { id: string; width: number; height: number; taken_at: string | null };
 
@@ -25,7 +26,7 @@ export const publicRoutes = new Hono().get("/photos", (c) => {
     .prepare(
       `SELECT p.id, p.width, p.height, p.taken_at FROM photos p
        WHERE p.public = 1 AND p.width IS NOT NULL
-         AND NOT EXISTS (SELECT 1 FROM photo_steps s WHERE s.photo_id = p.id AND s.status <> 'done')
+         AND NOT EXISTS (SELECT 1 FROM photo_steps s WHERE s.photo_id = p.id AND s.status <> 'done' AND ${REQUIRED_ONLY})
        ORDER BY p.published_at DESC, p.id DESC LIMIT 500`,
     )
     .all() as Row[];

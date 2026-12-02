@@ -31,6 +31,15 @@ async function thumbnail({ sha256 }: Photo): Promise<void> {
   await writeDerived(sha256, "thumb", await resized(sha256, 1200, 400).webp({ quality: 78 }).toBuffer());
 }
 
+/**
+ * Between the two: for a column on the front page, where the thumbnail is too
+ * small to stay sharp and the display copy is several times what is needed.
+ * An extra, not a required step (see required.ts).
+ */
+async function medium({ sha256 }: Photo): Promise<void> {
+  await writeDerived(sha256, "medium", await resized(sha256, 1280, 1280).webp({ quality: 80 }).toBuffer());
+}
+
 const DISPLAY_MAX_BYTES = 1_000_000;
 // Measured: 24 MP of pure noise lands just under the ceiling at the first
 // rung, so real photographs should never leave it. The rest is the guarantee.
@@ -93,4 +102,4 @@ async function exif({ id, sha256 }: Photo): Promise<void> {
  * twice is harmless. Adding an entry here is all a new step needs: at boot,
  * every photo gains a pending row for it (ADR-0006).
  */
-export const STEPS: Record<string, (photo: Photo) => Promise<void>> = { exif, thumbnail, display };
+export const STEPS: Record<string, (photo: Photo) => Promise<void>> = { exif, thumbnail, display, medium };

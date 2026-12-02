@@ -17,6 +17,11 @@ applied and metadata stripped:
 - **display** — 2048 px on the long edge, for the lightbox and the public page.
   Encoded at quality 82 and re-encoded lower until it is **under 1 MB**.
 
+- **medium** — 1280 px on the long edge, added 2026-12-02 for the front page's
+  columns, where the thumbnail is too soft and the display copy is several times what
+  is needed. Made after the others; the front page falls back to the display copy for
+  a photo that does not have one yet.
+
 The original is kept byte-for-byte and served only from `/media/:id/original`, to the
 signed-in owner, as a download.
 

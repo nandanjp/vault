@@ -54,13 +54,12 @@ work.
     - The details panel behaves like the main sidebar: animated, toggled by a
       shortcut, with icons and colour instead of plain text.
     - The main sidebar can be opened from the image view.
-  - [ ] **13c — Front page.**
+  - [x] **13c — Front page.**
     - More colour.
     - A short last row fills from the left, not the right.
     - The board sits inside a page that feels like part of an application: spacing,
       sections, something beyond the pictures.
-    - Arranging the photos by hand, and a mid-sized image so the board does not load
-      the largest copy of every photo.
+    - A mid-sized image, so the board does not load the largest copy of every photo.
   - [ ] **13d — Favourites, albums and moods.**
     - Favourites gets a layout of its own, not the library's.
     - Albums show larger photos in a layout with some character, and are edited
@@ -75,6 +74,7 @@ work.
     - Uploading becomes a guided, animated modal: steps that transition from choosing
       files, through previews of what was chosen, to progress and the result.
     - Selecting several photos in the library, to add them to an album in one go.
+    - Arranging the front page's photos by hand.
   - [ ] **13f — Filter previews.** In the image view, try a preset on the photo and
         watch it change live.
 
@@ -111,6 +111,7 @@ work.
 | GET    | `/api/events` | Server-sent events: a photo's status as it changes |
 | GET    | `/api/public/photos` | No session needed: the public photos, with shape and month only |
 | GET    | `/media/:id/thumb` | WebP, 400 px high |
+| GET    | `/media/:id/medium` | WebP, 1280 px on the long edge; made in the background, may 404 briefly |
 | GET    | `/media/:id/display` | WebP, 2048 px on the long edge, under 1 MB |
 | GET    | `/media/:id/original` | The untouched JPEG, as a download |
 

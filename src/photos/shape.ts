@@ -1,4 +1,5 @@
 import type { PhotoStatus } from "../events.ts";
+import { REQUIRED_ONLY } from "../pipeline/required.ts";
 
 export type Row = {
   id: string;
@@ -21,8 +22,8 @@ export type Row = {
 // from them (ADR-0006).
 export const SELECT = `
   SELECT p.id, p.sha256, p.filename, p.bytes, p.width, p.height, p.taken_at, p.sort_at, p.exif, p.favourite, p.public, p.created_at,
-    (SELECT COUNT(*) FROM photo_steps s WHERE s.photo_id = p.id AND s.status = 'failed') AS failed,
-    (SELECT COUNT(*) FROM photo_steps s WHERE s.photo_id = p.id AND s.status = 'pending') AS pending
+    (SELECT COUNT(*) FROM photo_steps s WHERE s.photo_id = p.id AND s.status = 'failed' AND ${REQUIRED_ONLY}) AS failed,
+    (SELECT COUNT(*) FROM photo_steps s WHERE s.photo_id = p.id AND s.status = 'pending' AND ${REQUIRED_ONLY}) AS pending
   FROM photos p`;
 
 export const present = (row: Row) => ({
