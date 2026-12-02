@@ -15,4 +15,24 @@ export const MIGRATIONS: string[] = [
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
   ) STRICT;
   `,
+  `
+  -- Filled in by the exif step. taken_at is the camera's wall-clock time with
+  -- no zone, because that is all EXIF reliably carries.
+  ALTER TABLE photos ADD COLUMN width INTEGER;
+  ALTER TABLE photos ADD COLUMN height INTEGER;
+  ALTER TABLE photos ADD COLUMN taken_at TEXT;
+  ALTER TABLE photos ADD COLUMN exif TEXT;
+
+  -- One row per named step per photo: the queue, and the record (ADR-0006).
+  CREATE TABLE photo_steps (
+    photo_id   TEXT NOT NULL REFERENCES photos (id) ON DELETE CASCADE,
+    step       TEXT NOT NULL,
+    status     TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'done', 'failed')),
+    error      TEXT,
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    PRIMARY KEY (photo_id, step)
+  ) STRICT, WITHOUT ROWID;
+
+  CREATE INDEX photo_steps_unfinished ON photo_steps (status) WHERE status <> 'done';
+  `,
 ];

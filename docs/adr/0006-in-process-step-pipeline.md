@@ -27,12 +27,17 @@ Status changes are pushed to the owner's browser over one server-sent event stre
 
 - Adding a step is a new name and a function. Running it over the existing library is
   inserting `pending` rows — a backfill mechanism for free.
-- Processing shares CPU and memory with request handling. The pool starts at two and
-  is set from measurement in step 6, not from the estimate.
+- Processing shares CPU and memory with request handling. The pool is two photos at
+  a time with libvips held to one thread each. Measured on 24 MP JPEGs: about
+  0.2–0.35 s per photo on the dev machine, and a 365 MiB peak in the image during a
+  batch of twelve. The chart's 768 Mi limit follows from that; raising the pool means
+  raising the limit.
 - A deploy kills work in flight. It is redone on boot, so a deploy during a large
   batch costs time, not data.
 - A step that fails deterministically fails again on every boot unless `failed` is
-  terminal. It is: failed steps wait for an explicit retry.
+  terminal. It is: failed steps wait for `POST /api/photos/:id/retry`. A file that
+  starts like a JPEG and is corrupt further in is accepted by the upload and fails
+  here, leaving a stored original with no derivatives.
 - Server-sent events hold a connection open through Traefik and the Cloudflare
   Tunnel. Idle streams get cut, so the server sends heartbeats and the client
   refetches on reconnect and does not trust the stream to be complete.

@@ -35,8 +35,13 @@ npm is the package manager, as in `triptrack` and `endgame`.
   sits outside TanStack Query. That is two ways of talking to the server.
 - `triptrack` hand-rolls its routing and API client; this app does not, so the two
   SPAs are no longer built the same way and lessons do not transfer one-to-one.
-- `sharp` ships a native binary. The image must install it for `linux/amd64`, and a
-  mismatch fails at first use, not at build.
+- `sharp` ships a native binary, so it cannot be bundled. It is the only entry under
+  `dependencies`; everything esbuild or Vite inlines is a `devDependency`, and the
+  image installs `--omit=dev`. Putting a bundled package under `dependencies` bloats
+  the image; putting an unbundled one under `devDependencies` breaks it at first use.
+- The binary matches the libc it was installed on. Every Dockerfile stage is Debian
+  for that reason; an Alpine build stage would install a musl binary the glibc
+  runtime cannot load.
 - Image processing runs in the same process as the API. `sharp` works off the main
   thread, but a pool sized too large starves request handling (ADR-0006).
 - GPU work is not something this stack does naturally (ADR-0011).

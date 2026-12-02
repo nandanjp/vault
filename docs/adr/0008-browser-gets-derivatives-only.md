@@ -13,9 +13,9 @@ resolution file.
 Two derivatives per photo, made by `sharp`, both WebP, both with EXIF orientation
 applied and metadata stripped:
 
-- **thumb** — about 400 px on the long edge, for grids.
-- **display** — about 2048 px on the long edge, for the lightbox and the public page.
-  Encoded at a starting quality and re-encoded lower until it is **under 1 MB**.
+- **thumb** — 400 px high, whatever the width, so a grid row shares one height.
+- **display** — 2048 px on the long edge, for the lightbox and the public page.
+  Encoded at quality 82 and re-encoded lower until it is **under 1 MB**.
 
 The original is kept byte-for-byte and served only from `/media/:id/original`, to the
 signed-in owner, as a download.
@@ -28,8 +28,10 @@ signed-in owner, as a download.
 - Zooming past 2048 px in the lightbox is not possible. Pixel-peeping needs the
   download.
 - Storage grows by a few percent over the originals alone.
-- The 1 MB ceiling and the two sizes are unmeasured against real camera output. A
-  detailed, noisy frame may need a quality low enough to show. Step 6 measures this.
+- Measured in step 6 on synthetic 24 MP files: a photograph with heavy grain came
+  out at 125 KB and pure noise at 993 KB, both at quality 82. The ladder below 82 is
+  a guarantee that real photographs should never reach. There is headroom to raise
+  the display size, and nobody has asked for it.
 - Changing a size or the format later means regenerating every derivative. The step
   pipeline makes that a backfill (ADR-0006), but it is hours of CPU on a large
   library.

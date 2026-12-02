@@ -3,6 +3,8 @@ import { randomBytes } from "node:crypto";
 import { Hono } from "hono";
 import { z } from "zod";
 import { db } from "../db/client.ts";
+import { publishPhoto } from "../events.ts";
+import { addMissingSteps, enqueue } from "../pipeline/runner.ts";
 import { MAX_UPLOAD_BYTES, receiveOriginal, type Rejection } from "./receive.ts";
 
 const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
@@ -58,6 +60,12 @@ export const uploadRoutes = new Hono()
         .run(randomBytes(12).toString("base64url"), hash, c.req.valid("query").filename, received.bytes);
 
       const created = inserted.changes === 1;
-      return c.json({ id: findBySha(hash)!.id, duplicate: !created }, created ? 201 : 200);
+      const id = findBySha(hash)!.id;
+      if (created) {
+        addMissingSteps(id);
+        publishPhoto({ id, status: "processing" });
+        enqueue(id);
+      }
+      return c.json({ id, duplicate: !created }, created ? 201 : 200);
     },
   );

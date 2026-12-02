@@ -31,13 +31,15 @@ storage:
   size: 500Gi
   mountPath: /data
 
+# Sized from measurement, not estimate: two 24 MP photos in flight peak near
+# 400 MB resident in the image. The CPU limit is what a batch is processed at.
 resources:
   requests:
-    cpu: 10m
-    memory: 64Mi
+    cpu: 50m
+    memory: 192Mi
   limits:
-    cpu: 500m
-    memory: 256Mi
+    cpu: "2"
+    memory: 768Mi
 
 rollout:
   progressDeadlineSeconds: 180

@@ -24,7 +24,7 @@ work.
 - [x] **5 — Storage and upload endpoint.** SQLite schema and migrations, the
       content-addressed store, `PUT /api/uploads/:sha256` with the 32 MB cap, and the
       pre-flight hash check.
-- [ ] **6 — Processing pipeline.** Named steps per photo (thumbnail, display, EXIF),
+- [x] **6 — Processing pipeline.** Named steps per photo (thumbnail, display, EXIF),
       resumed on boot, status over server-sent events, and the media routes that serve
       derivatives.
 - [ ] **7 — Batch upload UI.** Drop a folder; a client queue with three in flight,
@@ -55,8 +55,15 @@ work.
 | POST   | `/api/auth/logout` | Clears it                                |
 | POST   | `/api/uploads/check` | `{ "hashes" }` → the ones not yet held |
 | PUT    | `/api/uploads/:sha256?filename=` | One JPEG as the raw body, 32 MiB at most |
+| GET    | `/api/photos/:id` | Metadata, EXIF summary and processing status |
+| POST   | `/api/photos/:id/retry` | Re-run a photo's failed steps |
+| GET    | `/api/events` | Server-sent events: a photo's status as it changes |
+| GET    | `/media/:id/thumb` | WebP, 400 px high |
+| GET    | `/media/:id/display` | WebP, 2048 px on the long edge, under 1 MB |
+| GET    | `/media/:id/original` | The untouched JPEG, as a download |
 
-Everything else under `/api` answers 401 without a session (ADR-0009).
+Everything else under `/api` answers 401 without a session, and `/media` answers 404
+(ADR-0009).
 
 ## Local development
 
