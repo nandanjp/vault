@@ -3,7 +3,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Page, PageHeader } from "@/shell/page.tsx";
 import { photosQuery, type Filter, type Photo } from "./api.ts";
-import { GAP, layOut } from "./layout.ts";
+import { GAP, layOut, rowHeightFor } from "./layout.ts";
 import { Tile } from "./tile.tsx";
 
 const photosWord = (n: number): string => `${n.toLocaleString()} photo${n === 1 ? "" : "s"}`;
@@ -54,8 +54,7 @@ export function PhotoGrid({
     return () => observer.disconnect();
   }, [photos.length === 0]);
 
-  // Shorter rows on a phone, or two photos would fill the screen.
-  const lines = useMemo(() => layOut(photos, width, width < 640 ? 130 : 220), [photos, width]);
+  const lines = useMemo(() => layOut(photos, width, rowHeightFor(width)), [photos, width]);
 
   const virtual = useVirtualizer({
     count: lines.length,

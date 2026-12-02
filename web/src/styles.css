@@ -462,7 +462,50 @@
     }
 }
 
+/* Stepping from one photograph to the next: the new one arrives from the side
+   it was on. --from is -1 for the previous photo and 1 for the next. */
+@theme {
+    --animate-step-in: step-in 180ms var(--ease-out-notion);
+}
+
+@keyframes step-in {
+    from {
+        opacity: 0;
+        transform: translateX(calc(var(--from, 1) * 28px));
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Opening a photograph grows it out of its tile and closing shrinks it back.
+   The browser animates between the two elements that carry the name "photo";
+   the rest of the page cross-fades underneath. */
+::view-transition-group(photo) {
+    animation-duration: 240ms;
+    animation-timing-function: var(--ease-out-notion);
+}
+/* A tile crops its photo and the image view does not, so the two snapshots
+   differ in shape. Both are made to fill the moving box, cropped, and no
+   distortion shows between them. */
+::view-transition-old(photo),
+::view-transition-new(photo) {
+    height: 100%;
+    object-fit: cover;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 180ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+
     *,
     *::before,
     *::after {

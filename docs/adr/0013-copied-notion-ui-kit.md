@@ -64,5 +64,16 @@ The body font is the system stack and ships no bytes.
   accent into each surface token through one `--wash` percentage. The kit's own
   accent themes change only the accent; this is a divergence from the kit, and a
   component that hardcodes white would stand out against a tinted page.
+- **The image view is not a modal (2026-12-02).** It is laid over the page but stops
+  at the sidebar, which stays live beside it, so the dialog is non-modal: nothing
+  outside it is switched off, focus is not trapped in it, and its shortcuts have to
+  ignore keys typed into a field elsewhere. It finds the sidebar's edge through a
+  `--sidebar-w` custom property the shell sets on the document.
+- **Opening and closing a photo use the browser's View Transitions.** One tile and
+  the image view's photo share a transition name, and a small store says which tile
+  carries it, because only one element may at a time. Browsers without the API open
+  the photo with no animation. The 240 ms it takes is past the kit's 200 ms rule.
+- Thumbnails have 10 px corners and 12 px between them, where the kit's contact
+  sheet had square corners and 4 px. Row height now follows the width of the page.
 - Page titles use a new `text-display` size that scales with the window. The kit's
   `text-title` is no longer used for them.
