@@ -33,7 +33,7 @@ work.
       favourites, delete.
 - [x] **9 — Albums.** Ordered collections: create, add, reorder, cover.
 - [x] **10 — Moods.** Collections capped at ten photos, with their own board layout.
-- [ ] **11 — Public landing page.** Mark a photo public; public photos appear on the
+- [x] **11 — Public landing page.** Mark a photo public; public photos appear on the
       landing page, with link-preview tags injected server-side.
 - [ ] **12 — Backup.** A scheduled copy of the data volume off the node. Until this
       lands, the library has one copy.
@@ -47,6 +47,11 @@ work.
   - **Reordering an album or a mood without a mouse.** Drag and drop does nothing on
     a touch screen and has no keyboard equivalent.
   - **Adding to a mood from the lightbox.** Its menu lists albums only.
+  - **Arranging the front page.** Public photos appear most recently published
+    first; there is no way to order them by hand or choose which lie on top of the
+    pile.
+  - **A mid-sized image for the front page's board.** It loads the 2048 px display
+    copy for every photo, because the thumbnail is too small for a wide column.
 
 ### v1.1
 
@@ -65,9 +70,9 @@ work.
 | POST   | `/api/auth/logout` | Clears it                                |
 | POST   | `/api/uploads/check` | `{ "hashes" }` → the ones not yet held |
 | PUT    | `/api/uploads/:sha256?filename=` | One JPEG as the raw body, 32 MiB at most |
-| GET    | `/api/photos?cursor=&limit=&favourite=true` | The timeline, newest first, a page at a time |
+| GET    | `/api/photos?cursor=&limit=&favourite=true&public=true` | The timeline, newest first, a page at a time |
 | GET    | `/api/photos/:id` | Metadata, EXIF summary and processing status |
-| PATCH  | `/api/photos/:id` | `{ "favourite" }` |
+| PATCH  | `/api/photos/:id` | `{ "favourite", "public" }`, either or both |
 | DELETE | `/api/photos/:id` | Removes the row, the derivatives and the original |
 | GET    | `/api/collections?kind=album\|mood` | Albums or moods, newest first, with count, cover and first photos |
 | POST   | `/api/collections` | `{ "kind", "title" }` |
@@ -79,12 +84,14 @@ work.
 | PUT    | `/api/collections/:id/order` | `{ "photoIds" }`, the whole order |
 | POST   | `/api/photos/:id/retry` | Re-run a photo's failed steps |
 | GET    | `/api/events` | Server-sent events: a photo's status as it changes |
+| GET    | `/api/public/photos` | No session needed: the public photos, with shape and month only |
 | GET    | `/media/:id/thumb` | WebP, 400 px high |
 | GET    | `/media/:id/display` | WebP, 2048 px on the long edge, under 1 MB |
 | GET    | `/media/:id/original` | The untouched JPEG, as a download |
 
-Everything else under `/api` answers 401 without a session, and `/media` answers 404
-(ADR-0009).
+Everything else under `/api` answers 401 without a session (ADR-0009). `/media` serves
+a visitor the thumbnail and display copy of a public photo and answers 404 for
+everything else, originals included.
 
 ## Local development
 

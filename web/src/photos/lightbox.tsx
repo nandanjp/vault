@@ -1,6 +1,6 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useQuery } from "@tanstack/react-query";
-import { Check, ChevronLeft, ChevronRight, Download, FolderPlus, Heart, PanelRight, RotateCw, Trash2, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Download, FolderPlus, Globe, Heart, PanelRight, RotateCw, Trash2, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { albumsQuery, useAddToCollection } from "@/collections/api.ts";
 import { cn } from "@/lib/utils.ts";
@@ -8,7 +8,7 @@ import { Button } from "@/ui/button.tsx";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog.tsx";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/ui/dropdown-menu.tsx";
 import { Tooltip } from "@/ui/tooltip.tsx";
-import { photoQuery, useDeletePhoto, useRetryPhoto, useSetFavourite, type Photo } from "./api.ts";
+import { photoQuery, useDeletePhoto, useRetryPhoto, useSetFavourite, useSetPublic, type Photo } from "./api.ts";
 import { aspect, camera, dimensions, exposure, fileSize, lens, takenLabel, uploadedLabel } from "./format.ts";
 
 const INFO_KEY = "lightbox-info";
@@ -46,6 +46,7 @@ function Info({ photo }: { photo: Photo }) {
         <Fact label="Size">{dimensions(photo)}</Fact>
         <Fact label="File">{fileSize(photo)}</Fact>
         <Fact label="Added">{uploadedLabel(photo)}</Fact>
+        <Fact label="Visibility">{photo.public ? "On the front page, for anyone" : "Private"}</Fact>
       </dl>
     </aside>
   );
@@ -115,6 +116,7 @@ export function Lightbox({
   const after = index !== -1 ? photos[index + 1] : undefined;
 
   const setFavourite = useSetFavourite();
+  const setPublic = useSetPublic();
   const deletePhoto = useDeletePhoto();
   const retryPhoto = useRetryPhoto();
   const [confirming, setConfirming] = useState(false);
@@ -203,6 +205,20 @@ export function Lightbox({
                   <Tooltip content={photo.favourite ? "Remove from favourites" : "Add to favourites"} shortcut="F" side="bottom">
                     <Button variant="ghost" size="icon" aria-label="Favourite" aria-pressed={photo.favourite} onClick={toggleFavourite}>
                       <Heart className={cn(photo.favourite && "fill-current text-tag-red-ink")} />
+                    </Button>
+                  </Tooltip>
+                )}
+                {photo.status === "ready" && (
+                  <Tooltip content={photo.public ? "On the front page. Take it off" : "Show on the front page"} side="bottom">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Show on the front page"
+                      aria-pressed={photo.public}
+                      onClick={() => setPublic.mutate({ id: photo.id, isPublic: !photo.public })}
+                      className={photo.public ? "text-accent-text" : undefined}
+                    >
+                      <Globe />
                     </Button>
                   </Tooltip>
                 )}

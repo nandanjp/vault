@@ -38,8 +38,19 @@ library to the owner, so the application has to tell them apart.
   screen in the app.
 - Private media is sent `Cache-Control: private`, so Cloudflare does not cache it.
   Public media is cacheable, which means **un-publishing a photo does not recall
-  copies already in Cloudflare's or a visitor's cache**. Public media gets a short
-  shared max-age to bound that, at the cost of more origin hits.
+  copies already in a visitor's cache**. Public media gets five minutes to bound
+  that, at the cost of more origin hits. The list of public photos is never cached,
+  so a photo taken down leaves the front page on the next load even while its image
+  URL still answers from a browser's cache.
+- A photo that is public is public to the owner too: the same URL carries the short
+  public cache header whoever asks, so a public photo is re-fetched every five
+  minutes in the owner's own library.
+- A visitor is told the month a photo was taken and its dimensions. Not the filename,
+  the camera, the lens, the exposure or the time of day.
+- The front page orders photos by when they were made public, newest first. Making a
+  public photo public again does not move it.
+- Whether Cloudflare caches public media at all is unverified. Its default is to
+  cache by file extension, and these URLs have none.
 - Media ids are random and unguessable, but that is not the access control; the flag
   check on every media request is.
 - The step-1 rule that the service boots with no configuration ends at step 4: with

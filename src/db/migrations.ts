@@ -68,4 +68,11 @@ export const MIGRATIONS: string[] = [
   CREATE INDEX collection_photos_order ON collection_photos (collection_id, position);
   CREATE INDEX collection_photos_photo ON collection_photos (photo_id);
   `,
+  `
+  -- Shown to anyone on the front page (ADR-0009). published_at is when it was
+  -- last made public, which is the order the front page shows them in.
+  ALTER TABLE photos ADD COLUMN public INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE photos ADD COLUMN published_at TEXT;
+  CREATE INDEX photos_public ON photos (published_at DESC, id DESC) WHERE public = 1;
+  `,
 ];

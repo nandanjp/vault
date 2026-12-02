@@ -22,6 +22,11 @@ Hand-drawn strokes (`web/src/sketch/`) appear only where there are no photograph
 empty states and the placeholder on the landing page. Nothing hand-drawn frames,
 overlays or sits beside a real photo.
 
+**The front page is the exception, decided 2026-12-02.** There the photographs open as
+a pile of polaroids with a handwritten month under each, and scrolling lays them out
+into a board. That page is a presentation to visitors; the owner's library, albums
+and lightbox stay plain.
+
 The handwriting font, Caveat, is self-hosted through `@fontsource-variable/caveat`.
 The body font is the system stack and ships no bytes.
 
@@ -44,6 +49,13 @@ The body font is the system stack and ships no bytes.
   browser code has its own `web/tsconfig.json` and the type check runs twice.
 - As the library fills up the sketches disappear from view. The app's character then
   rests on the tokens and the type alone.
+- On the front page a photograph is one element throughout: a transform mixes its
+  place in the pile with its place on the board, driven by one custom property that
+  the scroll sets once per frame. The polaroid frame is a layer behind the picture
+  that fades out. Visitors who ask for reduced motion get the board with no pile.
+- The pile's arrangement is computed from each photo's position in the list, with no
+  randomness, so it is the same pile on every visit. Adding one public photo
+  rearranges all of it.
 - The lightbox is dark in both themes, by putting the `dark` class on its own root: a
   photograph is judged against a dark surround. Anything it portals out, such as the
   delete confirmation, has to carry the class too or it renders in the light theme.

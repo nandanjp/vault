@@ -15,12 +15,13 @@ const listQuery = z.object({
   cursor: z.string().regex(/^[^|]+\|[^|]+$/).optional(),
   limit: z.coerce.number().int().min(1).max(500).default(200),
   favourite: z.enum(["true"]).optional(),
+  public: z.enum(["true"]).optional(),
 });
 
 export const photoRoutes = new Hono()
   .get("/", zValidator("query", listQuery), (c) => {
-    const { cursor, limit, favourite } = c.req.valid("query");
-    const where = [favourite ? "p.favourite = 1" : "1"];
+    const { cursor, limit, favourite, public: isPublic } = c.req.valid("query");
+    const where = [favourite ? "p.favourite = 1" : isPublic ? "p.public = 1" : "1"];
     const params: (string | number)[] = [];
     if (cursor !== undefined) {
       const [sortAt, id] = cursor.split("|") as [string, string];
@@ -46,12 +47,22 @@ export const photoRoutes = new Hono()
     const row = find(c.req.param("id"));
     return row === undefined ? c.json({ error: "not found" }, 404) : c.json(present(row));
   })
-  .patch("/:id", zValidator("json", z.object({ favourite: z.boolean() })), (c) => {
+  .patch("/:id", zValidator("json", z.object({ favourite: z.boolean().optional(), public: z.boolean().optional() })), (c) => {
     const id = c.req.param("id");
-    const changed = db()
-      .prepare("UPDATE photos SET favourite = ? WHERE id = ?")
-      .run(c.req.valid("json").favourite ? 1 : 0, id);
-    if (changed.changes === 0) return c.json({ error: "not found" }, 404);
+    if (find(id) === undefined) return c.json({ error: "not found" }, 404);
+    const body = c.req.valid("json");
+    if (body.favourite !== undefined) db().prepare("UPDATE photos SET favourite = ? WHERE id = ?").run(body.favourite ? 1 : 0, id);
+    if (body.public !== undefined) {
+      // The time is only moved when the photo goes from private to public,
+      // so saying "public" twice does not send it to the front of the page.
+      db()
+        .prepare(
+          `UPDATE photos SET public = ?1,
+             published_at = CASE WHEN ?1 = 1 AND public = 0 THEN strftime('%Y-%m-%dT%H:%M:%fZ', 'now') ELSE published_at END
+           WHERE id = ?2`,
+        )
+        .run(body.public ? 1 : 0, id);
+    }
     return c.json(present(find(id)!));
   })
   .delete("/:id", async (c) => {

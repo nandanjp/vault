@@ -14,12 +14,15 @@ export function PhotoGrid({
   filter,
   title,
   lead,
+  note,
   empty,
   children,
 }: {
   filter: Filter;
   title: string;
   lead: string;
+  /** A standing remark under the heading, whatever the grid holds. */
+  note?: ReactNode;
   /** Shown in place of the grid when there is nothing to show. */
   empty: ReactNode;
   /** The lightbox; handed the loaded photos so it can step through them. */
@@ -77,6 +80,7 @@ export function PhotoGrid({
       <header className="mb-2 px-1">
         <h1 className="text-title text-ink">{title}</h1>
         <p className="mt-1 text-ink-secondary">{total !== undefined && total > 0 ? photosWord(total) : lead}</p>
+        {note !== undefined && <p className="mt-2 max-w-2xl text-sm text-ink-tertiary">{note}</p>}
       </header>
 
       {query.isError ? (

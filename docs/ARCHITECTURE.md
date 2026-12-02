@@ -33,7 +33,7 @@ browser
               ├── /api/collections/* albums and moods · items · order · cover
               ├── /api/events        server-sent events: processing status
               ├── /api/public/*      public photos, no session
-              ├── /media/:id/thumb|display   public if the photo is, else owner
+              ├── /media/:id/thumb|display   anyone if the photo is public, else owner
               ├── /media/:id/original        owner only
               ├── /api/*             404 as JSON, never the SPA
               ├── /*                 React SPA, served as static assets
@@ -59,6 +59,10 @@ asset is a 404 and never the SPA, so a tab left open across a deploy fails loudl
 when it asks for a chunk that no longer exists.
 
 The interface is Tailwind v4 over a copied Notion UI kit (ADR-0013).
+
+`GET /` is the one page served with link-preview tags, written into `index.html` by
+the server per request: the public photo the link names, or the newest one. The page
+itself is the same SPA as every other route.
 
 **Upload.** The browser hashes each file, asks which hashes the server already holds,
 and uploads the rest one file per request, three at a time. The server streams the
