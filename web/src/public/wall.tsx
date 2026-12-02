@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { RoughPaths } from "@/sketch/rough.tsx";
+import { tagColorFor, type TagColor } from "@/ui/badge.tsx";
 import { monthCaption, type PublicPhoto } from "./api.ts";
-import { layOutWall, type Place } from "./wall.ts";
+import { CAPTION, layOutWall, type Place } from "./wall.ts";
 
 // How far the page scrolls while the pile lays itself out, as a share of the
 // window's height. The board is held still for exactly this long.
@@ -9,11 +11,26 @@ const TRAVEL = 0.7;
 
 const ease = (t: number): number => t * t * (3 - 2 * t);
 
-/* One photograph, which is a polaroid in the pile and a plain print on the
-   board. It is a single element throughout: its position, turn and size are
-   all one transform, mixed between the two arrangements by --t, which the
-   scroll sets once per frame on the wall. The white frame is a layer behind
-   the picture that fades as the print settles. */
+// A strip of tape on each polaroid and a dot beside each month, in one of the
+// nine tag colours, chosen from the photo's id so it never changes.
+const TAPE: Record<TagColor, string> = {
+  gray: "bg-tag-gray-ink",
+  brown: "bg-tag-brown-ink",
+  orange: "bg-tag-orange-ink",
+  yellow: "bg-tag-yellow-ink",
+  green: "bg-tag-green-ink",
+  blue: "bg-tag-blue-ink",
+  purple: "bg-tag-purple-ink",
+  pink: "bg-tag-pink-ink",
+  red: "bg-tag-red-ink",
+};
+
+/* One photograph, which is a polaroid in the pile and a print on the board.
+   It is a single element throughout: its position, turn and size are all one
+   transform, mixed between the two arrangements by --t, which the scroll sets
+   once per frame on the wall. The white frame and its tape are a layer behind
+   the picture that fades as the print settles; the month under it on the
+   board fades in over the same stretch. */
 function Print({ place, moves }: { place: Place; moves: boolean }) {
   const { photo, w, h, shrink } = place;
   // Its own progress: the wall's, delayed, so the pile comes apart one print
@@ -35,15 +52,22 @@ function Print({ place, moves }: { place: Place; moves: boolean }) {
   // in the pile's pixels and divided back out.
   const edge = 11 / shrink;
   const caption = monthCaption(photo);
+  const colour = TAPE[tagColorFor(photo.id)];
+  const [src, setSrc] = useState(`/media/${photo.id}/medium`);
 
   return (
-    <li className="absolute top-0 left-0 will-change-transform" style={style}>
+    <li className="group absolute top-0 left-0 will-change-transform" style={style}>
       {moves && (
         <div
           aria-hidden
-          className="absolute rounded-[2px] bg-[#fbfaf7] shadow-md"
+          className="absolute rounded-[3px] bg-[#fbfaf7] shadow-md"
           style={{ inset: `${-edge}px ${-edge}px ${-46 / shrink}px ${-edge}px`, opacity: "calc(1 - var(--own))" }}
         >
+          {/* Tape across the top edge, half on the print and half off. */}
+          <span
+            className={`absolute left-1/2 opacity-55 ${colour}`}
+            style={{ width: "34%", height: 20 / shrink, top: -9 / shrink, transform: `translateX(-50%) rotate(${(place.turn % 5) - 2}deg)` }}
+          />
           <span
             className="absolute inset-x-0 bottom-0 flex items-center justify-center font-hand text-[#37352f]/75"
             style={{ height: 46 / shrink, fontSize: 21 / shrink }}
@@ -56,18 +80,31 @@ function Print({ place, moves }: { place: Place; moves: boolean }) {
         to="/"
         search={{ photo: photo.id }}
         aria-label={`Open the photograph${caption ? ` from ${caption}` : ""}`}
-        className="relative block h-full w-full overflow-hidden rounded-[2px] bg-surface-sunken outline-offset-2"
+        className="relative block h-full w-full overflow-hidden rounded-[10px] bg-surface-sunken shadow-xs outline-offset-2 transition-[box-shadow,translate] duration-150 ease-out-notion group-hover:-translate-y-0.5 group-hover:shadow-md"
+        style={{ borderRadius: `calc(3px + 7px * var(--own))` }}
       >
         <img
-          src={`/media/${photo.id}/display`}
+          src={src}
           alt=""
           loading={moves ? "eager" : "lazy"}
           decoding="async"
+          // The mid-sized copy is made in the background and may not exist
+          // yet for a photo added a moment ago; the full one always does.
+          onError={() => setSrc(`/media/${photo.id}/display`)}
           // The thumbnail is small and quick; it holds the place.
           style={{ backgroundImage: `url(/media/${photo.id}/thumb)`, backgroundSize: "cover" }}
-          className="h-full w-full object-cover transition-[filter] duration-100 hover:brightness-[0.94]"
+          className="h-full w-full object-cover"
         />
       </Link>
+      {caption !== "" && (
+        <p
+          className="absolute inset-x-0 top-full flex items-center gap-2 px-0.5 text-sm text-ink-secondary"
+          style={{ height: CAPTION, opacity: "var(--own)" }}
+        >
+          <span className={`size-2 shrink-0 rounded-full ${colour}`} />
+          <span className="truncate">{caption}</span>
+        </p>
+      )}
     </li>
   );
 }
@@ -95,9 +132,9 @@ export function Wall({ photos, header }: { photos: PublicPhoto[]; header: ReactN
     };
   }, []);
 
-  // The pile sits a little above the middle of what is left of the window
-  // under the header.
-  const pileCentreY = Math.max(170, (size.viewport - size.top) * 0.44);
+  // The table the pile lies on: what is left of the window under the header.
+  const tableHeight = Math.max(360, size.viewport - size.top - 32);
+  const pileCentreY = tableHeight * 0.46;
   const { places, height } = useMemo(() => layOutWall(photos, size.width, pileCentreY, size.viewport), [photos, size.width, size.viewport, pileCentreY]);
 
   const still = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
@@ -129,27 +166,35 @@ export function Wall({ photos, header }: { photos: PublicPhoto[]; header: ReactN
   // The parent is made taller by exactly the travel. It is never shorter than
   // the window, or a short board would leave too little page to scroll and
   // the prints would stop short of their places.
-  const held = Math.max(size.top + height + 96, size.viewport);
+  const held = Math.max(size.top + height + 64, size.viewport);
 
   return (
     <div ref={wall} style={{ height: held + travel, "--t": still ? 1 : 0 } as CSSProperties}>
       <div className="sticky top-0" style={{ height: held }}>
         {header}
         <ol ref={board} className="relative mx-auto w-full max-w-[1500px]" style={{ height }}>
+          {!still && (
+            <li
+              aria-hidden
+              // The table: a wash of the tag colours behind the pile, which
+              // clears as the prints leave it.
+              className="pointer-events-none absolute inset-x-0 top-0 rounded-[28px] bg-[linear-gradient(115deg,var(--tag-blue-bg),var(--tag-purple-bg)_34%,var(--tag-pink-bg)_62%,var(--tag-yellow-bg))]"
+              style={{ height: tableHeight, opacity: "calc(1 - var(--t) * 1.4)" }}
+            >
+              <p className="absolute inset-x-0 bottom-9 flex items-center justify-center gap-3 font-hand text-2xl text-ink-secondary">
+                Scroll, and they find their places
+                <svg viewBox="0 0 40 48" className="h-9 w-8 overflow-visible text-tag-pink-ink">
+                  <RoughPaths shape={{ kind: "path", d: "M20 4 C 14 18, 26 24, 20 42" }} pen={{ seed: 3, strokeWidth: 2 }} />
+                  <RoughPaths shape={{ kind: "path", d: "M11 33 L 20 43 L 29 33" }} pen={{ seed: 4, strokeWidth: 2 }} />
+                </svg>
+              </p>
+            </li>
+          )}
           {places.map((place) => (
             // Only the prints near the top of the board are ever in the pile.
             // The rest are below the fold the whole time and never move.
             <Print key={place.photo.id} place={place} moves={!still && place.y < size.viewport * 1.1} />
           ))}
-          {!still && (
-            <li
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 text-center font-hand text-2xl text-ink-secondary"
-              style={{ top: Math.max(pileCentreY + 230, size.viewport - size.top - 90), opacity: "calc(1 - var(--t) * 4)" }}
-            >
-              Scroll, and they find their places.
-            </li>
-          )}
         </ol>
       </div>
     </div>

@@ -3,6 +3,7 @@ import { rm } from "node:fs/promises";
 import { Hono } from "hono";
 import { z } from "zod";
 import { db } from "../db/client.ts";
+import { REQUIRED_ONLY } from "../pipeline/required.ts";
 import { retryFailed } from "../pipeline/runner.ts";
 import { present, SELECT, type Row } from "./shape.ts";
 import { derivedDir, originalPath } from "../storage/store.ts";
@@ -24,7 +25,7 @@ export const photoRoutes = new Hono()
     // A photo still being processed is left out. It has no date yet, so it
     // would sit at the top and then jump to its place; this way it arrives
     // once, where it belongs. A failed one is listed, so it can be dealt with.
-    const settled = "NOT EXISTS (SELECT 1 FROM photo_steps s WHERE s.photo_id = p.id AND s.status = 'pending')";
+    const settled = `NOT EXISTS (SELECT 1 FROM photo_steps s WHERE s.photo_id = p.id AND s.status = 'pending' AND ${REQUIRED_ONLY})`;
     const where = [`${favourite ? "p.favourite = 1" : isPublic ? "p.public = 1" : "1"} AND ${settled}`];
     const params: (string | number)[] = [];
     if (cursor !== undefined) {

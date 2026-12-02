@@ -27,6 +27,11 @@ Status changes are pushed to the owner's browser over one server-sent event stre
 
 - Adding a step is a new name and a function. Running it over the existing library is
   inserting `pending` rows — a backfill mechanism for free.
+- Steps are required or extra (`src/pipeline/required.ts`). A photo is listed, public
+  and `ready` on its required steps alone: `exif`, `thumbnail`, `display`. `medium`,
+  added 2026-12-02, is the first extra. The split exists because photos with pending
+  steps are hidden from lists: a new required step would hide the whole library while
+  it backfilled. Whatever reads an extra's output has to cope with it being absent.
 - Processing shares CPU and memory with request handling. The pool is two photos at
   a time with libvips held to one thread each. Measured on 24 MP JPEGs: about
   0.2–0.35 s per photo on the dev machine, and a 365 MiB peak in the image during a

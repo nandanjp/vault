@@ -1,12 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Moon, Sun } from "lucide-react";
 import { z } from "zod";
 import { sessionQuery } from "@/lib/session.ts";
-import { publicPhotosQuery } from "@/public/api.ts";
+import { useTheme } from "@/lib/theme.ts";
+import { monthCaption, publicPhotosQuery, type PublicPhoto } from "@/public/api.ts";
 import { PublicViewer } from "@/public/viewer.tsx";
 import { Wall } from "@/public/wall.tsx";
-import { Logo } from "@/shell/logo.tsx";
+import { Wordmark } from "@/shell/logo.tsx";
 import { RoughPaths } from "@/sketch/rough.tsx";
+import { TAG_COLORS } from "@/ui/badge.tsx";
+import { Button } from "@/ui/button.tsx";
+import { Tooltip } from "@/ui/tooltip.tsx";
 
 export const Route = createFileRoute("/")({
   validateSearch: z.object({ photo: z.string().optional() }),
@@ -20,24 +25,61 @@ const FRAMES = [
   { x: 356, y: 44, w: 110, h: 140, tilt: -1.5, seed: 13 },
 ];
 
-function Header() {
+/* The bar every page of an application has: who this is, and the two things
+   a visitor can do about it. */
+function Bar() {
   const session = useQuery(sessionQuery);
+  const { theme, toggle } = useTheme();
   return (
-    <header className="mx-auto flex w-full max-w-[1500px] items-baseline gap-4 px-1 pt-8 pb-8">
-      <div className="min-w-0 flex-1">
-        <h1 className="flex items-center gap-3 text-display text-ink">
-          <Logo className="size-[0.8em]" />
-          vault
-        </h1>
-        <p className="mt-2 text-ink-secondary">Photographs by Nandan Patel.</p>
-      </div>
+    <nav aria-label="Site" className="mx-auto flex h-14 w-full max-w-[1500px] items-center gap-2">
+      <Wordmark className="min-w-0 flex-1 text-body" />
+      <Tooltip content={theme === "dark" ? "Light mode" : "Dark mode"} side="bottom">
+        <Button variant="ghost" size="icon" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={toggle}>
+          {theme === "dark" ? <Sun /> : <Moon />}
+        </Button>
+      </Tooltip>
       {/* Said once the answer is known, so it does not flip after loading. */}
       {session.data !== undefined && (
-        <Link to={session.data.owner ? "/library" : "/login"} className="shrink-0 text-sm text-ink-tertiary hover:text-ink-secondary">
-          {session.data.owner ? "Open the library" : "Sign in"}
-        </Link>
+        <Button asChild>
+          <Link to={session.data.owner ? "/library" : "/login"}>{session.data.owner ? "Open the library" : "Sign in"}</Link>
+        </Button>
+      )}
+    </nav>
+  );
+}
+
+function Intro({ photos }: { photos: PublicPhoto[] }) {
+  // The list is newest-published first, which is not newest-taken; find that.
+  const latest = photos.reduce<PublicPhoto | undefined>(
+    (best, photo) => (photo.takenMonth !== null && (best === undefined || photo.takenMonth > best.takenMonth!) ? photo : best),
+    undefined,
+  );
+  return (
+    <header className="mx-auto w-full max-w-[1500px] pt-6 pb-8 sm:pt-10">
+      <h1 className="max-w-4xl text-display text-ink">Photographs by Nandan Patel</h1>
+      {photos.length > 0 && (
+        <p className="mt-3 text-ink-secondary">
+          {photos.length.toLocaleString()} on the wall{latest !== undefined && `, the most recent from ${monthCaption(latest)}`}.
+        </p>
       )}
     </header>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="mx-auto mt-16 mb-8 flex w-full max-w-[1500px] flex-wrap items-center gap-x-6 gap-y-4 rounded-[20px] bg-surface-sunken px-6 py-6">
+      <div className="min-w-0 flex-1">
+        <Wordmark />
+        <p className="mt-1.5 text-sm text-ink-secondary">A personal photo library, kept on a computer at home.</p>
+      </div>
+      {/* The nine colours the wall's tape and dots are cut from. */}
+      <ul aria-hidden className="flex gap-1.5">
+        {TAG_COLORS.map((color) => (
+          <li key={color} className="size-3 rounded-full" style={{ backgroundColor: `var(--tag-${color}-ink)` }} />
+        ))}
+      </ul>
+    </footer>
   );
 }
 
@@ -51,8 +93,9 @@ function Landing() {
   if (photos.data.length === 0) {
     return (
       <main className="px-5 sm:px-8">
-        <Header />
-        <div className="mx-auto flex max-w-2xl flex-col items-center pt-[12dvh] text-center">
+        <Bar />
+        <Intro photos={[]} />
+        <div className="mx-auto flex max-w-2xl flex-col items-center rounded-[28px] bg-surface-sunken px-6 py-16 text-center">
           <svg viewBox="0 0 480 200" aria-hidden className="w-full max-w-md overflow-visible text-ink-tertiary">
             {FRAMES.map((f) => (
               <g key={f.seed} transform={`rotate(${f.tilt} ${f.x + f.w / 2} ${f.y + f.h / 2})`}>
@@ -62,13 +105,23 @@ function Landing() {
           </svg>
           <p className="mt-6 font-hand text-2xl text-ink-secondary">The wall is still bare.</p>
         </div>
+        <Footer />
       </main>
     );
   }
 
   return (
     <main className="px-5 sm:px-8">
-      <Wall photos={photos.data} header={<Header />} />
+      <Wall
+        photos={photos.data}
+        header={
+          <>
+            <Bar />
+            <Intro photos={photos.data} />
+          </>
+        }
+      />
+      <Footer />
       {photo !== undefined && (
         <PublicViewer
           id={photo}

@@ -53,6 +53,12 @@ The body font is the system stack and ships no bytes.
   place in the pile with its place on the board, driven by one custom property that
   the scroll sets once per frame. The polaroid frame is a layer behind the picture
   that fades out. Visitors who ask for reduced motion get the board with no pile.
+- The front page carries its own colour, whatever theme a visitor's browser has: a
+  table washed with the tag pastels under the pile, a strip of tape on each polaroid
+  and a dot beside each month on the board, all cut from the nine tag colours and
+  chosen from the photo's id. The board deals photos across its columns in order, so
+  it reads left to right, at the cost of columns of less even height than
+  shortest-column placement gave.
 - The pile's arrangement is computed from each photo's position in the list, with no
   randomness, so it is the same pile on every visit. Adding one public photo
   rearranges all of it.

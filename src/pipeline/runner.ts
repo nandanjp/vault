@@ -1,5 +1,6 @@
 import { db } from "../db/client.ts";
 import { publishPhoto, type PhotoStatus } from "../events.ts";
+import { REQUIRED_ONLY } from "./required.ts";
 import { STEPS } from "./steps.ts";
 
 // Measured on 24 MP JPEGs: about 170 MB at the peak with one photo in flight
@@ -15,7 +16,7 @@ export function photoStatus(id: string): PhotoStatus {
   const row = db()
     .prepare(
       `SELECT COALESCE(SUM(status = 'failed'), 0) AS failed, COALESCE(SUM(status = 'pending'), 0) AS pending
-       FROM photo_steps WHERE photo_id = ?`,
+       FROM photo_steps s WHERE photo_id = ? AND ${REQUIRED_ONLY}`,
     )
     .get(id) as { failed: number; pending: number };
   if (row.failed > 0) return "failed";
