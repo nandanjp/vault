@@ -6,19 +6,22 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "node --watch src/index.ts",
+    "dev": "node --env-file-if-exists=.env --watch src/index.ts",
     "dev:web": "vite",
     "build": "npm run build:web && npm run build:server",
     "build:web": "vite build",
     "build:server": "node scripts/build-server.mjs",
     "start": "NODE_ENV=production node dist/server.js",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p web"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p web",
+    "hash-password": "node scripts/hash-password.mjs"
   },
   "dependencies": {
     "@fontsource-variable/caveat": "^5.3.0",
     "@hono/node-server": "^2.1.11",
+    "@hono/zod-validator": "^0.9.1",
     "@radix-ui/react-slot": "^1.5.0",
     "@radix-ui/react-tooltip": "^1.4.1",
+    "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-router": "^1.170.46",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -27,7 +30,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "roughjs": "^4.6.6",
-    "tailwind-merge": "^3.7.2"
+    "tailwind-merge": "^3.7.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

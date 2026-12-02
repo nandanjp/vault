@@ -26,7 +26,12 @@ library to the owner, so the application has to tell them apart.
 ## Consequences
 
 - Login is rate-limited in the application; there is no edge in front of it doing
-  that.
+  that. Five failures per client address lock that address out for fifteen minutes,
+  including for the right password. The counter is in memory, so a restart forgives
+  everyone, and the address is Cloudflare's `CF-Connecting-IP`, trusted because the
+  tunnel is the only way in.
+- The guard is default-deny over `/api`, with public paths listed by pattern. A
+  visitor asking for a path that does not exist gets 401, not 404.
 - A stateless cookie cannot be revoked individually. Signing out everywhere means
   rotating the key and restarting the pod.
 - Changing the password is `kubectl patch secret` and a rollout restart, not a

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppAlbumsRouteImport } from './routes/_app/albums'
 import { Route as AppFavouritesRouteImport } from './routes/_app/favourites'
 import { Route as AppLibraryRouteImport } from './routes/_app/library'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppAlbumsRoute = AppAlbumsRouteImport.update({
@@ -48,6 +54,7 @@ const AppMoodsRoute = AppMoodsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
   '/albums': typeof AppAlbumsRoute
   '/favourites': typeof AppFavouritesRoute
   '/library': typeof AppLibraryRoute
@@ -55,6 +62,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
   '/albums': typeof AppAlbumsRoute
   '/favourites': typeof AppFavouritesRoute
   '/library': typeof AppLibraryRoute
@@ -64,6 +72,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
+  '/login': typeof LoginRoute
   '/_app/albums': typeof AppAlbumsRoute
   '/_app/favourites': typeof AppFavouritesRoute
   '/_app/library': typeof AppLibraryRoute
@@ -71,13 +80,14 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/albums' | '/favourites' | '/library' | '/moods'
+  fullPaths: '/' | '/login' | '/albums' | '/favourites' | '/library' | '/moods'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/albums' | '/favourites' | '/library' | '/moods'
+  to: '/' | '/login' | '/albums' | '/favourites' | '/library' | '/moods'
   id:
     | '__root__'
     | '/'
     | '/_app'
+    | '/login'
     | '/_app/albums'
     | '/_app/favourites'
     | '/_app/library'
@@ -87,6 +97,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
+  LoginRoute: typeof LoginRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -103,6 +114,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/albums': {
@@ -155,6 +173,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
+  LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

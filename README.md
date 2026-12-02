@@ -12,14 +12,14 @@ work.
 
 - [x] **1 — Walking skeleton.** A Hono server with a health endpoint and nothing else.
       Boots with no environment, no required configuration.
-- [ ] **2 — CI/CD and infra.** Helm chart, Argo CD Application, image build that
+- [x] **2 — CI/CD and infra.** Helm chart, Argo CD Application, image build that
       pins its own tag, and the data volume on `/mnt/drive1/vault`. Adds probes, graceful
       shutdown and the rollout strategy. Proven by pushing a commit and reading the
       SHA back off `/health`.
 - [x] **3 — SPA shell.** Vite + React + TanStack Router, built in CI and served by the
       same process. The Notion UI kit copied in; an empty app shell and a placeholder
       landing page.
-- [ ] **4 — Owner login.** One password, a signed session cookie, and the guard every
+- [x] **4 — Owner login.** One password, a signed session cookie, and the guard every
       write route sits behind.
 - [ ] **5 — Storage and upload endpoint.** SQLite schema and migrations, the
       content-addressed store, `PUT /api/uploads/:sha256` with the 32 MB cap, and the
@@ -50,13 +50,26 @@ work.
 | GET    | `/health`       | The build that is running                   |
 | GET    | `/health/live`  | 200 while the process is up, even draining  |
 | GET    | `/health/ready` | 503 once shutdown has begun                 |
+| GET    | `/api/auth/me`  | Whether the caller is the owner             |
+| POST   | `/api/auth/login` | `{ "password" }`; sets the session cookie |
+| POST   | `/api/auth/logout` | Clears it                                |
+
+Everything else under `/api` answers 401 without a session (ADR-0009).
 
 ## Local development
 
 ```bash
 npm install
-npm run dev       # the API on :8080
+npm run dev       # the API on :8080, reading .env if there is one
 npm run dev:web   # the SPA on :5173, proxying /api and /health to :8080
+```
+
+Sign-in is disabled until both of these are set. For local use, put them in `.env`,
+which is git-ignored:
+
+```bash
+echo "OWNER_PASSWORD_HASH=$(npm run -s hash-password)" >> .env
+echo "SESSION_SECRET=$(openssl rand -base64 48)" >> .env
 ```
 
 To run what the image runs — one process serving both:
