@@ -38,7 +38,7 @@ work.
 - **12 — Backup. Not being built.** Decided 2026-12-02: a scheduled copy of the data
       volume does not matter to the owner for now. The library has one copy, on one
       disk (see Accepted risks in `docs/ARCHITECTURE.md`).
-- [ ] **13 — Interface review.** One pass over the whole interface now that every
+- [x] **13 — Interface review.** One pass over the whole interface now that every
       feature exists, from the owner's notes of 2026-12-02 and the items collected
       along the way. Taken in parts, each its own pull request:
   - [x] **13a — Foundations.** Colour themes that tint the backgrounds, chosen in the
@@ -75,7 +75,7 @@ work.
       files, through previews of what was chosen, to progress and the result.
     - Selecting several photos in the library, to add them to an album in one go.
     - Arranging the front page's photos by hand.
-  - [ ] **13f — Filter previews.** In the image view, try a preset on the photo and
+  - [x] **13f — Filter previews.** In the image view, try a preset on the photo and
         watch it change live.
 
 ### v1.1

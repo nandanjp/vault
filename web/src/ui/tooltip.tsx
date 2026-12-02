@@ -2,8 +2,10 @@ import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "@/lib/utils.ts";
 
-/* Tooltips invert: dark chip on light page. They are the one place the
-   system raises contrast, because a tooltip must win instantly. */
+/* A tooltip is a small overlay like any other: the theme's own surface and
+   ink, lifted by the popover shadow. The kit drew it as a dark chip in both
+   modes; here it follows light and dark, and the colour theme, like
+   everything else. */
 
 export const TooltipProvider = TooltipPrimitive.Provider;
 export const TooltipRoot = TooltipPrimitive.Root;
@@ -19,8 +21,8 @@ export function TooltipContent({
             <TooltipPrimitive.Content
                 sideOffset={sideOffset}
                 className={cn(
-                    "z-50 bg-[#2f2f2f] dark:bg-[#373737] shadow-popover px-2 py-1 rounded-control",
-                    "max-w-56 font-medium text-white/92 text-caption",
+                    "z-50 bg-surface-overlay shadow-popover px-2 py-1 rounded-control",
+                    "max-w-56 font-medium text-ink text-caption",
                     "data-[state=delayed-open]:animate-fade-in",
                     className,
                 )}
@@ -50,7 +52,7 @@ export function Tooltip({
             <TooltipContent side={side}>
                 {content}
                 {shortcut && (
-                    <span className="ml-1.5 text-white/50">{shortcut}</span>
+                    <span className="ml-1.5 text-ink-tertiary">{shortcut}</span>
                 )}
             </TooltipContent>
         </TooltipRoot>

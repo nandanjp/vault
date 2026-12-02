@@ -5,14 +5,17 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadio
 const label = (colour: Colour): string => colour.charAt(0).toUpperCase() + colour.slice(1);
 
 // A dot in a theme's colour. It carries its own data-accent, so it shows that
-// theme's colour whatever the page's theme is. Paper has no attribute to carry
-// and shows the default accent on white.
+// theme's colour whatever the page's theme is.
 function Swatch({ colour }: { colour: Colour }) {
   return (
     <span
       data-accent={colour === "paper" ? undefined : colour}
-      className="size-3 shrink-0 rounded-full bg-accent shadow-[0_0_0_2px_var(--surface-overlay),0_0_0_3px_var(--hairline-strong)]"
-      style={colour === "paper" ? { backgroundColor: "#ffffff" } : undefined}
+      className={
+        // Paper is the untinted page itself: white in light mode, near-black in dark.
+        colour === "paper"
+          ? "size-3 shrink-0 rounded-full bg-[#ffffff] shadow-[0_0_0_2px_var(--surface-overlay),0_0_0_3px_var(--hairline-strong)] dark:bg-[#191919]"
+          : "size-3 shrink-0 rounded-full bg-accent shadow-[0_0_0_2px_var(--surface-overlay),0_0_0_3px_var(--hairline-strong)]"
+      }
     />
   );
 }

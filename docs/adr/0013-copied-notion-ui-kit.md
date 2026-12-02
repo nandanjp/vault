@@ -88,3 +88,20 @@ The body font is the system stack and ships no bytes.
   to keep in step where the library alone was one.
 - Page titles use a new `text-display` size that scales with the window. The kit's
   `text-title` is no longer used for them.
+- **Looks are previews (2026-12-02).** The image view's side panel has a Looks tab
+  beside Details, offering nine looks, each a CSS filter built from the same six
+  adjustments so one slider can turn any of them down. A look stays on whichever tab
+  is showing, and a label over the photo says so. Left and right step between photos
+  even with the slider focused, so from the keyboard the slider moves with up and
+  down only. They exist only on screen. Saving one would mean a new derivative or an
+  edited original, a processing step that reproduces the CSS exactly, and a decision
+  about what the front page shows; none of that is built. A look in the browser and
+  the same adjustments in an image library would not match pixel for pixel.
+- **Tooltips follow the theme (2026-12-02).** The kit draws a tooltip as a dark chip
+  in both modes, to raise contrast. Here it is the overlay surface with the theme's
+  ink, so it is light in light mode and takes the colour theme. Another divergence
+  from the kit to re-apply if the component is re-copied.
+- A sweep of every screen in both modes found two places where a surface token was
+  the wrong tool: in dark mode `surface-raised` and `surface-sunken` are the same
+  colour, so one drawn on the other vanishes. Where something has to show against
+  whatever is under it, a tint (`tint-active`) or the overlay surface is used.
