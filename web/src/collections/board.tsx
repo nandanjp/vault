@@ -1,7 +1,8 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useSearch } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { MOOD_LIMIT } from "../../../src/collections/limits.ts";
+import { setActivePhoto, useActivePhoto } from "@/photos/active.ts";
 import type { Photo } from "@/photos/api.ts";
 import { cn } from "@/lib/utils.ts";
 import { RoughBox } from "@/sketch/rough.tsx";
@@ -31,6 +32,10 @@ const PLACES = [
 export function MoodBoard({ photos, onAdd, onReorder }: { photos: Photo[]; onAdd: () => void; onReorder: (photoIds: string[]) => void }) {
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
+  // As in the library: the place a photo was opened from is the one the image
+  // view grows out of and shrinks back into.
+  const active = useActivePhoto();
+  const viewing = (useSearch({ strict: false }) as { photo?: string }).photo !== undefined;
 
   const drop = (targetId: string) => {
     if (dragging !== null && dragging !== targetId) {
@@ -98,6 +103,8 @@ export function MoodBoard({ photos, onAdd, onReorder }: { photos: Photo[]; onAdd
               to="."
               search={(prev) => ({ ...prev, photo: photo.id })}
               aria-label={`Open ${photo.filename}`}
+              onClick={() => setActivePhoto(photo.id)}
+              viewTransition
               draggable={false}
               className="block h-full w-full outline-offset-[-2px]"
             >
@@ -107,6 +114,7 @@ export function MoodBoard({ photos, onAdd, onReorder }: { photos: Photo[]; onAdd
                   src={`/media/${photo.id}/${index === 0 ? "display" : "thumb"}`}
                   alt=""
                   draggable={false}
+                  style={active === photo.id && !viewing ? { viewTransitionName: "photo" } : undefined}
                   className="h-full w-full object-cover transition-[filter] duration-100 hover:brightness-[0.92]"
                 />
               )}

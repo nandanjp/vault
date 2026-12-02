@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Photo } from "@/photos/api.ts";
-import { GAP, layOut } from "@/photos/layout.ts";
+import { GAP, layOut, rowHeightFor } from "@/photos/layout.ts";
 import { Tile } from "@/photos/tile.tsx";
 import { cn } from "@/lib/utils.ts";
 
@@ -23,7 +23,7 @@ export function AlbumGrid({ photos, onReorder }: { photos: Photo[]; onReorder: (
     return () => observer.disconnect();
   }, []);
 
-  const lines = useMemo(() => layOut(photos, width, width < 640 ? 130 : 220, false), [photos, width]);
+  const lines = useMemo(() => layOut(photos, width, rowHeightFor(width), false), [photos, width]);
   const [dragging, setDragging] = useState<string | null>(null);
   const [target, setTarget] = useState<{ id: string; after: boolean } | null>(null);
 
@@ -73,7 +73,7 @@ export function AlbumGrid({ photos, onReorder }: { photos: Photo[]; onReorder: (
                 {target?.id === photo.id && dragging !== photo.id && (
                   <span
                     aria-hidden
-                    className={cn("pointer-events-none absolute inset-y-0 w-1 rounded-full bg-accent", target.after ? "-right-1" : "-left-1")}
+                    className={cn("pointer-events-none absolute inset-y-0 w-1 rounded-full bg-accent", target.after ? "-right-2" : "-left-2")}
                   />
                 )}
               </div>

@@ -30,7 +30,7 @@ function Album({ album, open }: { album: CollectionDetail; open: string | undefi
   const [deleting, setDeleting] = useState(false);
 
   const show = (id: string) => void navigate({ to: ".", search: (prev) => ({ ...prev, photo: id }), replace: true });
-  const close = () => void navigate({ to: ".", search: (prev) => ({ ...prev, photo: undefined }) });
+  const close = () => void navigate({ to: ".", search: (prev) => ({ ...prev, photo: undefined }), viewTransition: true });
   const count = album.photos.length;
 
   return (

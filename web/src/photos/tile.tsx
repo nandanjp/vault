@@ -1,6 +1,8 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useSearch } from "@tanstack/react-router";
 import { CircleAlert, Globe, Heart } from "lucide-react";
+import { useState } from "react";
 import { cn } from "@/lib/utils.ts";
+import { setActivePhoto, useActivePhoto } from "./active.ts";
 import { useSetFavourite, type Photo } from "./api.ts";
 
 /* One photo in the grid. The image is the whole tile; the only control is
@@ -8,30 +10,52 @@ import { useSetFavourite, type Photo } from "./api.ts";
    unless the photo is already a favourite. */
 export function Tile({ photo, width, height }: { photo: Photo; width: number; height: number }) {
   const setFavourite = useSetFavourite();
+  // Shown as it arrives: a photo fades in over its placeholder once loaded.
+  // One already in the cache is shown at once, so scrolling back up does not
+  // replay the fade.
+  const [loaded, setLoaded] = useState(false);
+
+  // This tile is what the image view grows from and shrinks back to, but only
+  // while that view is closed: the name may be on one element at a time.
+  const active = useActivePhoto();
+  const viewing = (useSearch({ strict: false }) as { photo?: string }).photo !== undefined;
+  const paired = active === photo.id && !viewing;
 
   return (
-    <div className="group relative shrink-0 overflow-hidden bg-surface-sunken" style={{ width, height }}>
+    <div className="group relative shrink-0 overflow-hidden rounded-[10px] bg-surface-sunken" style={{ width, height }}>
       <Link
         to="."
         search={(prev) => ({ ...prev, photo: photo.id })}
+        // Named before the navigation starts, so the browser's "before"
+        // picture already has this tile marked.
+        onClick={() => setActivePhoto(photo.id)}
+        viewTransition
         aria-label={`Open ${photo.filename}`}
         // Dragging is the album grid's business, done on its own wrapper.
         draggable={false}
-        className="block h-full w-full outline-offset-[-2px]"
+        className="block h-full w-full rounded-[10px] outline-offset-[-2px]"
       >
         {photo.status === "ready" ? (
           <img
+            ref={(img) => {
+              if (img?.complete) setLoaded(true);
+            }}
             src={`/media/${photo.id}/thumb`}
             alt=""
             loading="lazy"
             draggable={false}
             decoding="async"
-            className="h-full w-full object-cover transition-[filter] duration-100 group-hover:brightness-[0.92]"
+            onLoad={() => setLoaded(true)}
+            style={paired ? { viewTransitionName: "photo" } : undefined}
+            className={cn(
+              "h-full w-full object-cover transition-[opacity,filter,transform] duration-200 ease-out-notion group-hover:brightness-[0.94]",
+              loaded ? "opacity-100" : "scale-[1.02] opacity-0",
+            )}
           />
         ) : (
           <span className="flex h-full w-full flex-col items-center justify-center gap-1 px-2 text-center text-caption text-ink-tertiary">
-            {photo.status === "failed" && <CircleAlert className="size-4 text-danger" />}
-            {photo.status === "failed" ? "Could not be processed" : "Processing"}
+            <CircleAlert className="size-4 text-danger" />
+            Could not be processed
           </span>
         )}
       </Link>
@@ -41,7 +65,7 @@ export function Tile({ photo, width, height }: { photo: Photo; width: number; he
       {photo.public && (
         <span
           title="On the front page"
-          className="pointer-events-none absolute bottom-1.5 left-1.5 flex size-6 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm"
+          className="pointer-events-none absolute bottom-2 left-2 flex size-6 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm"
         >
           <Globe className="size-3.5" />
           <span className="sr-only">On the front page</span>
@@ -55,9 +79,9 @@ export function Tile({ photo, width, height }: { photo: Photo; width: number; he
           aria-pressed={photo.favourite}
           onClick={() => setFavourite.mutate({ id: photo.id, favourite: !photo.favourite })}
           className={cn(
-            "absolute top-1.5 right-1.5 flex size-7 items-center justify-center rounded-full text-white",
+            "absolute top-2 right-2 flex size-7 items-center justify-center rounded-full text-white",
             // A soft dark disc, so the heart reads on a bright sky as well as a dark one.
-            "bg-black/35 backdrop-blur-sm transition-opacity duration-100 hover:bg-black/55",
+            "bg-black/35 backdrop-blur-sm transition-[opacity,transform] duration-100 hover:bg-black/55 active:scale-90",
             !photo.favourite && "affordance",
           )}
         >

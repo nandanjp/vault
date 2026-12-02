@@ -18,16 +18,19 @@ export const uploadedLabel = (photo: Photo): string => MOMENT.format(new Date(ph
 
 const trim = (n: number): string => String(Math.round(n * 10) / 10);
 
+export type Setting = { kind: "focal" | "aperture" | "shutter" | "iso"; text: string };
+
 /** The four numbers a photographer reads first, as a camera shows them. */
-export function exposure(photo: Photo): string[] {
+export function exposure(photo: Photo): Setting[] {
   const exif = photo.exif ?? {};
-  const out: string[] = [];
-  if (typeof exif.focalLength === "number") out.push(`${trim(exif.focalLength)} mm`);
-  if (typeof exif.fNumber === "number") out.push(`ƒ/${trim(exif.fNumber)}`);
+  const out: Setting[] = [];
+  if (typeof exif.focalLength === "number") out.push({ kind: "focal", text: `${trim(exif.focalLength)} mm` });
+  if (typeof exif.fNumber === "number") out.push({ kind: "aperture", text: `ƒ/${trim(exif.fNumber)}` });
   if (typeof exif.exposureTime === "number" && exif.exposureTime > 0) {
-    out.push(exif.exposureTime >= 1 ? `${trim(exif.exposureTime)} s` : `1/${Math.round(1 / exif.exposureTime)} s`);
+    const t = exif.exposureTime;
+    out.push({ kind: "shutter", text: t >= 1 ? `${trim(t)} s` : `1/${Math.round(1 / t)} s` });
   }
-  if (typeof exif.iso === "number") out.push(`ISO ${exif.iso}`);
+  if (typeof exif.iso === "number") out.push({ kind: "iso", text: `ISO ${exif.iso}` });
   return out;
 }
 

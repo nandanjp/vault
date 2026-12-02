@@ -1,6 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils.ts";
 
+const TOGGLE_SIDEBAR = "vault:toggle-sidebar";
+
+/** Opens or closes the sidebar from anywhere, as the shortcut does. */
+export const toggleSidebar = (): void => void window.dispatchEvent(new Event(TOGGLE_SIDEBAR));
+
 export type ShellControls = {
     // Whether the sidebar is showing at the current screen size.
     sidebarOpen: boolean;
@@ -42,9 +47,26 @@ export function AppShell({
                 setOpen((o) => !o);
             }
         };
+        // Anything outside the shell may ask for the sidebar: the image view has
+        // its own button for it. On a small screen that means the drawer.
+        const onToggle = () => {
+            if (window.matchMedia("(min-width: 768px)").matches) setOpen((o) => !o);
+            else setDrawer((d) => !d);
+        };
         window.addEventListener("keydown", onKey);
-        return () => window.removeEventListener("keydown", onKey);
+        window.addEventListener(TOGGLE_SIDEBAR, onToggle);
+        return () => {
+            window.removeEventListener("keydown", onKey);
+            window.removeEventListener(TOGGLE_SIDEBAR, onToggle);
+        };
     }, []);
+
+    // How much of the window the sidebar takes, for anything laid over the page
+    // that should leave it showing.
+    useEffect(() => {
+        document.documentElement.style.setProperty("--sidebar-w", open ? "15rem" : "0px");
+        return () => void document.documentElement.style.removeProperty("--sidebar-w");
+    }, [open]);
 
     const desktop: ShellControls = { sidebarOpen: open, openSidebar: () => setOpen(true), closeSidebar: () => setOpen(false) };
     // On a small screen the bar always offers to open the drawer.

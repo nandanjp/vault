@@ -41,5 +41,8 @@ Status changes are pushed to the owner's browser over one server-sent event stre
 - Server-sent events hold a connection open through Traefik and the Cloudflare
   Tunnel. Idle streams get cut, so the server sends heartbeats and the client
   refetches on reconnect and does not trust the stream to be complete.
+- A photo still being processed is left out of every list. It joins the library once,
+  in its place, when its steps are done. Until then the upload tray is the only sign
+  of it, and a photo whose processing never finishes or fails would be invisible.
 - One process means no scaling the workers independently. That is the point at this
   size and the limit if it ever is not.

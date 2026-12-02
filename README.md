@@ -44,7 +44,7 @@ work.
   - [x] **13a — Foundations.** Colour themes that tint the backgrounds, chosen in the
         sidebar. Larger page titles. A logo beside the name. One page width across
         every view. An image view that follows light and dark mode.
-  - [ ] **13b — Library and image view.**
+  - [x] **13b — Library and image view.**
     - A photo that finishes uploading moves straight into the grid, with no
       placeholder flashing at the top first.
     - Photos animate as they load in, and opening one grows it out of its tile.

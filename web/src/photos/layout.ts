@@ -6,7 +6,8 @@ export type Line =
   | { kind: "month"; key: string; label: string; height: number }
   | { kind: "photos"; key: string; height: number; cells: Cell[] };
 
-export const GAP = 4;
+// Room between photographs, so each reads as its own print.
+export const GAP = 12;
 const MONTH_HEIGHT = 64;
 
 // A panorama or a sliver would otherwise set the height of its whole row.
@@ -19,6 +20,13 @@ const clamped = (photo: Photo): number => Math.min(Math.max(aspect(photo), 0.5),
  * known before anything is drawn, which is what lets the list be virtualised
  * without measuring.
  */
+/**
+ * How tall a row aims to be, from the room there is. A fixed height puts five
+ * photos across a laptop and five across a phone; this keeps it to about one
+ * and a half on a phone, three on a tablet and four on a wide screen.
+ */
+export const rowHeightFor = (width: number): number => Math.round(Math.min(300, Math.max(170, width / 4.6)));
+
 export function layOut(photos: Photo[], width: number, targetHeight: number, byMonth = true): Line[] {
   const lines: Line[] = [];
   if (width <= 0) return lines;

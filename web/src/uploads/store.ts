@@ -203,8 +203,6 @@ async function upload(item: Item): Promise<void> {
     const photoId = outcome.body.id;
     if (outcome.body.duplicate === true) return set(item, { state: "duplicate", progress: 1, photoId, message: "Already in the library" });
     set(item, { state: "processing", progress: 1, photoId });
-    // A tile for it can appear now, as a placeholder until it is ready.
-    for (const listener of settledListeners) listener();
     // The event may have beaten the response here.
     return applyStatus(photoId, earlyStatus.get(photoId));
   }

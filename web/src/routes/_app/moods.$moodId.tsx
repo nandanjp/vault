@@ -37,7 +37,7 @@ function Mood({ mood, open }: { mood: CollectionDetail; open: string | undefined
   const [deleting, setDeleting] = useState(false);
 
   const show = (id: string) => void navigate({ to: ".", search: (prev) => ({ ...prev, photo: id }), replace: true });
-  const close = () => void navigate({ to: ".", search: (prev) => ({ ...prev, photo: undefined }) });
+  const close = () => void navigate({ to: ".", search: (prev) => ({ ...prev, photo: undefined }), viewTransition: true });
   const count = mood.photos.length;
   const room = MOOD_LIMIT - count;
 

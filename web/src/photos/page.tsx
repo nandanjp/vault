@@ -29,7 +29,7 @@ export function PhotoPage({
   // Stepping replaces the entry, so Back leaves the lightbox in one press
   // however many photos were looked at.
   const show = (id: string) => void navigate({ to: ".", search: (prev) => ({ ...prev, photo: id }), replace: true });
-  const close = () => void navigate({ to: ".", search: (prev) => ({ ...prev, photo: undefined }) });
+  const close = () => void navigate({ to: ".", search: (prev) => ({ ...prev, photo: undefined }), viewTransition: true });
 
   return (
     <PhotoGrid
