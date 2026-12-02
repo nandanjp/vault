@@ -38,7 +38,14 @@ them is the mood — ten photos that follow a theme.
 - Deleting a photo removes it from every collection and may leave a cover pointing
   at nothing; the cover falls back to the first photo. Until a cover is chosen it is
   whichever photo is first, so reordering an album changes its cover.
-- Reordering is drag and drop with a mouse and nothing else: no touch, no keyboard.
+- Reordering is drag and drop with a mouse, or, since 2026-12-02, one place at a time
+  with two buttons in the image view's toolbar, which work by touch and keyboard.
+  Moving a photo far that way is one press per place.
+- An album or a mood is edited as a record in a dialog, in the style `endgame` uses:
+  a large name and quiet properties that save when left. The name and description
+  are no longer edited in place on the page.
+- The mood board takes the height left in the window and stretches its ten places to
+  it, so how a photo is cropped depends on the shape of the window it is seen in.
 - Stories are gone with no migration path and no export. That was agreed, not
   overlooked.
 - If moods grow their own attributes — a palette, a caption per photo — the shared

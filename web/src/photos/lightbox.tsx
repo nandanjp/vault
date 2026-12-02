@@ -25,7 +25,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { albumsQuery, useAddToCollection } from "@/collections/api.ts";
+import { MOOD_LIMIT } from "../../../src/collections/limits.ts";
+import { albumsQuery, moodsQuery, useAddToCollection, type Collection } from "@/collections/api.ts";
 import { cn } from "@/lib/utils.ts";
 import { toggleSidebar } from "@/ui/app-shell.tsx";
 import { Badge, type TagColor } from "@/ui/badge.tsx";
@@ -118,39 +119,51 @@ function Details({ photo }: { photo: Photo }) {
   );
 }
 
-/* Where a photo can be filed. Adding is idempotent on the server, so a tick
-   here only records what was pressed while the menu has been open. */
-function AddToAlbum({ photo }: { photo: Photo }) {
+/* Where a photo can be filed: any album, and any mood with room. Adding is
+   idempotent on the server, so a tick here only records what was pressed
+   while the menu has been open. */
+function AddTo({ photo }: { photo: Photo }) {
   const albums = useQuery(albumsQuery);
+  const moods = useQuery(moodsQuery);
   const add = useAddToCollection();
   const [added, setAdded] = useState<Set<string>>(new Set());
   useEffect(() => setAdded(new Set()), [photo.id]);
+  const nothing = albums.data?.length === 0 && moods.data?.length === 0;
+
+  const item = (collection: Collection, full: boolean) => (
+    <DropdownMenuItem
+      key={collection.id}
+      disabled={full && !added.has(collection.id)}
+      // Stays open, so one photo can go into several.
+      onSelect={(event) => {
+        event.preventDefault();
+        add.mutate({ id: collection.id, photoIds: [photo.id] }, { onSuccess: () => setAdded((prev) => new Set(prev).add(collection.id)) });
+      }}
+    >
+      <span className="min-w-0 flex-1 truncate">{collection.title}</span>
+      {added.has(collection.id) ? (
+        <Check className="size-4 text-tag-green-ink" />
+      ) : (
+        collection.kind === "mood" && <span className="text-caption text-ink-tertiary tabular-nums">{full ? "Full" : `${collection.count} of ${MOOD_LIMIT}`}</span>
+      )}
+    </DropdownMenuItem>
+  );
 
   return (
     <DropdownMenu>
-      <Tooltip content="Add to an album" side="bottom">
+      <Tooltip content="Add to an album or a mood" side="bottom">
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label="Add to an album">
+          <Button variant="ghost" size="icon" aria-label="Add to an album or a mood">
             <FolderPlus />
           </Button>
         </DropdownMenuTrigger>
       </Tooltip>
-      <DropdownMenuContent align="end" className="max-h-80 w-56 overflow-y-auto">
-        <DropdownMenuLabel>Add to an album</DropdownMenuLabel>
-        {albums.data?.length === 0 && <p className="px-2 py-1.5 text-sm text-ink-tertiary">No albums yet. Make one under Albums.</p>}
-        {albums.data?.map((album) => (
-          <DropdownMenuItem
-            key={album.id}
-            // Stays open, so one photo can go into several albums.
-            onSelect={(event) => {
-              event.preventDefault();
-              add.mutate({ id: album.id, photoIds: [photo.id] }, { onSuccess: () => setAdded((prev) => new Set(prev).add(album.id)) });
-            }}
-          >
-            <span className="min-w-0 flex-1 truncate">{album.title}</span>
-            {added.has(album.id) && <Check className="size-4 text-tag-green-ink" />}
-          </DropdownMenuItem>
-        ))}
+      <DropdownMenuContent align="end" className="max-h-96 w-60 overflow-y-auto">
+        {nothing && <p className="px-2 py-1.5 text-sm text-ink-tertiary">No albums or moods yet. Make one from the sidebar.</p>}
+        {albums.data !== undefined && albums.data.length > 0 && <DropdownMenuLabel>Albums</DropdownMenuLabel>}
+        {albums.data?.map((album) => item(album, false))}
+        {moods.data !== undefined && moods.data.length > 0 && <DropdownMenuLabel>Moods</DropdownMenuLabel>}
+        {moods.data?.map((mood) => item(mood, mood.count >= MOOD_LIMIT))}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -315,7 +328,7 @@ export function Lightbox({
                   </Tooltip>
                 )}
                 {actions?.(photo)}
-                <AddToAlbum photo={photo} />
+                <AddTo photo={photo} />
                 <Tooltip content="Download the original" side="bottom">
                   <Button asChild variant="ghost" size="icon">
                     <a href={`/media/${photo.id}/original`} aria-label="Download the original">

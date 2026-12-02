@@ -128,7 +128,7 @@ function Landing() {
           photos={photos.data}
           // Stepping replaces the entry, so Back returns to the wall in one press.
           onShow={(id) => void navigate({ to: "/", search: { photo: id }, replace: true })}
-          onClose={() => void navigate({ to: "/", search: {} })}
+          onClose={() => void navigate({ to: "/", search: {}, viewTransition: true })}
         />
       )}
     </main>

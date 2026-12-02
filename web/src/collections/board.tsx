@@ -10,7 +10,7 @@ import { RoughBox } from "@/sketch/rough.tsx";
 /* Where each of the ten sits on a 12 × 8 grid: one large, three medium, six
    small, fitted together with no gaps. The first photo takes the largest
    place, so the order of a mood is also its emphasis. */
-const PLACES = [
+export const PLACES = [
   "col-[1/5] row-[1/6]",
   "col-[9/13] row-[1/5]",
   "col-[5/9] row-[1/4]",
@@ -24,7 +24,8 @@ const PLACES = [
 ];
 
 /* A mood, whole and on one screen: a board that is always ten places, filled
-   in order. The empty ones are drawn by hand and ask for a photo; nothing
+   in order. It takes whatever room it is given, wide or tall; the places
+   stretch with it and each photo is cropped to fit its own. The empty ones are drawn by hand and ask for a photo; nothing
    hand-drawn touches a place that has one (ADR-0013). Photos are cropped to
    their place here, which a board allows and the library never does.
 
@@ -50,8 +51,9 @@ export function MoodBoard({ photos, onAdd, onReorder }: { photos: Photo[]; onAdd
   };
 
   return (
-    // As wide as lets the whole board fit the window's height at 3:2.
-    <ol className="mx-auto grid aspect-[3/2] w-full max-w-[calc((100dvh-15rem)*1.5)] grid-cols-12 grid-rows-8 gap-1 max-sm:aspect-auto max-sm:max-w-none max-sm:grid-cols-2 max-sm:grid-rows-none">
+    // Fills the window under the page's header: the height is what is left
+    // of the screen, never less than a board can be read at.
+    <ol className="grid h-[max(26rem,calc(100dvh-var(--board-top,14rem)))] w-full grid-cols-12 grid-rows-8 gap-2 max-sm:h-auto max-sm:grid-cols-2 max-sm:grid-rows-none">
       {PLACES.map((place, index) => {
         const photo = photos[index];
         const position = cn(place, "max-sm:col-auto max-sm:row-auto max-sm:aspect-square", index === 0 && "max-sm:col-span-2 max-sm:aspect-[3/2]");
@@ -94,7 +96,7 @@ export function MoodBoard({ photos, onAdd, onReorder }: { photos: Photo[]; onAdd
             }}
             className={cn(
               position,
-              "relative overflow-hidden bg-surface-sunken transition-opacity duration-100",
+              "relative overflow-hidden rounded-[12px] bg-surface-sunken transition-opacity duration-100",
               dragging === photo.id && "opacity-40",
               over === photo.id && dragging !== photo.id && "outline-2 outline-offset-[-2px] outline-accent",
             )}
@@ -106,12 +108,17 @@ export function MoodBoard({ photos, onAdd, onReorder }: { photos: Photo[]; onAdd
               onClick={() => setActivePhoto(photo.id)}
               viewTransition
               draggable={false}
-              className="block h-full w-full outline-offset-[-2px]"
+              className="block h-full w-full rounded-[12px] outline-offset-[-2px]"
             >
               {photo.status === "ready" && (
                 <img
-                  // The largest place is too big for a thumbnail to hold up.
-                  src={`/media/${photo.id}/${index === 0 ? "display" : "thumb"}`}
+                  // No place on a board this size is small enough for a thumbnail.
+                  src={`/media/${photo.id}/${index < 4 ? "display" : "medium"}`}
+                  onError={(event) => {
+                    // The mid-sized copy is made in the background and may lag.
+                    const img = event.currentTarget;
+                    if (!img.src.endsWith("/display")) img.src = `/media/${photo.id}/display`;
+                  }}
                   alt=""
                   draggable={false}
                   style={active === photo.id && !viewing ? { viewTransitionName: "photo" } : undefined}
@@ -123,6 +130,24 @@ export function MoodBoard({ photos, onAdd, onReorder }: { photos: Photo[]; onAdd
         );
       })}
     </ol>
+  );
+}
+
+/* The same board, small: how a mood looks in a list. Ten places in the same
+   arrangement, so a mood is recognised by its shape and how full it is shows
+   as gaps, without squeezing ten photos into a strip. */
+export function MiniBoard({ photoIds }: { photoIds: string[] }) {
+  return (
+    <div aria-hidden className="grid aspect-[3/2] grid-cols-12 grid-rows-8 gap-1">
+      {PLACES.map((place, index) => {
+        const id = photoIds[index];
+        return (
+          <div key={index} className={cn(place, "overflow-hidden rounded-[5px] bg-surface-sunken")}>
+            {id !== undefined && <img src={`/media/${id}/thumb`} alt="" loading="lazy" className="h-full w-full object-cover" />}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 

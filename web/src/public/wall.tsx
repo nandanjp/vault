@@ -1,5 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useSearch } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { setActivePhoto, useActivePhoto } from "@/photos/active.ts";
 import { RoughPaths } from "@/sketch/rough.tsx";
 import { tagColorFor, type TagColor } from "@/ui/badge.tsx";
 import { monthCaption, type PublicPhoto } from "./api.ts";
@@ -54,6 +55,10 @@ function Print({ place, moves }: { place: Place; moves: boolean }) {
   const caption = monthCaption(photo);
   const colour = TAPE[tagColorFor(photo.id)];
   const [src, setSrc] = useState(`/media/${photo.id}/medium`);
+  // As in the library: the print a photograph was opened from is the one the
+  // large view grows out of and shrinks back into.
+  const active = useActivePhoto();
+  const viewing = (useSearch({ strict: false }) as { photo?: string }).photo !== undefined;
 
   return (
     <li className="group absolute top-0 left-0 will-change-transform" style={style}>
@@ -79,6 +84,8 @@ function Print({ place, moves }: { place: Place; moves: boolean }) {
       <Link
         to="/"
         search={{ photo: photo.id }}
+        onClick={() => setActivePhoto(photo.id)}
+        viewTransition
         aria-label={`Open the photograph${caption ? ` from ${caption}` : ""}`}
         className="relative block h-full w-full overflow-hidden rounded-[10px] bg-surface-sunken shadow-xs outline-offset-2 transition-[box-shadow,translate] duration-150 ease-out-notion group-hover:-translate-y-0.5 group-hover:shadow-md"
         style={{ borderRadius: `calc(3px + 7px * var(--own))` }}
@@ -92,7 +99,11 @@ function Print({ place, moves }: { place: Place; moves: boolean }) {
           // yet for a photo added a moment ago; the full one always does.
           onError={() => setSrc(`/media/${photo.id}/display`)}
           // The thumbnail is small and quick; it holds the place.
-          style={{ backgroundImage: `url(/media/${photo.id}/thumb)`, backgroundSize: "cover" }}
+          style={{
+            backgroundImage: `url(/media/${photo.id}/thumb)`,
+            backgroundSize: "cover",
+            viewTransitionName: active === photo.id && !viewing ? "photo" : undefined,
+          }}
           className="h-full w-full object-cover"
         />
       </Link>

@@ -81,5 +81,10 @@ The body font is the system stack and ships no bytes.
   the photo with no animation. The 240 ms it takes is past the kit's 200 ms rule.
 - Thumbnails have 10 px corners and 12 px between them, where the kit's contact
   sheet had square corners and 4 px. Row height now follows the width of the page.
+- **Favourites is laid out differently from the library on purpose (2026-12-02).** No
+  months; every fourth row is a tall one of one or two photos and the rows between
+  alternate taller and shorter. Albums show an opening spread, cover beside title, and
+  larger rows; in the list each album is a stack of prints. These are three layouts
+  to keep in step where the library alone was one.
 - Page titles use a new `text-display` size that scales with the window. The kit's
   `text-title` is no longer used for them.
