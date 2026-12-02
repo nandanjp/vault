@@ -1,8 +1,9 @@
-import { Check, ChevronDown, CircleAlert, CopyCheck, RotateCw, X } from "lucide-react";
+import { Check, ChevronDown, CircleAlert, CopyCheck, Maximize2, RotateCw, X } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils.ts";
 import { Button } from "@/ui/button.tsx";
 import { Tooltip } from "@/ui/tooltip.tsx";
+import { openUpload, useUploadDialog } from "./modal-store.ts";
 import { clearSettled, isActive, retry, useUploads, type Upload } from "./store.ts";
 
 const WORDS: Partial<Record<Upload["state"], string>> = {
@@ -77,8 +78,10 @@ function headline(uploads: Upload[]): string {
    way of the library. Present only while there is something to report. */
 export function UploadTray() {
   const uploads = useUploads();
-  const [open, setOpen] = useState(true);
-  if (uploads.length === 0) return null;
+  const dialog = useUploadDialog();
+  const [open, setOpen] = useState(false);
+  // The dialog shows the same thing larger; the tray is for when it is shut.
+  if (uploads.length === 0 || dialog.open) return null;
 
   const busy = uploads.some((u) => isActive(u.state) || u.state === "processing");
   // Bytes, so one large file does not count the same as one small one.
@@ -95,6 +98,9 @@ export function UploadTray() {
         <h2 className="min-w-0 flex-1 truncate text-sm font-medium text-ink" aria-live="polite">
           {headline(uploads)}
         </h2>
+        <Button variant="ghost" size="icon-sm" aria-label="Open the upload window" onClick={() => openUpload()}>
+          <Maximize2 />
+        </Button>
         <Button variant="ghost" size="icon-sm" aria-label={open ? "Hide the list" : "Show the list"} aria-expanded={open} onClick={() => setOpen(!open)}>
           <ChevronDown className={cn("transition-transform duration-100", !open && "rotate-180")} />
         </Button>

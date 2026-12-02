@@ -8,6 +8,7 @@ import { Topbar } from "@/shell/topbar.tsx";
 import { AppShell } from "@/ui/app-shell.tsx";
 import { DropZone } from "@/uploads/drop-zone.tsx";
 import { onPhotoSettled } from "@/uploads/store.ts";
+import { UploadDialog } from "@/uploads/modal.tsx";
 import { UploadTray } from "@/uploads/tray.tsx";
 
 // The owner's side of the app. Pathless: it adds the frame, not a URL segment.
@@ -45,6 +46,7 @@ function AppLayout() {
       </AppShell>
       <DropZone />
       <UploadTray />
+      <UploadDialog />
     </>
   );
 }

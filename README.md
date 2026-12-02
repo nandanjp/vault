@@ -68,7 +68,7 @@ work.
     - The mood preview no longer squashes its photos into a strip.
     - Adding to a mood from the image view; reordering an album or a mood without a
       mouse.
-  - [ ] **13e — Modals and the upload flow.**
+  - [x] **13e — Modals and the upload flow.**
     - The dialog component is used for every task that interrupts: creating,
       confirming, picking.
     - Uploading becomes a guided, animated modal: steps that transition from choosing
@@ -96,6 +96,8 @@ work.
 | POST   | `/api/uploads/check` | `{ "hashes" }` → the ones not yet held |
 | PUT    | `/api/uploads/:sha256?filename=` | One JPEG as the raw body, 32 MiB at most |
 | GET    | `/api/photos?cursor=&limit=&favourite=true&public=true` | The timeline, newest first, a page at a time |
+| GET    | `/api/photos/front-page` | The public photos, in the order visitors see them |
+| PUT    | `/api/photos/front-page/order` | `{ "photoIds" }`, the whole order |
 | GET    | `/api/photos/:id` | Metadata, EXIF summary and processing status |
 | PATCH  | `/api/photos/:id` | `{ "favourite", "public" }`, either or both |
 | DELETE | `/api/photos/:id` | Removes the row, the derivatives and the original |

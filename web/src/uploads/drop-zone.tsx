@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { RoughBox } from "@/sketch/rough.tsx";
 import { filesFromDrop } from "./files.ts";
-import { addFiles } from "./store.ts";
+import { openUpload } from "./modal-store.ts";
 
 const carriesFiles = (event: DragEvent): boolean => event.dataTransfer?.types.includes("Files") ?? false;
 
@@ -34,7 +34,8 @@ export function DropZone() {
       event.preventDefault();
       depth = 0;
       setOver(false);
-      void filesFromDrop(event.dataTransfer).then(addFiles);
+      // Into the dialog, at its review step: nothing is sent until it is looked over.
+      void filesFromDrop(event.dataTransfer).then(openUpload);
     };
     window.addEventListener("dragenter", enter);
     window.addEventListener("dragleave", leave);
@@ -54,7 +55,7 @@ export function DropZone() {
       <RoughBox pen={{ seed: 71, stroke: "var(--accent)", dashed: true, strokeWidth: 1.8 }} className="h-full w-full">
         <div className="flex h-[calc(100dvh-4rem)] flex-col items-center justify-center text-center">
           <p className="font-hand text-4xl text-accent-text">Drop to upload</p>
-          <p className="mt-2 text-sm text-ink-secondary">JPEGs up to 32 MB each. Folders work too.</p>
+          <p className="mt-2 text-sm text-ink-secondary">You will see them before anything is sent.</p>
         </div>
       </RoughBox>
     </div>

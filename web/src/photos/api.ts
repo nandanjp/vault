@@ -125,6 +125,71 @@ export function useDeletePhoto() {
   });
 }
 
+/* Several photos at once, from a selection. Each is its own request: there
+   are tens of them at most, and one failing should not undo the rest. */
+export function useBulk() {
+  const queryClient = useQueryClient();
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: LISTS }),
+      queryClient.invalidateQueries({ queryKey: COLLECTIONS }),
+      queryClient.invalidateQueries({ queryKey: ["public-photos"] }),
+    ]);
+  const each = (ids: string[], call: (id: string) => Promise<{ ok: boolean }>) =>
+    Promise.all(ids.map(call)).then((results) => {
+      const failed = results.filter((r) => !r.ok).length;
+      if (failed > 0) throw new Error(`${failed} of ${ids.length} could not be changed`);
+    });
+
+  const patch = useMutation({
+    mutationFn: ({ ids, change }: { ids: string[]; change: { favourite?: boolean; public?: boolean } }) =>
+      each(ids, (id) => api.photos[":id"].$patch({ param: { id }, json: change })),
+    onSettled: refresh,
+  });
+  const remove = useMutation({
+    mutationFn: (ids: string[]) => each(ids, (id) => api.photos[":id"].$delete({ param: { id } })),
+    onSettled: refresh,
+  });
+  return { patch, remove };
+}
+
+/**
+ * The front page as the owner arranges it. Cached beside the albums, not the
+ * lists: like an album it is a short, ordered set of photos read whole, and
+ * living there means a favourite or a delete elsewhere reaches it too.
+ */
+export const frontPageQuery = queryOptions({
+  queryKey: [...COLLECTIONS, "detail", "front-page"],
+  queryFn: async () => {
+    const res = await api.photos["front-page"].$get();
+    if (!res.ok) throw new Error(`front page answered ${res.status}`);
+    return res.json();
+  },
+});
+
+/** The new order shows at once; the server is told afterwards. */
+export function useArrangeFrontPage() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (photoIds: string[]) => {
+      const res = await api.photos["front-page"].order.$put({ json: { photoIds } });
+      if (!res.ok) throw new Error(`arrange answered ${res.status}`);
+    },
+    onMutate: (photoIds) => {
+      queryClient.setQueryData(frontPageQuery.queryKey, (data) => {
+        if (data === undefined) return data;
+        const byId = new Map(data.photos.map((photo) => [photo.id, photo]));
+        return { photos: photoIds.flatMap((id) => byId.get(id) ?? []) };
+      });
+    },
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: frontPageQuery.queryKey }),
+        queryClient.invalidateQueries({ queryKey: ["public-photos"] }),
+      ]),
+  });
+}
+
 export function useRetryPhoto() {
   const queryClient = useQueryClient();
   return useMutation({

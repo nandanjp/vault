@@ -47,8 +47,10 @@ library to the owner, so the application has to tell them apart.
   minutes in the owner's own library.
 - A visitor is told the month a photo was taken and its dimensions. Not the filename,
   the camera, the lens, the exposure or the time of day.
-- The front page orders photos by when they were made public, newest first. Making a
-  public photo public again does not move it.
+- The front page orders photos by when they were made public, newest first, until
+  the owner arranges them by hand. From then on every public photo has a position,
+  and one made public later has none and goes in front of them all. Taking a photo
+  off the front page gives up its position.
 - Whether Cloudflare caches public media at all is unverified. Its default is to
   cache by file extension, and these URLs have none.
 - Media ids are random and unguessable, but that is not the access control; the flag

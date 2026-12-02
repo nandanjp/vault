@@ -75,12 +75,13 @@ const megabytes = (bytes: number): string => `${(bytes / (1024 * 1024)).toFixed(
 const sentence = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 export function addFiles(files: File[]): void {
+  if (files.length === 0) return;
   for (const file of files) {
     const item: Item = { key: nextKey++, file, name: file.name, size: file.size, state: "waiting", progress: 0, attempts: 0 };
     // The browser's own idea of the type is enough to turn away a PNG early;
     // the server checks the bytes.
-    if (file.type !== "image/jpeg") Object.assign(item, { state: "rejected", message: "Not a JPEG" });
-    else if (file.size > MAX_UPLOAD_BYTES) Object.assign(item, { state: "rejected", message: `${megabytes(file.size)} is over the 32 MB limit` });
+    const refused = refusal(file);
+    if (refused !== undefined) Object.assign(item, { state: "rejected", message: refused });
     items.push(item);
   }
   changed();
@@ -299,6 +300,16 @@ const subscribe = (listener: () => void): (() => void) => {
 };
 
 export const useUploads = (): Upload[] => useSyncExternalStore(subscribe, () => snapshot);
+
+/** The file behind a row, for drawing its preview. Gone once the row is cleared. */
+export const fileOf = (key: number): File | undefined => items.find((i) => i.key === key)?.file;
+
+/** The same checks the queue makes on arrival, for saying so before anything is sent. */
+export function refusal(file: File): string | undefined {
+  if (file.type !== "image/jpeg") return "Not a JPEG";
+  if (file.size > MAX_UPLOAD_BYTES) return `${megabytes(file.size)} is over the 32 MB limit`;
+  return undefined;
+}
 
 // Leaving mid-batch abandons whatever has not been sent.
 window.addEventListener("beforeunload", (event) => {

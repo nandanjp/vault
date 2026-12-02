@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import { Page, PageHeader } from "@/shell/page.tsx";
 import { photosQuery, type Filter, type Photo } from "./api.ts";
 import { editorialRhythm, GAP, layOut, rowHeightFor } from "./layout.ts";
+import type { Selection } from "./selection.tsx";
 import { Tile } from "./tile.tsx";
 
 const photosWord = (n: number): string => `${n.toLocaleString()} photo${n === 1 ? "" : "s"}`;
@@ -18,6 +19,8 @@ export function PhotoGrid({
   lead,
   note,
   empty,
+  actions,
+  selection,
   children,
 }: {
   filter: Filter;
@@ -29,6 +32,10 @@ export function PhotoGrid({
   note?: ReactNode;
   /** Shown in place of the grid when there is nothing to show. */
   empty: ReactNode;
+  /** Buttons beside the heading; handed the loaded photos. */
+  actions?: (photos: Photo[]) => ReactNode;
+  /** Set while photos are being picked. */
+  selection?: Selection | null;
   /** The lightbox; handed the loaded photos so it can step through them. */
   children: (photos: Photo[]) => ReactNode;
 }) {
@@ -83,7 +90,7 @@ export function PhotoGrid({
 
   return (
     <Page>
-      <PageHeader title={title} lead={total !== undefined && total > 0 ? photosWord(total) : lead} note={note} />
+      <PageHeader title={title} lead={total !== undefined && total > 0 ? photosWord(total) : lead} note={note} actions={photos.length > 0 ? actions?.(photos) : undefined} />
 
       {query.isError ? (
         <p className="mt-10 text-sm text-danger">The library could not be loaded. Reload the page to try again.</p>
@@ -104,7 +111,7 @@ export function PhotoGrid({
                 ) : (
                   <div className="flex" style={{ gap: GAP }}>
                     {line.cells.map((cell) => (
-                      <Tile key={cell.photo.id} photo={cell.photo} width={cell.width} height={line.height - GAP} />
+                      <Tile key={cell.photo.id} photo={cell.photo} width={cell.width} height={line.height - GAP} selection={selection} />
                     ))}
                   </div>
                 )}

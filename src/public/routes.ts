@@ -2,6 +2,12 @@ import { Hono } from "hono";
 import { db } from "../db/client.ts";
 import { REQUIRED_ONLY } from "../pipeline/required.ts";
 
+/**
+ * The front page's order: photos not yet placed by hand first, newest
+ * published first, then the placed ones in the owner's order.
+ */
+export const WALL_ORDER = "(p.public_position IS NOT NULL), p.public_position, p.published_at DESC, p.id DESC";
+
 type Row = { id: string; width: number; height: number; taken_at: string | null };
 
 /**
@@ -27,7 +33,7 @@ export const publicRoutes = new Hono().get("/photos", (c) => {
       `SELECT p.id, p.width, p.height, p.taken_at FROM photos p
        WHERE p.public = 1 AND p.width IS NOT NULL
          AND NOT EXISTS (SELECT 1 FROM photo_steps s WHERE s.photo_id = p.id AND s.status <> 'done' AND ${REQUIRED_ONLY})
-       ORDER BY p.published_at DESC, p.id DESC LIMIT 500`,
+       ORDER BY ${WALL_ORDER} LIMIT 500`,
     )
     .all() as Row[];
   // Never from a cache: it is a small query, and the owner taking a photo
