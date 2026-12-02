@@ -31,15 +31,17 @@ work.
       per-file progress and retry, duplicates skipped before they upload.
 - [x] **8 — Library.** A virtualised timeline by taken date, the lightbox with EXIF,
       favourites, delete.
-- [ ] **8a — Upload flow.** Uploading becomes a guided, animated modal: steps that
-      transition from choosing files, through previews of what was chosen, to progress
-      and the result. Replaces the corner tray as the main way in.
 - [ ] **9 — Albums.** Ordered collections: create, add, reorder, cover.
 - [ ] **10 — Moods.** Collections capped at ten photos, with their own board layout.
 - [ ] **11 — Public landing page.** Mark a photo public; public photos appear on the
       landing page, with link-preview tags injected server-side.
 - [ ] **12 — Backup.** A scheduled copy of the data volume off the node. Until this
       lands, the library has one copy.
+- [ ] **13 — Interface review.** One pass over the whole interface once every feature
+      exists, for changes and additions that are easier to judge together. Known so far:
+  - **Upload flow.** Uploading becomes a guided, animated modal: steps that transition
+    from choosing files, through previews of what was chosen, to progress and the
+    result.
 
 ### v1.1
 
