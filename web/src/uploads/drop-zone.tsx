@@ -1,0 +1,62 @@
+import { useEffect, useState } from "react";
+import { RoughBox } from "@/sketch/rough.tsx";
+import { filesFromDrop } from "./files.ts";
+import { addFiles } from "./store.ts";
+
+const carriesFiles = (event: DragEvent): boolean => event.dataTransfer?.types.includes("Files") ?? false;
+
+/* The whole window is the drop target. While files are over it, a sheet says
+   so; it is hand-drawn because there are no photographs under it to compete
+   with (ADR-0013). */
+export function DropZone() {
+  const [over, setOver] = useState(false);
+
+  useEffect(() => {
+    // dragenter and dragleave fire for every element crossed, so depth is
+    // what says whether the pointer is still inside the window.
+    let depth = 0;
+    const enter = (event: DragEvent) => {
+      if (!carriesFiles(event)) return;
+      depth += 1;
+      setOver(true);
+    };
+    const leave = (event: DragEvent) => {
+      if (!carriesFiles(event)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setOver(false);
+    };
+    // Without this the browser navigates to the dropped file.
+    const hover = (event: DragEvent) => {
+      if (carriesFiles(event)) event.preventDefault();
+    };
+    const drop = (event: DragEvent) => {
+      if (!carriesFiles(event) || event.dataTransfer === null) return;
+      event.preventDefault();
+      depth = 0;
+      setOver(false);
+      void filesFromDrop(event.dataTransfer).then(addFiles);
+    };
+    window.addEventListener("dragenter", enter);
+    window.addEventListener("dragleave", leave);
+    window.addEventListener("dragover", hover);
+    window.addEventListener("drop", drop);
+    return () => {
+      window.removeEventListener("dragenter", enter);
+      window.removeEventListener("dragleave", leave);
+      window.removeEventListener("dragover", hover);
+      window.removeEventListener("drop", drop);
+    };
+  }, []);
+
+  if (!over) return null;
+  return (
+    <div className="pointer-events-none fixed inset-0 z-50 flex animate-fade-in items-center justify-center bg-surface/85 p-8 backdrop-blur-sm">
+      <RoughBox pen={{ seed: 71, stroke: "var(--accent)", dashed: true, strokeWidth: 1.8 }} className="h-full w-full">
+        <div className="flex h-[calc(100dvh-4rem)] flex-col items-center justify-center text-center">
+          <p className="font-hand text-4xl text-accent-text">Drop to upload</p>
+          <p className="mt-2 text-sm text-ink-secondary">JPEGs up to 32 MB each. Folders work too.</p>
+        </div>
+      </RoughBox>
+    </div>
+  );
+}

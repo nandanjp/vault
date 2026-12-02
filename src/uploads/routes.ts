@@ -5,7 +5,8 @@ import { z } from "zod";
 import { db } from "../db/client.ts";
 import { publishPhoto } from "../events.ts";
 import { addMissingSteps, enqueue } from "../pipeline/runner.ts";
-import { MAX_UPLOAD_BYTES, receiveOriginal, type Rejection } from "./receive.ts";
+import { MAX_UPLOAD_BYTES } from "./limits.ts";
+import { receiveOriginal, type Rejection } from "./receive.ts";
 
 const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
 

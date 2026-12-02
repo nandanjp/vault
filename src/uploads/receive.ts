@@ -2,9 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { mkdir, open, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { originalDir, originalPath, tmpDir } from "../storage/store.ts";
-
-/** The hard ceiling from ADR-0007: room for a 26 MB successor camera, and no more. */
-export const MAX_UPLOAD_BYTES = 32 * 1024 * 1024;
+import { MAX_UPLOAD_BYTES } from "./limits.ts";
 
 export type Rejection = "too-large" | "not-jpeg" | "hash-mismatch" | "empty";
 export type Received = { ok: true; bytes: number } | { ok: false; reason: Rejection };
