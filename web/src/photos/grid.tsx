@@ -3,7 +3,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { photosQuery, type Filter, type Photo } from "./api.ts";
 import { editorialRhythm, GAP, layOut, rowHeightFor } from "./layout.ts";
-import type { Selection } from "./selection.tsx";
+import type { Selection } from "@kujoforall/paper-ui/hooks/use-selection";
 import { Tile } from "./tile.tsx";
 import { Page, PageHeader } from "@kujoforall/paper-ui";
 

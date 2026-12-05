@@ -85,8 +85,8 @@ work.
 - [x] **15 — The kit's image viewer.** The lightbox and the front page's viewer are the
   kit's `ImageViewer`, with this app's actions, details and looks in its toolbar
   and panel.
-- [ ] **16 — The kit's selection.** Picking photos uses the kit's selection hook and
-  bar.
+- [x] **16 — The kit's selection and cards.** Picking photos uses the kit's selection hook
+  and bar; a photo in the grid is the kit's `ImageCard` with its `Image`.
 - [ ] **Tests.** Deferred by decision — see ADR-0012.
 - [ ] **GPU processing step.** Designed for, not built — see ADR-0011.
 

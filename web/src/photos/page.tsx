@@ -7,7 +7,8 @@ import { useRef } from "react";
 import { Button } from "@kujoforall/paper-ui";
 import type { Photo } from "./api.ts";
 import { PhotoGrid } from "./grid.tsx";
-import { SelectionBar, useSelection } from "./selection.tsx";
+import { useSelection } from "@kujoforall/paper-ui/hooks/use-selection";
+import { SelectionBar } from "./selection.tsx";
 import { Lightbox } from "./lightbox.tsx";
 
 /* A timeline and the lightbox over it, shared by Library and Favourites.

@@ -1,49 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
-import { FolderPlus, Globe, Heart, Trash2, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { FolderPlus, Globe, Heart, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { MOOD_LIMIT } from "../../../src/collections/limits.ts";
 import { albumsQuery, moodsQuery, useAddToCollection, type Collection } from "@/collections/api.ts";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@kujoforall/paper-ui";
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, SelectionBar as KitSelectionBar } from "@kujoforall/paper-ui";
+import type { Selection } from "@kujoforall/paper-ui/hooks/use-selection";
 import { useBulk } from "./api.ts";
 
-export type Selection = { ids: Set<string>; toggle: (id: string, range: boolean) => void };
-
-/** Which photos are picked, and picking a run of them with Shift. `order` is every id on the page, in order. */
-export function useSelection(order: string[]): { selection: Selection | null; start: () => void; stop: () => void } {
-  const [ids, setIds] = useState<Set<string> | null>(null);
-  const [anchor, setAnchor] = useState<string | null>(null);
-
-  const stop = () => {
-    setIds(null);
-    setAnchor(null);
-  };
-  useEffect(() => {
-    if (ids === null) return;
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && stop();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [ids === null]);
-
-  const toggle = (id: string, range: boolean) => {
-    setIds((prev) => {
-      const next = new Set(prev);
-      const from = anchor === null ? -1 : order.indexOf(anchor);
-      const to = order.indexOf(id);
-      if (range && from !== -1 && to !== -1) {
-        // Everything between the last photo pressed and this one joins it.
-        for (const between of order.slice(Math.min(from, to), Math.max(from, to) + 1)) next.add(between);
-      } else if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-    setAnchor(id);
-  };
-
-  return { selection: ids === null ? null : { ids, toggle }, start: () => setIds(new Set()), stop };
-}
-
-/* What can be done to the photos picked, in a bar that rises from the bottom
-   of the window while any are. */
+/* What can be done to the photos picked: the kit's SelectionBar (centred over
+   the page, clear of the sidebar), with this app's actions. Picking is the kit's
+   useSelection, used by the page. */
 export function SelectionBar({ selection, onDone }: { selection: Selection; onDone: () => void }) {
   const ids = [...selection.ids];
   const n = ids.length;
@@ -67,15 +33,7 @@ export function SelectionBar({ selection, onDone }: { selection: Selection; onDo
 
   return (
     <>
-      <div
-        role="toolbar"
-        aria-label="Selected photos"
-        // Centred over the page, not the window, so it clears the sidebar.
-        className="fixed bottom-5 left-[calc(50%+var(--sidebar-w,0px)/2)] z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 animate-slide-in items-center gap-1 rounded-overlay bg-surface-overlay py-1.5 pr-1.5 pl-4 shadow-popover"
-      >
-        <span className="mr-2 text-sm font-medium whitespace-nowrap text-ink tabular-nums" aria-live="polite">
-          {n === 0 ? "Pick some photos" : `${photos} selected`}
-        </span>
+      <KitSelectionBar count={n} noun="photo" empty="Pick some photos" onDone={onDone}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="sm" disabled={n === 0 || busy}>
@@ -103,10 +61,7 @@ export function SelectionBar({ selection, onDone }: { selection: Selection; onDo
           <Trash2 />
           Delete
         </Button>
-        <Button variant="ghost" size="icon-sm" aria-label="Stop selecting" onClick={onDone} className="ml-1">
-          <X />
-        </Button>
-      </div>
+      </KitSelectionBar>
 
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent showClose={false} className="max-w-sm">
