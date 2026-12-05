@@ -8,7 +8,8 @@ import { MOOD_LIMIT, MoodBoard } from "@/collections/board.tsx";
 import { EditCollection } from "@/collections/edit-dialog.tsx";
 import { PhotoPicker } from "@/collections/picker.tsx";
 import { Lightbox } from "@/photos/lightbox.tsx";
-import { Button, Page, Tooltip } from "@kujoforall/paper-ui";
+import { Button, NotFound, Page, Tooltip } from "@kujoforall/paper-ui";
+import { Loading } from "@/shell/states.tsx";
 
 export const Route = createFileRoute("/_app/moods/$moodId")({
   validateSearch: z.object({ photo: z.string().optional() }),
@@ -158,12 +159,18 @@ function MoodPage() {
   if (mood.isError || (mood.data !== undefined && mood.data.kind !== "mood")) {
     return (
       <Page>
-        <p className="text-sm text-ink-secondary">This mood does not exist. It may have been deleted.</p>
-        <Button asChild className="mt-4">
-          <Link to="/moods">Back to moods</Link>
-        </Button>
+        <NotFound
+          title="This mood doesn't exist"
+          description="It may have been deleted."
+          action={
+            <Button asChild>
+              <Link to="/moods">Back to moods</Link>
+            </Button>
+          }
+        />
       </Page>
     );
   }
+  if (mood.isPending) return <Page><Loading /></Page>;
   return mood.data === undefined ? null : <Mood mood={mood.data} open={photo} />;
 }

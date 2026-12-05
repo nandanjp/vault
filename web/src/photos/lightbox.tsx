@@ -22,11 +22,11 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MOOD_LIMIT } from "../../../src/collections/limits.ts";
 import { albumsQuery, moodsQuery, useAddToCollection, type Collection } from "@/collections/api.ts";
 import { cn } from "@kujoforall/paper-ui/lib/utils";
-import { Badge, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, ImageViewer, Segmented, type TagColor, toggleSidebar, Tooltip, type ViewerItem } from "@kujoforall/paper-ui";
+import { Badge, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, ImageViewer, Segmented, type TagColor, toggleSidebar, Tooltip, useConfirm, useToast, type ViewerItem } from "@kujoforall/paper-ui";
 import { setActivePhoto } from "./active.ts";
 import { photoQuery, useDeletePhoto, useRetryPhoto, useSetFavourite, useSetPublic, type Photo } from "./api.ts";
 import { LOOKS, lookCss, LooksPanel } from "./filters.tsx";
@@ -197,7 +197,10 @@ export function Lightbox({
   const setPublic = useSetPublic();
   const deletePhoto = useDeletePhoto();
   const retryPhoto = useRetryPhoto();
-  const [confirming, setConfirming] = useState(false);
+  const confirm = useConfirm();
+  const toast = useToast();
+  // While the delete question is open, the viewer's keys are its, not the viewer's.
+  const asking = useRef(false);
   // The side panel shows the photo's details or the looks to try on it, or is
   // shut. Only "details or shut" is remembered between photos and visits;
   // the looks are something reached for, not a place to start.
@@ -242,26 +245,32 @@ export function Lightbox({
       // A slider is not typing: the arrows still step between photos from it.
       const slider = target instanceof HTMLInputElement && target.type === "range";
       if (target !== null && !slider && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
-      if (confirming || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (asking.current || event.metaKey || event.ctrlKey || event.altKey) return;
       // Stepping (the arrows, Home, End) is the viewer's.
       if (event.key === "f") toggleFavourite();
       else if (event.key === "i") toggleInfo();
       else if (event.key === "e") toggleLooks();
-      else if (event.key === "Backspace" || event.key === "Delete") setConfirming(true);
+      else if (event.key === "Backspace" || event.key === "Delete") void askDelete();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const confirmDelete = () => {
-    if (photo === undefined) return;
+  const askDelete = async () => {
+    if (photo === undefined || asking.current) return;
+    asking.current = true;
+    const yes = await confirm({
+      title: "Delete this photo?",
+      description: `${photo.filename} and its original file are removed from the server. This cannot be undone.`,
+      confirmLabel: "Delete photo",
+      danger: true,
+    });
+    asking.current = false;
+    if (!yes) return;
     const goTo = after ?? before;
     deletePhoto.mutate(photo.id, {
-      onSuccess: () => {
-        setConfirming(false);
-        if (goTo !== undefined) onShow(goTo.id);
-        else onClose();
-      },
+      onSuccess: () => (goTo !== undefined ? onShow(goTo.id) : onClose()),
+      onError: () => toast({ tone: "error", message: "The photo could not be deleted.", action: { label: "Try again", onAction: () => void askDelete() } }),
     });
   };
 
@@ -334,7 +343,7 @@ export function Lightbox({
                   </Button>
                 </Tooltip>
                 <Tooltip content="Delete" shortcut="⌫" side="bottom">
-                  <Button variant="ghost" size="icon" aria-label="Delete" onClick={() => setConfirming(true)}>
+                  <Button variant="ghost" size="icon" aria-label="Delete" onClick={() => void askDelete()}>
                     <Trash2 />
                   </Button>
                 </Tooltip>
@@ -407,21 +416,6 @@ export function Lightbox({
         }
       />
 
-      <Dialog open={confirming} onOpenChange={setConfirming}>
-        <DialogContent showClose={false} size="sm">
-          <DialogHeader className="pr-5">
-            <DialogTitle>Delete this photo?</DialogTitle>
-            <DialogDescription>{photo?.filename} and its original file are removed from the server. This cannot be undone.</DialogDescription>
-          </DialogHeader>
-          {deletePhoto.isError && <p className="px-5 pt-3 text-sm text-danger">It could not be deleted. Try again.</p>}
-          <DialogFooter className="mt-4">
-            <Button onClick={() => setConfirming(false)}>Cancel</Button>
-            <Button variant="danger" onClick={confirmDelete} loading={deletePhoto.isPending}>
-              Delete photo
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }

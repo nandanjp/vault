@@ -6,6 +6,7 @@ import { editorialRhythm, GAP, layOut, rowHeightFor } from "./layout.ts";
 import type { Selection } from "@kujoforall/paper-ui/hooks/use-selection";
 import { Tile } from "./tile.tsx";
 import { Page, PageHeader } from "@kujoforall/paper-ui";
+import { Loading, LoadFailed } from "@/shell/states.tsx";
 
 const photosWord = (n: number): string => `${n.toLocaleString()} photo${n === 1 ? "" : "s"}`;
 
@@ -93,8 +94,10 @@ export function PhotoGrid({
       <PageHeader title={title} lead={total !== undefined && total > 0 ? photosWord(total) : lead} note={note} actions={photos.length > 0 ? actions?.(photos) : undefined} />
 
       {query.isError ? (
-        <p className="mt-10 text-sm text-danger">The library could not be loaded. Reload the page to try again.</p>
-      ) : query.isPending ? null : photos.length === 0 ? (
+        <LoadFailed what="The photos" error={query.error} retry={() => void query.refetch()} />
+      ) : query.isPending ? (
+        <Loading />
+      ) : photos.length === 0 ? (
         empty
       ) : (
         <div ref={list} className="relative" style={{ height: virtual.getTotalSize() }}>

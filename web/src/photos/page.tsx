@@ -1,8 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { RoughBox } from "@kujoforall/paper-ui/sketch";
 import type { Filter } from "./api.ts";
-import { CheckCheck } from "lucide-react";
+import { CheckCheck, type LucideIcon } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@kujoforall/paper-ui";
 import type { Photo } from "./api.ts";
@@ -10,6 +9,7 @@ import { PhotoGrid } from "./grid.tsx";
 import { useSelection } from "@kujoforall/paper-ui/hooks/use-selection";
 import { SelectionBar } from "./selection.tsx";
 import { Lightbox } from "./lightbox.tsx";
+import { Empty } from "@/shell/states.tsx";
 
 /* A timeline and the lightbox over it, shared by Library and Favourites.
    Which photo is open lives in the URL, so it can be linked to, and Back
@@ -20,8 +20,7 @@ export function PhotoPage({
   title,
   lead,
   note,
-  emptyNote,
-  seed,
+  empty,
   open,
 }: {
   filter: Filter;
@@ -29,8 +28,8 @@ export function PhotoPage({
   title: ReactNode;
   lead: string;
   note?: ReactNode;
-  emptyNote: string;
-  seed: number;
+  /** What an empty page says: the kit's EmptyState, in a frame of this seed. */
+  empty: { icon: LucideIcon; title: string; description: string; seed: number };
   open: string | undefined;
 }) {
   const navigate = useNavigate();
@@ -61,9 +60,7 @@ export function PhotoPage({
         );
       }}
       empty={
-        <RoughBox pen={{ seed, stroke: "var(--ink-tertiary)", dashed: true }} className="mt-2">
-          <p className="px-6 py-16 text-center font-hand text-2xl text-ink-secondary">{emptyNote}</p>
-        </RoughBox>
+        <Empty {...empty} />
       }
     >
       {(photos) => (

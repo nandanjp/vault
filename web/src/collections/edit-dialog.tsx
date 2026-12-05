@@ -1,6 +1,6 @@
 import { AlignLeft, CalendarPlus, Image, Images, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Input, Property, PropertyList, Textarea } from "@kujoforall/paper-ui";
+import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Input, Property, PropertyList, Textarea, useConfirm, useToast } from "@kujoforall/paper-ui";
 import { useCreateCollection, useDeleteCollection, useUpdateCollection, type Collection, type Kind } from "./api.ts";
 
 const NOUN: Record<Kind, string> = { album: "album", mood: "mood" };
@@ -27,14 +27,25 @@ export function EditCollection({
   const remove = useDeleteCollection(collection.id, onDeleted);
   const [title, setTitle] = useState(collection.title);
   const [description, setDescription] = useState(collection.description);
-  const [confirming, setConfirming] = useState(false);
+  const confirm = useConfirm();
+  const toast = useToast();
   useEffect(() => {
     if (open) {
       setTitle(collection.title);
       setDescription(collection.description);
-      setConfirming(false);
     }
   }, [open, collection.title, collection.description]);
+
+  const askDelete = async () => {
+    const yes = await confirm({
+      title: `Delete “${collection.title}”?`,
+      description: "Its photos stay in the library.",
+      confirmLabel: `Delete ${noun}`,
+      cancelLabel: "Keep it",
+      danger: true,
+    });
+    if (yes) remove.mutate(undefined, { onError: () => toast({ tone: "error", message: `The ${noun} could not be deleted. Try again.` }) });
+  };
 
   const saveTitle = () => {
     const next = title.trim();
@@ -104,26 +115,14 @@ export function EditCollection({
         </PropertyList>
 
         <div className="mt-8 flex items-center gap-2">
-          {confirming ? (
-            <>
-              <span className="min-w-0 flex-1 text-sm text-ink-secondary">Its photos stay in the library.</span>
-              <Button onClick={() => setConfirming(false)}>Keep it</Button>
-              <Button variant="danger" disabled={remove.isPending} onClick={() => remove.mutate()}>
-                Delete {noun}
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button variant="danger-ghost" onClick={() => setConfirming(true)}>
-                <Trash2 />
-                Delete {noun}
-              </Button>
-              <span className="flex-1" />
-              <Button variant="primary" onClick={() => onOpenChange(false)}>
-                Done
-              </Button>
-            </>
-          )}
+          <Button variant="danger-ghost" loading={remove.isPending} onClick={() => void askDelete()}>
+            <Trash2 />
+            Delete {noun}
+          </Button>
+          <span className="flex-1" />
+          <Button variant="primary" onClick={() => onOpenChange(false)}>
+            Done
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Images, Plus } from "lucide-react";
+import { BookImage, Images, Plus } from "lucide-react";
 import { useState } from "react";
 import { albumsQuery } from "@/collections/api.ts";
 import { NewCollection } from "@/collections/edit-dialog.tsx";
-import { RoughBox } from "@kujoforall/paper-ui/sketch";
 import { Button, Page, PageHeader } from "@kujoforall/paper-ui";
+import { Empty, Loading, LoadFailed } from "@/shell/states.tsx";
 
 export const Route = createFileRoute("/_app/albums/")({ component: Albums });
 
@@ -28,11 +28,11 @@ function Albums() {
       />
 
       {albums.isError ? (
-        <p className="mt-10 text-sm text-danger">The albums could not be loaded. Reload the page to try again.</p>
-      ) : albums.isPending ? null : albums.data.length === 0 ? (
-        <RoughBox pen={{ seed: 37, stroke: "var(--ink-tertiary)", dashed: true }} className="mt-2">
-          <p className="px-6 py-16 text-center font-hand text-2xl text-ink-secondary">No albums yet. Start one with New album.</p>
-        </RoughBox>
+        <LoadFailed what="The albums" error={albums.error} retry={() => void albums.refetch()} />
+      ) : albums.isPending ? (
+        <Loading shape="cards" />
+      ) : albums.data.length === 0 ? (
+        <Empty icon={BookImage} title="No albums yet" description="Gather photos from a trip, a place or a day. Start one with New album." seed={37} />
       ) : (
         <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-x-8 gap-y-12">
           {albums.data.map((album, index) => (

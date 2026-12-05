@@ -1,12 +1,16 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
-import { ThemeProvider, TooltipProvider } from "@kujoforall/paper-ui";
+import { ConfirmProvider, ThemeProvider, ToastProvider, TooltipProvider } from "@kujoforall/paper-ui";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   component: () => (
     <ThemeProvider>
       <TooltipProvider>
-        <Outlet />
+        <ToastProvider>
+          <ConfirmProvider>
+            <Outlet />
+          </ConfirmProvider>
+        </ToastProvider>
       </TooltipProvider>
     </ThemeProvider>
   ),

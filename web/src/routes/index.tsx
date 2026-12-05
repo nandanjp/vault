@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Moon, Sun } from "lucide-react";
 import { z } from "zod";
 import { sessionQuery } from "@/lib/session.ts";
 import { monthCaption, publicPhotosQuery, type PublicPhoto } from "@/public/api.ts";
@@ -8,7 +7,7 @@ import { PublicViewer } from "@/public/viewer.tsx";
 import { Wall } from "@/public/wall.tsx";
 import { Wordmark } from "@/shell/logo.tsx";
 import { RoughPaths } from "@kujoforall/paper-ui/sketch";
-import { Button, TAG_COLORS, ThemeToggle, Tooltip } from "@kujoforall/paper-ui";
+import { Button, TAG_COLORS, ThemeToggle } from "@kujoforall/paper-ui";
 
 export const Route = createFileRoute("/")({
   validateSearch: z.object({ photo: z.string().optional() }),

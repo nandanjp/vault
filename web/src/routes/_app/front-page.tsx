@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeftToLine, ArrowRightToLine } from "lucide-react";
+import { ArrowLeftToLine, ArrowRightToLine, Globe } from "lucide-react";
 import { z } from "zod";
 import { AlbumGrid } from "@/collections/album-grid.tsx";
 import { frontPageQuery, useArrangeFrontPage } from "@/photos/api.ts";
 import { Lightbox } from "@/photos/lightbox.tsx";
-import { RoughBox } from "@kujoforall/paper-ui/sketch";
 import { Button, Page, PageHeader, Tooltip } from "@kujoforall/paper-ui";
+import { Empty, Loading, LoadFailed } from "@/shell/states.tsx";
 
 export const Route = createFileRoute("/_app/front-page")({
   validateSearch: z.object({ photo: z.string().optional() }),
@@ -58,11 +58,11 @@ function FrontPage() {
       />
 
       {query.isError ? (
-        <p className="mt-10 text-sm text-danger">The front page could not be loaded. Reload to try again.</p>
-      ) : query.isPending ? null : photos.length === 0 ? (
-        <RoughBox pen={{ seed: 61, stroke: "var(--ink-tertiary)", dashed: true }} className="mt-2">
-          <p className="px-6 py-16 text-center font-hand text-2xl text-ink-secondary">Nothing is public. Open a photo and press the globe.</p>
-        </RoughBox>
+        <LoadFailed what="The front page" error={query.error} retry={() => void query.refetch()} />
+      ) : query.isPending ? (
+        <Loading />
+      ) : photos.length === 0 ? (
+        <Empty icon={Globe} title="Nothing is public" description="Open a photo and press the globe to put it on the front page." seed={61} />
       ) : (
         <AlbumGrid photos={photos} onReorder={(ids) => arrange.mutate(ids)} />
       )}

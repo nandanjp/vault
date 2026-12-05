@@ -97,8 +97,10 @@ work.
   on an editorial rhythm under handwritten months, and scrolls like any page
   (ADR-0015).
 - [x] **20 — The kit's basic parts everywhere.** Fields, buttons, the strength slider and
-  progress bars are the kit's; vault's own markup is left only in its patterns (the
-  looks grid, the album picker, the mood board's empty slot).
+  progress bars are the kit's; so are the loading, empty, failed and not-found states,
+  the delete confirmations (`useConfirm`, a toast if it fails) and the upload dialog's
+  frame and first step (`StepDialog`, `FileDropArea`). Vault's own markup is left only
+  in its patterns: the upload queue, the looks grid, the album picker, the mood board.
 - [ ] **Tests.** Deferred by decision — see ADR-0012.
 - [ ] **GPU processing step.** Designed for, not built — see ADR-0011.
 
