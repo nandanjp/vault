@@ -93,6 +93,9 @@ work.
 - [x] **18 — The kit on the remaining screens.** Sign-in is the kit's `FocusShell`; the
   upload dialog's controls over a picture are the kit's on-media button; radii and
   layers use the kit's tokens.
+- [x] **19 — The front page as a spread.** The wall is the kit's images in justified rows
+  on an editorial rhythm under handwritten months, and scrolls like any page
+  (ADR-0015).
 - [ ] **Tests.** Deferred by decision — see ADR-0012.
 - [ ] **GPU processing step.** Designed for, not built — see ADR-0011.
 
