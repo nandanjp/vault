@@ -82,8 +82,11 @@ work.
 
 - [x] **14 — The kit as a package.** `@kujoforall/paper-ui` replaces the copied kit: its
   components, stylesheet, theme and sidebar app (ADR-0014).
-- [ ] **15 — The kit's media.** The lightbox, selection and uploads on the kit's image
-  viewer, cards and uploader, where they do the same job.
+- [x] **15 — The kit's image viewer.** The lightbox and the front page's viewer are the
+  kit's `ImageViewer`, with this app's actions, details and looks in its toolbar
+  and panel.
+- [ ] **16 — The kit's selection.** Picking photos uses the kit's selection hook and
+  bar.
 - [ ] **Tests.** Deferred by decision — see ADR-0012.
 - [ ] **GPU processing step.** Designed for, not built — see ADR-0011.
 
