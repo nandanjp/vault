@@ -63,7 +63,7 @@ export function MoodBoard({ photos, onAdd, onReorder }: { photos: Photo[]; onAdd
               <button type="button" onClick={onAdd} aria-label="Add a photo to this mood" className="group block h-full w-full outline-offset-2">
                 <RoughBox
                   pen={{ seed: 90 + index, stroke: "var(--ink-disabled)", dashed: true }}
-                  className="flex h-full w-full items-center justify-center text-ink-disabled transition-colors duration-100 group-hover:text-ink-secondary"
+                  className="flex h-full w-full items-center justify-center text-ink-disabled transition-colors duration-(--duration-fast) group-hover:text-ink-secondary"
                 >
                   {/* Only the next place offers itself; the rest wait. */}
                   {index === photos.length && <Plus className="size-5" />}
@@ -96,7 +96,7 @@ export function MoodBoard({ photos, onAdd, onReorder }: { photos: Photo[]; onAdd
             }}
             className={cn(
               position,
-              "relative overflow-hidden rounded-[12px] bg-surface-sunken transition-opacity duration-100",
+              "relative overflow-hidden rounded-[12px] bg-surface-sunken transition-opacity duration-(--duration-fast)",
               dragging === photo.id && "opacity-40",
               over === photo.id && dragging !== photo.id && "outline-2 outline-offset-[-2px] outline-accent",
             )}
@@ -122,7 +122,7 @@ export function MoodBoard({ photos, onAdd, onReorder }: { photos: Photo[]; onAdd
                   alt=""
                   draggable={false}
                   style={active === photo.id && !viewing ? { viewTransitionName: "shared" } : undefined}
-                  className="h-full w-full object-cover transition-[filter] duration-100 hover:brightness-[0.92]"
+                  className="h-full w-full object-cover transition-[filter] duration-(--duration-fast) hover:brightness-[0.92]"
                 />
               )}
             </Link>

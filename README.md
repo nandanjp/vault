@@ -101,6 +101,7 @@ work.
   the delete confirmations (`useConfirm`, a toast if it fails) and the upload dialog's
   frame and first step (`StepDialog`, `FileDropArea`). Vault's own markup is left only
   in its patterns: the upload queue, the looks grid, the album picker, the mood board.
+- [x] **21 — The kit's motion.** Every transition runs on the kit's duration tokens.
 - [ ] **Tests.** Deferred by decision — see ADR-0012.
 - [ ] **GPU processing step.** Designed for, not built — see ADR-0011.
 

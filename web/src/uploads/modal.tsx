@@ -76,11 +76,11 @@ function Sending({ uploads }: { uploads: Upload[] }) {
         return (
           <li key={upload.key} className="relative">
             <span className="relative block overflow-hidden rounded-surface">
-              <Preview file={fileOf(upload.key)} className={cn("aspect-square transition-opacity duration-200", !settled && "opacity-55")} />
+              <Preview file={fileOf(upload.key)} className={cn("aspect-square transition-opacity duration-(--duration-slow)", !settled && "opacity-55")} />
               {/* How far along, as a bar across the bottom of its own picture. */}
               {state === "uploading" && (
                 <span className="absolute inset-x-0 bottom-0 h-1 bg-on-media-faint">
-                  <span className="block h-full bg-accent transition-[width] duration-150 ease-out-notion" style={{ width: `${upload.progress * 100}%` }} />
+                  <span className="block h-full bg-accent transition-[width] duration-(--duration-base) ease-out-notion" style={{ width: `${upload.progress * 100}%` }} />
                 </span>
               )}
               {(WORDS[state] !== undefined || state === "uploading") && (

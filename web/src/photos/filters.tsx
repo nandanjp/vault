@@ -83,7 +83,7 @@ export function LooksPanel({
               onClick={() => onLook(id)}
               // Room between the highlight and the picture, so the selected look reads
               // as a tile with a picture on it and not as a picture with a border.
-              className="block w-full rounded-overlay px-2 pt-2 pb-1.5 text-center outline-offset-0 transition-colors duration-100 hover:bg-tint-hover aria-checked:bg-accent-tint"
+              className="block w-full rounded-overlay px-2 pt-2 pb-1.5 text-center outline-offset-0 transition-colors duration-(--duration-fast) hover:bg-tint-hover aria-checked:bg-accent-tint"
             >
               <span className={cn("block aspect-square overflow-hidden rounded-control shadow-xs", look === id && "shadow-[0_0_0_2px_var(--accent)]")}>
                 <img src={`/media/${photo.id}/thumb`} alt="" draggable={false} className="h-full w-full object-cover" style={{ filter: lookCss(id) }} />
@@ -94,7 +94,7 @@ export function LooksPanel({
         ))}
       </ul>
 
-      <label className={cn("mx-1 mt-5 block text-sm transition-colors duration-100", changed ? "text-ink-secondary" : "text-ink-disabled")}>
+      <label className={cn("mx-1 mt-5 block text-sm transition-colors duration-(--duration-fast)", changed ? "text-ink-secondary" : "text-ink-disabled")}>
         <span className="flex items-baseline">
           <span className="flex-1">Strength</span>
           <span className="tabular-nums">{Math.round(strength * 100)}%</span>
