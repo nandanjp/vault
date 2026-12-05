@@ -3,7 +3,7 @@ import { Check, CircleAlert, CopyCheck, FolderOpen, ImagePlus, Images, RotateCw,
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@kujoforall/paper-ui/lib/utils";
 import { RoughBox } from "@kujoforall/paper-ui/sketch";
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle } from "@kujoforall/paper-ui";
+import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, ProgressBar } from "@kujoforall/paper-ui";
 import { pickPhotos } from "./upload-files.ts";
 import { clearStaged, closeUpload, stage, unstage, useUploadDialog } from "./modal-store.ts";
 import { Preview } from "./preview.tsx";
@@ -299,15 +299,12 @@ export function UploadDialog() {
             {step === 1 && (skipped > 0 ? `${skipped} cannot be uploaded and will be skipped.` : "Leave out any you do not want, then send them.")}
           </DialogDescription>
           {/* By bytes, so one large file does not count the same as one small one. */}
-          <div
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={total === 0 ? 0 : Math.round((sent / total) * 100)}
-            className={cn("mt-2 h-1 overflow-hidden rounded-full bg-tint-active transition-opacity duration-200", step === 2 ? "opacity-100" : "opacity-0")}
-          >
-            <div className="h-full rounded-full bg-accent transition-[width] duration-150 ease-out-notion" style={{ width: `${total === 0 ? 0 : (sent / total) * 100}%` }} />
-          </div>
+          <ProgressBar
+            size="sm"
+            value={total === 0 ? 0 : (sent / total) * 100}
+            label="Uploading"
+            className={cn("mt-2 transition-opacity duration-(--duration-slow)", step === 2 ? "opacity-100" : "opacity-0")}
+          />
         </header>
 
         <div key={step} className="min-h-0 flex-1 animate-step-in overflow-y-auto px-6 py-4" style={{ "--from": from } as CSSProperties}>

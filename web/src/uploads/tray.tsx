@@ -1,7 +1,7 @@
 import { Check, ChevronDown, CircleAlert, CopyCheck, Maximize2, RotateCw, X } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@kujoforall/paper-ui/lib/utils";
-import { Button, Tooltip } from "@kujoforall/paper-ui";
+import { Button, ProgressBar, Tooltip } from "@kujoforall/paper-ui";
 import { openUpload, useUploadDialog } from "./modal-store.ts";
 import { clearSettled, isActive, retry, useUploads, type Upload } from "./store.ts";
 
@@ -25,9 +25,7 @@ function Row({ upload }: { upload: Upload }) {
           {upload.name}
         </p>
         {state === "uploading" && (
-          <div className="mt-1 h-1 overflow-hidden rounded-full bg-tint-active">
-            <div className="h-full rounded-full bg-accent transition-[width] duration-150 ease-out-notion" style={{ width: `${upload.progress * 100}%` }} />
-          </div>
+          <ProgressBar size="sm" value={upload.progress * 100} label={`Sending ${upload.name}`} className="mt-1" />
         )}
         {upload.message !== undefined && (
           <p className={cn("truncate text-caption", problem ? "text-danger" : "text-ink-tertiary")}>{upload.message}</p>
@@ -111,9 +109,7 @@ export function UploadTray() {
       </header>
 
       {busy && (
-        <div className="mx-3 mb-2 h-1 shrink-0 overflow-hidden rounded-full bg-tint-active" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={total === 0 ? 0 : Math.round((sent / total) * 100)}>
-          <div className="h-full rounded-full bg-accent transition-[width] duration-150 ease-out-notion" style={{ width: `${total === 0 ? 0 : (sent / total) * 100}%` }} />
-        </div>
+        <ProgressBar size="sm" value={total === 0 ? 0 : (sent / total) * 100} label="Uploads" className="mx-3 mb-2 shrink-0" />
       )}
 
       {open && (

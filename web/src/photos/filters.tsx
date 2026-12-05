@@ -1,6 +1,7 @@
 import { Eye } from "lucide-react";
 import { cn } from "@kujoforall/paper-ui/lib/utils";
 import type { Photo } from "./api.ts";
+import { Button, Slider } from "@kujoforall/paper-ui";
 
 /* Looks to try on a photo. A preview and nothing more: each is a CSS filter
    on the picture already on screen, so it costs nothing, changes at once, and
@@ -82,9 +83,9 @@ export function LooksPanel({
               onClick={() => onLook(id)}
               // Room between the highlight and the picture, so the selected look reads
               // as a tile with a picture on it and not as a picture with a border.
-              className="block w-full rounded-[10px] px-2 pt-2 pb-1.5 text-center outline-offset-0 transition-colors duration-100 hover:bg-tint-hover aria-checked:bg-accent-tint"
+              className="block w-full rounded-overlay px-2 pt-2 pb-1.5 text-center outline-offset-0 transition-colors duration-100 hover:bg-tint-hover aria-checked:bg-accent-tint"
             >
-              <span className={cn("block aspect-square overflow-hidden rounded-[6px] shadow-xs", look === id && "shadow-[0_0_0_2px_var(--accent)]")}>
+              <span className={cn("block aspect-square overflow-hidden rounded-control shadow-xs", look === id && "shadow-[0_0_0_2px_var(--accent)]")}>
                 <img src={`/media/${photo.id}/thumb`} alt="" draggable={false} className="h-full w-full object-cover" style={{ filter: lookCss(id) }} />
               </span>
               <span className={cn("mt-1.5 block truncate text-caption", look === id ? "font-medium text-accent-text" : "text-ink-secondary")}>{name}</span>
@@ -98,35 +99,33 @@ export function LooksPanel({
           <span className="flex-1">Strength</span>
           <span className="tabular-nums">{Math.round(strength * 100)}%</span>
         </span>
-        <input
-          type="range"
-          min={0}
-          max={100}
+        <Slider
           value={Math.round(strength * 100)}
           disabled={!changed}
-          onChange={(e) => onStrength(Number(e.target.value) / 100)}
+          valueText={`${Math.round(strength * 100)}%`}
+          onChange={(v) => onStrength(v / 100)}
           // Left and right step between photos everywhere in this view, the
           // slider included: it must not also move when they are pressed.
           // Up and down still adjust it from the keyboard.
           onKeyDown={(e) => (e.key === "ArrowLeft" || e.key === "ArrowRight") && e.preventDefault()}
-          className="mt-2 block h-1 w-full accent-(--accent)"
+          className="mt-2"
         />
       </label>
 
       {/* Held, not toggled: the point is to flick between the two. */}
-      <button
-        type="button"
+      <Button
+        variant="subtle"
         disabled={!changed}
         onPointerDown={() => onCompare(true)}
         onPointerUp={() => onCompare(false)}
         onPointerLeave={() => onCompare(false)}
         onKeyDown={(e) => (e.key === " " || e.key === "Enter") && onCompare(true)}
         onKeyUp={() => onCompare(false)}
-        className="mx-1 mt-4 inline-flex h-8 w-[calc(100%-0.5rem)] items-center justify-center gap-1.5 rounded-control bg-tint-hover px-3 text-sm font-medium text-ink transition-colors duration-100 select-none hover:bg-tint-active active:bg-tint-active disabled:text-ink-disabled"
+        className="mx-1 mt-4 w-[calc(100%-0.5rem)] select-none"
       >
-        <Eye className="size-4" />
+        <Eye />
         Hold for the original
-      </button>
+      </Button>
 
       <p className="mx-1 mt-4 text-caption text-ink-tertiary">A preview only. The photo itself is not changed and nothing is saved.</p>
     </div>

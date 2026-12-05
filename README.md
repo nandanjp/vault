@@ -96,6 +96,9 @@ work.
 - [x] **19 — The front page as a spread.** The wall is the kit's images in justified rows
   on an editorial rhythm under handwritten months, and scrolls like any page
   (ADR-0015).
+- [x] **20 — The kit's basic parts everywhere.** Fields, buttons, the strength slider and
+  progress bars are the kit's; vault's own markup is left only in its patterns (the
+  looks grid, the album picker, the mood board's empty slot).
 - [ ] **Tests.** Deferred by decision — see ADR-0012.
 - [ ] **GPU processing step.** Designed for, not built — see ADR-0011.
 

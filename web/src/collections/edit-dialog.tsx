@@ -1,6 +1,6 @@
 import { AlignLeft, CalendarPlus, Image, Images, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Property, PropertyList, quietField } from "@kujoforall/paper-ui";
+import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Input, Property, PropertyList, Textarea } from "@kujoforall/paper-ui";
 import { useCreateCollection, useDeleteCollection, useUpdateCollection, type Collection, type Kind } from "./api.ts";
 
 const NOUN: Record<Kind, string> = { album: "album", mood: "mood" };
@@ -51,21 +51,25 @@ export function EditCollection({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl p-5 sm:p-9" aria-describedby={undefined}>
         <DialogTitle asChild>
-          <input
+          <Input
+            variant="quiet"
             aria-label="Name"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             onBlur={saveTitle}
             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
             maxLength={120}
-            className="mb-4 w-full bg-transparent pr-8 text-h1 text-accent-text outline-none placeholder:text-ink-tertiary"
+            className="mb-4 -ml-1.5 h-auto px-1.5 text-h1 text-accent-text sm:text-h1"
           />
         </DialogTitle>
         <DialogDescription className="sr-only">Details for this {noun}</DialogDescription>
 
         <PropertyList>
           <Property icon={AlignLeft} label="Description">
-            <textarea
+            <Textarea
+              variant="quiet"
+              size="sm"
+              autoGrow
               aria-label="Description"
               rows={2}
               value={description}
@@ -73,7 +77,7 @@ export function EditCollection({
               onChange={(e) => setDescription(e.target.value)}
               onBlur={saveDescription}
               maxLength={2000}
-              className={`${quietField} resize-none`}
+              className="resize-none"
             />
           </Property>
           <Property icon={Images} label="Photos">
@@ -159,7 +163,8 @@ export function NewCollection({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl p-5 sm:p-9" aria-describedby={undefined}>
         <DialogTitle asChild>
-          <input
+          <Input
+            variant="quiet"
             aria-label="Name"
             autoFocus
             value={title}
@@ -167,7 +172,7 @@ export function NewCollection({
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && submit()}
             maxLength={120}
-            className="mb-2 w-full bg-transparent pr-8 text-h1 text-accent-text outline-none placeholder:text-ink-tertiary"
+            className="mb-2 -ml-1.5 h-auto px-1.5 text-h1 text-accent-text sm:text-h1"
           />
         </DialogTitle>
         <p className="text-sm text-ink-tertiary">
