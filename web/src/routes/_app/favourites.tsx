@@ -23,8 +23,7 @@ function Favourites() {
         </span>
       }
       lead="The ones worth coming back to."
-      emptyNote="Nothing marked yet. Press the heart on a photo."
-      seed={23}
+      empty={{ icon: Heart, title: "Nothing marked yet", description: "Press the heart on a photo to keep it here.", seed: 23 }}
       open={photo}
     />
   );

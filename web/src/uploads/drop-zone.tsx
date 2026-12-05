@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { RoughBox } from "@/sketch/rough.tsx";
-import { filesFromDrop } from "./files.ts";
+import { RoughBox } from "@kujoforall/paper-ui/sketch";
+import { carriesFiles, filesFromDrop } from "@kujoforall/paper-ui/lib/files";
+import { isPhoto } from "./upload-files.ts";
 import { openUpload } from "./modal-store.ts";
 
-const carriesFiles = (event: DragEvent): boolean => event.dataTransfer?.types.includes("Files") ?? false;
 
 /* The whole window is the drop target. While files are over it, a sheet says
    so; it is hand-drawn because there are no photographs under it to compete
@@ -35,7 +35,7 @@ export function DropZone() {
       depth = 0;
       setOver(false);
       // Into the dialog, at its review step: nothing is sent until it is looked over.
-      void filesFromDrop(event.dataTransfer).then(openUpload);
+      void filesFromDrop(event.dataTransfer, { keepInFolder: isPhoto }).then(openUpload);
     };
     window.addEventListener("dragenter", enter);
     window.addEventListener("dragleave", leave);
@@ -51,7 +51,7 @@ export function DropZone() {
 
   if (!over) return null;
   return (
-    <div className="pointer-events-none fixed inset-0 z-50 flex animate-fade-in items-center justify-center bg-surface/85 p-8 backdrop-blur-sm">
+    <div className="pointer-events-none fixed inset-0 z-(--z-overlay) flex animate-fade-in items-center justify-center bg-surface/85 p-8 backdrop-blur-sm">
       <RoughBox pen={{ seed: 71, stroke: "var(--accent)", dashed: true, strokeWidth: 1.8 }} className="h-full w-full">
         <div className="flex h-[calc(100dvh-4rem)] flex-col items-center justify-center text-center">
           <p className="font-hand text-4xl text-accent-text">Drop to upload</p>

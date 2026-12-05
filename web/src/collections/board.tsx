@@ -4,8 +4,8 @@ import { useState } from "react";
 import { MOOD_LIMIT } from "../../../src/collections/limits.ts";
 import { setActivePhoto, useActivePhoto } from "@/photos/active.ts";
 import type { Photo } from "@/photos/api.ts";
-import { cn } from "@/lib/utils.ts";
-import { RoughBox } from "@/sketch/rough.tsx";
+import { cn } from "@kujoforall/paper-ui/lib/utils";
+import { RoughBox } from "@kujoforall/paper-ui/sketch";
 
 /* Where each of the ten sits on a 12 × 8 grid: one large, three medium, six
    small, fitted together with no gaps. The first photo takes the largest
@@ -121,7 +121,7 @@ export function MoodBoard({ photos, onAdd, onReorder }: { photos: Photo[]; onAdd
                   }}
                   alt=""
                   draggable={false}
-                  style={active === photo.id && !viewing ? { viewTransitionName: "photo" } : undefined}
+                  style={active === photo.id && !viewing ? { viewTransitionName: "shared" } : undefined}
                   className="h-full w-full object-cover transition-[filter] duration-100 hover:brightness-[0.92]"
                 />
               )}

@@ -1,11 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
-import { Check, CircleAlert, CopyCheck, FolderOpen, ImagePlus, Images, RotateCw, X } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { cn } from "@/lib/utils.ts";
-import { RoughBox } from "@/sketch/rough.tsx";
-import { Button } from "@/ui/button.tsx";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/ui/dialog.tsx";
-import { pickFiles } from "./files.ts";
+import { Check, CircleAlert, CopyCheck, ImagePlus, RotateCw, X } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { cn } from "@kujoforall/paper-ui/lib/utils";
+import { Button, FileDropArea, ProgressBar, StepDialog } from "@kujoforall/paper-ui";
+import { isPhoto, pickPhotos } from "./upload-files.ts";
 import { clearStaged, closeUpload, stage, unstage, useUploadDialog } from "./modal-store.ts";
 import { Preview } from "./preview.tsx";
 import { addFiles, clearSettled, fileOf, isActive, refusal, retry, useUploads, type Upload } from "./store.ts";
@@ -19,55 +17,16 @@ const megabytes = (bytes: number): string => {
 };
 const photosWord = (n: number): string => `${n.toLocaleString()} photo${n === 1 ? "" : "s"}`;
 
-/* Where the four steps are. They are numbered because they are a sequence:
-   each one is reached from the one before. */
-function Stepper({ step }: { step: Step }) {
-  return (
-    <ol className="flex items-center gap-2 text-sm">
-      {STEPS.map((label, index) => (
-        <li key={label} className="flex items-center gap-2">
-          {index > 0 && <span aria-hidden className={cn("h-px w-5 transition-colors duration-200 sm:w-8", index <= step ? "bg-accent" : "bg-hairline-strong")} />}
-          <span
-            aria-current={index === step ? "step" : undefined}
-            className={cn("flex items-center gap-1.5 transition-colors duration-200", index === step ? "font-medium text-ink" : index < step ? "text-ink-secondary" : "text-ink-tertiary")}
-          >
-            <span
-              className={cn(
-                "flex size-5 items-center justify-center rounded-full text-caption font-medium tabular-nums transition-colors duration-200",
-                index < step ? "bg-accent text-accent-ink" : index === step ? "bg-accent-tint text-accent-text shadow-[inset_0_0_0_1px_var(--accent)]" : "bg-tint-active text-ink-tertiary",
-              )}
-            >
-              {index < step ? <Check className="size-3" /> : index + 1}
-            </span>
-            <span className="max-sm:hidden">{label}</span>
-          </span>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 function Choose() {
   return (
-    <div className="flex h-full flex-col">
-      <RoughBox pen={{ seed: 71, stroke: "var(--accent)", dashed: true, strokeWidth: 1.6 }} className="min-h-0 flex-1">
-        <div className="flex h-full min-h-64 flex-col items-center justify-center px-6 py-10 text-center">
-          <ImagePlus className="size-9 text-accent-text" />
-          <p className="mt-4 font-hand text-4xl text-accent-text">Drop photos here</p>
-          <p className="mt-1 text-sm text-ink-secondary">JPEGs up to 32 MB each. A whole folder works too.</p>
-          <div className="mt-7 flex flex-wrap justify-center gap-2">
-            <Button variant="primary" onClick={() => pickFiles(stage)}>
-              <Images />
-              Choose photos
-            </Button>
-            <Button onClick={() => pickFiles(stage, true)}>
-              <FolderOpen />
-              Choose a folder
-            </Button>
-          </div>
-        </div>
-      </RoughBox>
-    </div>
+    <FileDropArea
+      onFiles={stage}
+      title="Drop photos here"
+      hint="JPEGs up to 32 MB each. A whole folder works too."
+      accept="image/jpeg"
+      keepInFolder={isPhoto}
+      className="h-full min-h-64"
+    />
   );
 }
 
@@ -80,21 +39,16 @@ function Review({ staged }: { staged: File[] }) {
         const refused = refusal(file);
         return (
           <li key={`${file.name}-${file.size}-${file.lastModified}`} className="group relative">
-            <Preview file={file} className={cn("aspect-square rounded-[8px]", refused !== undefined && "opacity-40")} />
+            <Preview file={file} className={cn("aspect-square rounded-surface", refused !== undefined && "opacity-40")} />
             {refused !== undefined && (
-              <span className="absolute inset-x-1.5 top-1.5 flex items-start gap-1 rounded-[5px] bg-danger-tint px-1.5 py-1 text-caption text-danger backdrop-blur-sm">
+              <span className="absolute inset-x-1.5 top-1.5 flex items-start gap-1 rounded-small bg-danger-tint px-1.5 py-1 text-caption text-danger backdrop-blur-sm">
                 <CircleAlert className="mt-px size-3 shrink-0" />
                 {refused}
               </span>
             )}
-            <button
-              type="button"
-              aria-label={`Leave out ${file.name}`}
-              onClick={() => unstage(file)}
-              className="affordance absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm hover:bg-black/65"
-            >
-              <X className="size-3.5" />
-            </button>
+            <Button variant="on-media" size="icon-sm" aria-label={`Leave out ${file.name}`} onClick={() => unstage(file)} className="affordance absolute top-1.5 right-1.5">
+              <X />
+            </Button>
             <p className="mt-1 truncate text-caption text-ink-tertiary">{file.name}</p>
           </li>
         );
@@ -121,16 +75,16 @@ function Sending({ uploads }: { uploads: Upload[] }) {
         const settled = state === "ready" || state === "duplicate";
         return (
           <li key={upload.key} className="relative">
-            <span className="relative block overflow-hidden rounded-[8px]">
+            <span className="relative block overflow-hidden rounded-surface">
               <Preview file={fileOf(upload.key)} className={cn("aspect-square transition-opacity duration-200", !settled && "opacity-55")} />
               {/* How far along, as a bar across the bottom of its own picture. */}
               {state === "uploading" && (
-                <span className="absolute inset-x-0 bottom-0 h-1 bg-black/25">
+                <span className="absolute inset-x-0 bottom-0 h-1 bg-on-media-faint">
                   <span className="block h-full bg-accent transition-[width] duration-150 ease-out-notion" style={{ width: `${upload.progress * 100}%` }} />
                 </span>
               )}
               {(WORDS[state] !== undefined || state === "uploading") && (
-                <span className="absolute inset-x-0 bottom-1.5 text-center text-caption font-medium text-white tabular-nums [text-shadow:0_1px_2px_rgb(0_0_0/0.6)]">
+                <span className="absolute inset-x-0 bottom-1.5 text-center text-caption font-medium text-on-media-ink tabular-nums [text-shadow:0_1px_2px_rgb(0_0_0/0.6)]">
                   {state === "uploading" ? `${Math.round(upload.progress * 100)}%` : WORDS[state]}
                 </span>
               )}
@@ -222,13 +176,6 @@ export function UploadDialog() {
     return () => clearTimeout(timer);
   }, [natural, step]);
 
-  // Which way the last change went, so the new step arrives from that side.
-  const last = useRef(step);
-  const from = step >= last.current ? 1 : -1;
-  useEffect(() => {
-    last.current = step;
-  }, [step]);
-
   const acceptable = staged.filter((file) => refusal(file) === undefined);
   const skipped = staged.length - acceptable.length;
   const send = () => {
@@ -250,7 +197,7 @@ export function UploadDialog() {
     heading = `${photosWord(acceptable.length)}, ${megabytes(acceptable.reduce((sum, f) => sum + f.size, 0))}`;
     footer = (
       <>
-        <Button variant="ghost" onClick={() => pickFiles(stage)} className="mr-auto">
+        <Button variant="ghost" onClick={() => pickPhotos(stage)} className="mr-auto">
           <ImagePlus />
           Add more
         </Button>
@@ -296,35 +243,30 @@ export function UploadDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && closeUpload()}>
-      <DialogContent className="flex h-[min(46rem,90dvh)] max-w-4xl flex-col overflow-hidden" aria-describedby={undefined}>
-        <header className="shrink-0 px-6 pt-5 pr-14">
-          <Stepper step={step} />
-          <DialogTitle className="mt-4 text-h2">{heading}</DialogTitle>
-          <DialogDescription className={cn("min-h-5", step === 1 && skipped > 0 && "text-danger")}>
-            {step === 1 && (skipped > 0 ? `${skipped} cannot be uploaded and will be skipped.` : "Leave out any you do not want, then send them.")}
-          </DialogDescription>
-          {/* By bytes, so one large file does not count the same as one small one. */}
-          <div
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={total === 0 ? 0 : Math.round((sent / total) * 100)}
-            className={cn("mt-2 h-1 overflow-hidden rounded-full bg-tint-active transition-opacity duration-200", step === 2 ? "opacity-100" : "opacity-0")}
-          >
-            <div className="h-full rounded-full bg-accent transition-[width] duration-150 ease-out-notion" style={{ width: `${total === 0 ? 0 : (sent / total) * 100}%` }} />
-          </div>
-        </header>
-
-        <div key={step} className="min-h-0 flex-1 animate-step-in overflow-y-auto px-6 py-4" style={{ "--from": from } as CSSProperties}>
-          {step === 0 && <Choose />}
-          {step === 1 && <Review staged={staged} />}
-          {step === 2 && <Sending uploads={uploads} />}
-          {step === 3 && <Done uploads={uploads} />}
-        </div>
-
-        <footer className="flex shrink-0 items-center gap-2 px-6 py-4 shadow-[inset_0_1px_0_var(--hairline)]">{footer}</footer>
-      </DialogContent>
-    </Dialog>
+    <StepDialog
+      open={open}
+      onOpenChange={(next) => !next && closeUpload()}
+      steps={STEPS}
+      step={step}
+      title={heading}
+      description={
+        step === 1 && (skipped > 0 ? <span className="text-danger">{skipped} cannot be uploaded and will be skipped.</span> : "Leave out any you do not want, then send them.")
+      }
+      banner={
+        // By bytes, so one large file does not count the same as one small one.
+        <ProgressBar
+          size="sm"
+          value={total === 0 ? 0 : (sent / total) * 100}
+          label="Uploading"
+          className={cn("mt-2 transition-opacity duration-(--duration-slow)", step === 2 ? "opacity-100" : "opacity-0")}
+        />
+      }
+      footer={footer}
+    >
+      {step === 0 && <Choose />}
+      {step === 1 && <Review staged={staged} />}
+      {step === 2 && <Sending uploads={uploads} />}
+      {step === 3 && <Done uploads={uploads} />}
+    </StepDialog>
   );
 }

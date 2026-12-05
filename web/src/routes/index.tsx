@@ -1,17 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Moon, Sun } from "lucide-react";
 import { z } from "zod";
 import { sessionQuery } from "@/lib/session.ts";
-import { useTheme } from "@/lib/theme.ts";
 import { monthCaption, publicPhotosQuery, type PublicPhoto } from "@/public/api.ts";
 import { PublicViewer } from "@/public/viewer.tsx";
 import { Wall } from "@/public/wall.tsx";
 import { Wordmark } from "@/shell/logo.tsx";
-import { RoughPaths } from "@/sketch/rough.tsx";
-import { TAG_COLORS } from "@/ui/badge.tsx";
-import { Button } from "@/ui/button.tsx";
-import { Tooltip } from "@/ui/tooltip.tsx";
+import { RoughPaths } from "@kujoforall/paper-ui/sketch";
+import { Button, TAG_COLORS, ThemeToggle } from "@kujoforall/paper-ui";
 
 export const Route = createFileRoute("/")({
   validateSearch: z.object({ photo: z.string().optional() }),
@@ -29,15 +25,10 @@ const FRAMES = [
    a visitor can do about it. */
 function Bar() {
   const session = useQuery(sessionQuery);
-  const { theme, toggle } = useTheme();
   return (
     <nav aria-label="Site" className="mx-auto flex h-14 w-full max-w-[1500px] items-center gap-2">
       <Wordmark className="min-w-0 flex-1 text-body" />
-      <Tooltip content={theme === "dark" ? "Light mode" : "Dark mode"} side="bottom">
-        <Button variant="ghost" size="icon" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={toggle}>
-          {theme === "dark" ? <Sun /> : <Moon />}
-        </Button>
-      </Tooltip>
+      <ThemeToggle />
       {/* Said once the answer is known, so it does not flip after loading. */}
       {session.data !== undefined && (
         <Button asChild>

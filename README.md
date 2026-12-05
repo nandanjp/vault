@@ -80,6 +80,27 @@ work.
 
 ### v1.1
 
+- [x] **14 — The kit as a package.** `@kujoforall/paper-ui` replaces the copied kit: its
+  components, stylesheet, theme and sidebar app (ADR-0014).
+- [x] **15 — The kit's image viewer.** The lightbox and the front page's viewer are the
+  kit's `ImageViewer`, with this app's actions, details and looks in its toolbar
+  and panel.
+- [x] **16 — The kit's selection and cards.** Picking photos uses the kit's selection hook
+  and bar; a photo in the grid is the kit's `ImageCard` with its `Image`.
+- [x] **17 — The kit's file helpers.** Choosing and dropping files, folders included, is
+  the kit's `pickFiles` and `filesFromDrop`; vault keeps only its rule that a folder
+  brings JPEGs.
+- [x] **18 — The kit on the remaining screens.** Sign-in is the kit's `FocusShell`; the
+  upload dialog's controls over a picture are the kit's on-media button; radii and
+  layers use the kit's tokens.
+- [x] **19 — The front page as a spread.** The wall is the kit's images in justified rows
+  on an editorial rhythm under handwritten months, and scrolls like any page
+  (ADR-0015).
+- [x] **20 — The kit's basic parts everywhere.** Fields, buttons, the strength slider and
+  progress bars are the kit's; so are the loading, empty, failed and not-found states,
+  the delete confirmations (`useConfirm`, a toast if it fails) and the upload dialog's
+  frame and first step (`StepDialog`, `FileDropArea`). Vault's own markup is left only
+  in its patterns: the upload queue, the looks grid, the album picker, the mood board.
 - [ ] **Tests.** Deferred by decision — see ADR-0012.
 - [ ] **GPU processing step.** Designed for, not built — see ADR-0011.
 

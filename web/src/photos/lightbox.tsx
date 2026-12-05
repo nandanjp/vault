@@ -1,12 +1,9 @@
-import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useQuery } from "@tanstack/react-query";
 import {
   Aperture,
   CalendarPlus,
   Camera,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Download,
   FolderPlus,
   Gauge,
@@ -25,16 +22,11 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MOOD_LIMIT } from "../../../src/collections/limits.ts";
 import { albumsQuery, moodsQuery, useAddToCollection, type Collection } from "@/collections/api.ts";
-import { cn } from "@/lib/utils.ts";
-import { toggleSidebar } from "@/ui/app-shell.tsx";
-import { Badge, type TagColor } from "@/ui/badge.tsx";
-import { Button } from "@/ui/button.tsx";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog.tsx";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/ui/dropdown-menu.tsx";
-import { Tooltip } from "@/ui/tooltip.tsx";
+import { cn } from "@kujoforall/paper-ui/lib/utils";
+import { Badge, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, ImageViewer, Segmented, type TagColor, toggleSidebar, Tooltip, useConfirm, useToast, type ViewerItem } from "@kujoforall/paper-ui";
 import { setActivePhoto } from "./active.ts";
 import { photoQuery, useDeletePhoto, useRetryPhoto, useSetFavourite, useSetPublic, type Photo } from "./api.ts";
 import { LOOKS, lookCss, LooksPanel } from "./filters.tsx";
@@ -201,19 +193,14 @@ export function Lightbox({
   // Closing shrinks the photo back into whichever tile it is now on.
   useEffect(() => setActivePhoto(id), [id]);
 
-  // Which way the last step went, so the new photo can arrive from that side.
-  const lastIndex = useRef(index);
-  const from = index >= lastIndex.current ? 1 : -1;
-  const stepped = lastIndex.current !== index;
-  useEffect(() => {
-    lastIndex.current = index;
-  }, [index]);
-
   const setFavourite = useSetFavourite();
   const setPublic = useSetPublic();
   const deletePhoto = useDeletePhoto();
   const retryPhoto = useRetryPhoto();
-  const [confirming, setConfirming] = useState(false);
+  const confirm = useConfirm();
+  const toast = useToast();
+  // While the delete question is open, the viewer's keys are its, not the viewer's.
+  const asking = useRef(false);
   // The side panel shows the photo's details or the looks to try on it, or is
   // shut. Only "details or shut" is remembered between photos and visits;
   // the looks are something reached for, not a place to start.
@@ -258,71 +245,71 @@ export function Lightbox({
       // A slider is not typing: the arrows still step between photos from it.
       const slider = target instanceof HTMLInputElement && target.type === "range";
       if (target !== null && !slider && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
-      if (confirming || event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.key === "ArrowLeft" && before !== undefined) onShow(before.id);
-      else if (event.key === "ArrowRight" && after !== undefined) onShow(after.id);
-      else if (event.key === "f") toggleFavourite();
+      if (asking.current || event.metaKey || event.ctrlKey || event.altKey) return;
+      // Stepping (the arrows, Home, End) is the viewer's.
+      if (event.key === "f") toggleFavourite();
       else if (event.key === "i") toggleInfo();
       else if (event.key === "e") toggleLooks();
-      else if (event.key === "Backspace" || event.key === "Delete") setConfirming(true);
+      else if (event.key === "Backspace" || event.key === "Delete") void askDelete();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  // The neighbours are the likeliest next request; have them in the cache.
-  useEffect(() => {
-    for (const next of [after, before]) {
-      if (next?.status === "ready") new Image().src = `/media/${next.id}/display`;
-    }
-  }, [before, after]);
-
-  const confirmDelete = () => {
-    if (photo === undefined) return;
+  const askDelete = async () => {
+    if (photo === undefined || asking.current) return;
+    asking.current = true;
+    const yes = await confirm({
+      title: "Delete this photo?",
+      description: `${photo.filename} and its original file are removed from the server. This cannot be undone.`,
+      confirmLabel: "Delete photo",
+      danger: true,
+    });
+    asking.current = false;
+    if (!yes) return;
     const goTo = after ?? before;
     deletePhoto.mutate(photo.id, {
-      onSuccess: () => {
-        setConfirming(false);
-        if (goTo !== undefined) onShow(goTo.id);
-        else onClose();
-      },
+      onSuccess: () => (goTo !== undefined ? onShow(goTo.id) : onClose()),
+      onError: () => toast({ tone: "error", message: "The photo could not be deleted.", action: { label: "Try again", onAction: () => void askDelete() } }),
     });
   };
 
-  return (
-    <DialogPrimitive.Root open modal={false} onOpenChange={(open) => !open && onClose()}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Content
-          aria-describedby={undefined}
-          // Focus the sheet, not its first button: a focused button shows its
-          // tooltip, and the photo should be all there is to look at.
-          onOpenAutoFocus={(event) => {
-            event.preventDefault();
-            (event.currentTarget as HTMLElement).focus();
-          }}
-          // The sidebar, the upload tray and the menus this view opens are all
-          // "outside" it. Using them must not close it.
-          onInteractOutside={(event) => event.preventDefault()}
-          // Beside the sidebar on a wide screen, following it as it opens and
-          // closes; under the drawer on a narrow one.
-          className="fixed inset-y-0 right-0 left-0 z-30 flex flex-col bg-surface text-ink outline-none transition-[left] duration-150 ease-out-notion md:left-[var(--sidebar-w,0px)]"
-        >
-          <DialogPrimitive.Title className="sr-only">{photo?.filename ?? "Photo"}</DialogPrimitive.Title>
+  // The list behind the viewer, as its items; a photo opened from a link before
+  // the list has paged it in is the only item until it does. A photo with no
+  // picture yet (processing, failed) is an item without `src`: the overlay says why.
+  const listed = index === -1 ? (photo !== undefined ? [photo] : []) : photos;
+  const items: ViewerItem[] = listed.map((p) => ({
+    id: p.id,
+    src: p.status === "ready" ? `/media/${p.id}/display` : undefined,
+    // The thumbnail, already in the cache from the grid, holds the place.
+    placeholder: p.status === "ready" ? `/media/${p.id}/thumb` : undefined,
+    alt: p.filename,
+    aspect: aspect(p),
+  }));
 
-          <header className="flex h-12 shrink-0 items-center gap-1 px-2">
+  return (
+    <>
+      <ImageViewer
+        items={items}
+        id={id}
+        onShow={onShow}
+        onClose={onClose}
+        title={photo?.filename ?? "Photo"}
+        // Laid over the page but not over the sidebar, which stays usable beside it.
+        modal={false}
+        className="z-30 transition-[left] duration-150 ease-out-notion md:left-[var(--sidebar-w,0px)]"
+        // Pairs the photo with its tile, so opening grows it out and closing shrinks it back.
+        transitionName="shared"
+        // The look being tried, if any; eased, so changing it reads as one photo changing.
+        filter={comparing ? "none" : lookCss(look, strength)}
+        panelOpen={panel !== null}
+        toolbar={
+          <>
             <Tooltip content="Sidebar" shortcut="⌘\" side="bottom">
-              <Button variant="ghost" size="icon" aria-label="Toggle the sidebar" onClick={toggleSidebar}>
+              <Button variant="ghost" size="icon" aria-label="Toggle the sidebar" onClick={toggleSidebar} className="order-first">
                 <PanelLeft />
               </Button>
             </Tooltip>
-            <Tooltip content="Close" shortcut="Esc" side="bottom">
-              <Button variant="ghost" size="icon" aria-label="Close" onClick={onClose}>
-                <X />
-              </Button>
-            </Tooltip>
-            <span className="min-w-0 flex-1 truncate px-1 text-sm text-ink-secondary tabular-nums">
-              {index !== -1 && `${(index + 1).toLocaleString()} of ${photos.length.toLocaleString()}`}
-            </span>
             {photo !== undefined && (
               <>
                 {photo.status === "ready" && (
@@ -356,7 +343,7 @@ export function Lightbox({
                   </Button>
                 </Tooltip>
                 <Tooltip content="Delete" shortcut="⌫" side="bottom">
-                  <Button variant="ghost" size="icon" aria-label="Delete" onClick={() => setConfirming(true)}>
+                  <Button variant="ghost" size="icon" aria-label="Delete" onClick={() => void askDelete()}>
                     <Trash2 />
                   </Button>
                 </Tooltip>
@@ -374,45 +361,15 @@ export function Lightbox({
                 </Tooltip>
               </>
             )}
-          </header>
-
-          <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-            {/* A size container, so the photo can be told to be as large as
-                fits both ways while keeping its shape. */}
-            <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-              <div className="group relative flex min-h-0 min-w-0 flex-1 items-center justify-center p-3 [container-type:size] md:p-6">
-                {photo === undefined ? (
-                  alone.isError && <p className="text-sm text-ink-secondary">This photo is no longer in the library.</p>
-                ) : photo.status === "ready" ? (
-                  <img
-                    key={photo.id}
-                    src={`/media/${photo.id}/display`}
-                    alt={photo.filename}
-                    // The thumbnail, already in the cache from the grid, holds
-                    // the place while the larger copy arrives. The name pairs
-                    // this element with its tile for opening and closing.
-                    style={
-                      {
-                        width: `min(100cqw, calc(100cqh * ${aspect(photo)}))`,
-                        aspectRatio: aspect(photo),
-                        backgroundImage: `url(/media/${photo.id}/thumb)`,
-                        backgroundSize: "cover",
-                        viewTransitionName: "photo",
-                        "--from": from,
-                        // The look being tried, if any. Eased, so changing it
-                        // or dragging its strength reads as one photo changing.
-                        filter: comparing ? "none" : lookCss(look, strength),
-                      } as CSSProperties
-                    }
-                    // Only a step slides in. The first photo arrives by growing
-                    // out of its tile, and must not also slide.
-                    className={cn("rounded-[6px] shadow-md transition-[filter] duration-150 ease-out-notion", stepped && "animate-step-in")}
-                  />
-                ) : (
+          </>
+        }
+        overlay={
+          <>
+            {photo === undefined
+              ? alone.isError && <p className="text-sm text-ink-secondary">This photo is no longer in the library.</p>
+              : photo.status !== "ready" && (
                   <div className="max-w-xs text-center">
-                    <p className="text-sm text-ink">
-                      {photo.status === "failed" ? "This file could not be processed." : "Still being processed."}
-                    </p>
+                    <p className="text-sm text-ink">{photo.status === "failed" ? "This file could not be processed." : "Still being processed."}</p>
                     {photo.status === "failed" && (
                       <>
                         <p className="mt-1 text-sm text-ink-secondary">The original is stored. It may be damaged; retry, or delete it.</p>
@@ -424,107 +381,41 @@ export function Lightbox({
                     )}
                   </div>
                 )}
-
-                {before !== undefined && (
-                  <Button
-                    variant="subtle"
-                    size="icon"
-                    aria-label="Previous photo"
-                    onClick={() => onShow(before.id)}
-                    className="affordance absolute top-1/2 left-3 -translate-y-1/2 rounded-full bg-surface-overlay shadow-sm hover:bg-surface-overlay max-md:opacity-100"
-                  >
-                    <ChevronLeft />
-                  </Button>
-                )}
-                {after !== undefined && (
-                  <Button
-                    variant="subtle"
-                    size="icon"
-                    aria-label="Next photo"
-                    onClick={() => onShow(after.id)}
-                    className="affordance absolute top-1/2 right-3 -translate-y-1/2 rounded-full bg-surface-overlay shadow-sm hover:bg-surface-overlay max-md:opacity-100"
-                  >
-                    <ChevronRight />
-                  </Button>
+            {/* Says a look is on, whichever tab is showing, and takes it off. */}
+            {look !== "original" && photo?.status === "ready" && (
+              <Button variant="secondary" size="sm" onClick={clearLook} className="absolute top-4 left-1/2 -translate-x-1/2 animate-fade-in rounded-full bg-surface-overlay shadow-sm">
+                Previewing {LOOKS.find((l) => l.id === look)?.name}
+                <X className="text-ink-tertiary" />
+              </Button>
+            )}
+          </>
+        }
+        panel={
+          photo !== undefined && (
+            <div className="flex h-full flex-col">
+              {/* Two things the panel can show. */}
+              <Segmented
+                label="Side panel"
+                value={panel ?? "details"}
+                onChange={(tab) => showPanel(tab)}
+                options={[
+                  { value: "details", label: "Details" },
+                  { value: "looks", label: "Looks", disabled: photo.status !== "ready" },
+                ]}
+                className="mx-4 mt-4 shrink-0 [&>*]:flex-1"
+              />
+              <div className="min-h-0 flex-1">
+                {panel === "looks" && photo.status === "ready" ? (
+                  <LooksPanel photo={photo} look={look} strength={strength} onLook={setLook} onStrength={setStrength} onCompare={setComparing} />
+                ) : (
+                  <Details photo={photo} />
                 )}
               </div>
-
-              {/* Says a look is on, whichever tab is showing, and takes it off. */}
-              {look !== "original" && photo?.status === "ready" && (
-                <button
-                  type="button"
-                  onClick={clearLook}
-                  className="absolute top-4 left-1/2 flex h-7 -translate-x-1/2 animate-fade-in items-center gap-1.5 rounded-full bg-surface-overlay pr-2 pl-3 text-sm text-ink shadow-sm hover:bg-surface-overlay"
-                >
-                  Previewing {LOOKS.find((l) => l.id === look)?.name}
-                  <X className="size-3.5 text-ink-tertiary" />
-                </button>
-              )}
             </div>
+          )
+        }
+      />
 
-            {/* The details, built like the main sidebar: a sunken column that
-                slides its width open and shut, and is out of reach when shut. */}
-            <aside
-              aria-label="Photo details"
-              inert={panel === null}
-              className={cn(
-                "shrink-0 overflow-hidden bg-surface-sunken transition-[width,max-height] duration-150 ease-out-notion",
-                "max-md:shadow-[inset_0_1px_0_var(--hairline)] md:shadow-[inset_1px_0_0_var(--hairline)]",
-                panel !== null ? "max-md:max-h-[46dvh] md:w-80" : "max-md:max-h-0 md:w-0",
-              )}
-            >
-              {photo !== undefined && (
-                <div className="flex h-full flex-col md:w-80">
-                  {/* Two things the panel can show, chosen like tabs. */}
-                  <div role="tablist" aria-label="Side panel" className="mx-4 mt-4 flex shrink-0 gap-1 rounded-control bg-tint-hover p-0.5">
-                    {(["details", "looks"] as const).map((tab) => (
-                      <button
-                        key={tab}
-                        type="button"
-                        role="tab"
-                        aria-selected={panel === tab}
-                        disabled={tab === "looks" && photo.status !== "ready"}
-                        onClick={() => showPanel(tab)}
-                        className={cn(
-                          "h-7 flex-1 rounded-[3px] text-sm font-medium transition-colors duration-100 disabled:text-ink-disabled",
-                          panel === tab ? "bg-surface-overlay text-ink shadow-xs" : "text-ink-secondary hover:text-ink",
-                        )}
-                      >
-                        {tab === "details" ? "Details" : "Looks"}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="min-h-0 flex-1">
-                    {panel === "looks" && photo.status === "ready" ? (
-                      <LooksPanel photo={photo} look={look} strength={strength} onLook={setLook} onStrength={setStrength} onCompare={setComparing} />
-                    ) : (
-                      <Details photo={photo} />
-                    )}
-                  </div>
-                </div>
-              )}
-            </aside>
-          </div>
-
-          <Dialog open={confirming} onOpenChange={setConfirming}>
-            <DialogContent showClose={false} className="max-w-sm">
-              <DialogHeader className="pr-5">
-                <DialogTitle>Delete this photo?</DialogTitle>
-                <DialogDescription>
-                  {photo?.filename} and its original file are removed from the server. This cannot be undone.
-                </DialogDescription>
-              </DialogHeader>
-              {deletePhoto.isError && <p className="px-5 pt-3 text-sm text-danger">It could not be deleted. Try again.</p>}
-              <DialogFooter className="mt-4">
-                <Button onClick={() => setConfirming(false)}>Cancel</Button>
-                <Button variant="danger" onClick={confirmDelete} disabled={deletePhoto.isPending}>
-                  {deletePhoto.isPending ? "Deleting…" : "Delete photo"}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </DialogPrimitive.Content>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+    </>
   );
 }

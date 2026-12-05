@@ -11,10 +11,8 @@ import { setActivePhoto } from "@/photos/active.ts";
 import type { Photo } from "@/photos/api.ts";
 import { monthLabel } from "@/photos/format.ts";
 import { Lightbox } from "@/photos/lightbox.tsx";
-import { Page } from "@/shell/page.tsx";
-import { RoughBox } from "@/sketch/rough.tsx";
-import { Button } from "@/ui/button.tsx";
-import { Tooltip } from "@/ui/tooltip.tsx";
+import { Button, NotFound, Page, Tooltip } from "@kujoforall/paper-ui";
+import { Empty, Loading } from "@/shell/states.tsx";
 
 export const Route = createFileRoute("/_app/albums/$albumId")({
   validateSearch: z.object({ photo: z.string().optional() }),
@@ -107,9 +105,7 @@ function Album({ album, open }: { album: CollectionDetail; open: string | undefi
       </header>
 
       {count === 0 ? (
-        <RoughBox pen={{ seed: 53, stroke: "var(--ink-tertiary)", dashed: true }}>
-          <p className="px-6 py-16 text-center font-hand text-2xl text-ink-secondary">Nothing in here yet. Add photos from the library.</p>
-        </RoughBox>
+        <Empty icon={ImageUp} title="Nothing in here yet" description="Add photos from the library." seed={53} />
       ) : (
         <>
           {count > 1 && <p className="mb-3 text-sm text-ink-tertiary">Drag a photo to move it, or open one and use the arrows in its toolbar.</p>}
@@ -195,12 +191,18 @@ function AlbumPage() {
   if (album.isError || (album.data !== undefined && album.data.kind !== "album")) {
     return (
       <Page>
-        <p className="text-sm text-ink-secondary">This album does not exist. It may have been deleted.</p>
-        <Button asChild className="mt-4">
-          <Link to="/albums">Back to albums</Link>
-        </Button>
+        <NotFound
+          title="This album doesn't exist"
+          description="It may have been deleted."
+          action={
+            <Button asChild>
+              <Link to="/albums">Back to albums</Link>
+            </Button>
+          }
+        />
       </Page>
     );
   }
+  if (album.isPending) return <Page><Loading /></Page>;
   return album.data === undefined ? null : <Album album={album.data} open={photo} />;
 }

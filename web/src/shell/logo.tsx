@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils.ts";
+import { cn } from "@kujoforall/paper-ui/lib/utils";
 
 /* The mark: a print with a lens in it. A rounded frame, a ring and a dot, in
    the accent, so it takes the colour theme with everything else. The same

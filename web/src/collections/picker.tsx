@@ -1,10 +1,10 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Check } from "lucide-react";
+import { Check, Images } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { photosQuery } from "@/photos/api.ts";
-import { cn } from "@/lib/utils.ts";
-import { Button } from "@/ui/button.tsx";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog.tsx";
+import { cn } from "@kujoforall/paper-ui/lib/utils";
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, EmptyState } from "@kujoforall/paper-ui";
+import { Loading, LoadFailed } from "@/shell/states.tsx";
 
 /* Choose photos from the library to put somewhere. Square crops here, unlike
    the library: the job is to recognise and tick, not to look. Photos already
@@ -68,8 +68,12 @@ export function PhotoPicker({
         </DialogHeader>
 
         <div className="mt-4 min-h-0 flex-1 overflow-y-auto px-5 pb-4">
-          {query.isPending ? null : photos.length === 0 ? (
-            <p className="py-10 text-center text-sm text-ink-secondary">The library is empty. Upload some photos first.</p>
+          {query.isError ? (
+            <LoadFailed what="The library" error={query.error} retry={() => void query.refetch()} />
+          ) : query.isPending ? (
+            <Loading className="mt-0 grid-cols-[repeat(auto-fill,minmax(7rem,1fr))]" />
+          ) : photos.length === 0 ? (
+            <EmptyState compact icon={Images} title="The library is empty" description="Upload some photos first." />
           ) : (
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-1">
               {photos.map((photo) => {

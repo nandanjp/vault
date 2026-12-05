@@ -1,8 +1,6 @@
 import { AlignLeft, CalendarPlus, Image, Images, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button } from "@/ui/button.tsx";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/ui/dialog.tsx";
-import { Property, PropertyList, quietField } from "@/ui/property.tsx";
+import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Input, Property, PropertyList, Textarea, useConfirm, useToast } from "@kujoforall/paper-ui";
 import { useCreateCollection, useDeleteCollection, useUpdateCollection, type Collection, type Kind } from "./api.ts";
 
 const NOUN: Record<Kind, string> = { album: "album", mood: "mood" };
@@ -29,14 +27,25 @@ export function EditCollection({
   const remove = useDeleteCollection(collection.id, onDeleted);
   const [title, setTitle] = useState(collection.title);
   const [description, setDescription] = useState(collection.description);
-  const [confirming, setConfirming] = useState(false);
+  const confirm = useConfirm();
+  const toast = useToast();
   useEffect(() => {
     if (open) {
       setTitle(collection.title);
       setDescription(collection.description);
-      setConfirming(false);
     }
   }, [open, collection.title, collection.description]);
+
+  const askDelete = async () => {
+    const yes = await confirm({
+      title: `Delete “${collection.title}”?`,
+      description: "Its photos stay in the library.",
+      confirmLabel: `Delete ${noun}`,
+      cancelLabel: "Keep it",
+      danger: true,
+    });
+    if (yes) remove.mutate(undefined, { onError: () => toast({ tone: "error", message: `The ${noun} could not be deleted. Try again.` }) });
+  };
 
   const saveTitle = () => {
     const next = title.trim();
@@ -53,21 +62,25 @@ export function EditCollection({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl p-5 sm:p-9" aria-describedby={undefined}>
         <DialogTitle asChild>
-          <input
+          <Input
+            variant="quiet"
             aria-label="Name"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             onBlur={saveTitle}
             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
             maxLength={120}
-            className="mb-4 w-full bg-transparent pr-8 text-h1 text-accent-text outline-none placeholder:text-ink-tertiary"
+            className="mb-4 -ml-1.5 h-auto px-1.5 text-h1 text-accent-text sm:text-h1"
           />
         </DialogTitle>
         <DialogDescription className="sr-only">Details for this {noun}</DialogDescription>
 
         <PropertyList>
           <Property icon={AlignLeft} label="Description">
-            <textarea
+            <Textarea
+              variant="quiet"
+              size="sm"
+              autoGrow
               aria-label="Description"
               rows={2}
               value={description}
@@ -75,7 +88,7 @@ export function EditCollection({
               onChange={(e) => setDescription(e.target.value)}
               onBlur={saveDescription}
               maxLength={2000}
-              className={`${quietField} resize-none`}
+              className="resize-none"
             />
           </Property>
           <Property icon={Images} label="Photos">
@@ -88,7 +101,7 @@ export function EditCollection({
             <Property icon={Image} label="Cover">
               {collection.coverPhotoId !== null ? (
                 <span className="flex items-center gap-2 px-1.5">
-                  <img src={`/media/${collection.coverPhotoId}/thumb`} alt="" className="h-9 w-12 rounded-[4px] object-cover" />
+                  <img src={`/media/${collection.coverPhotoId}/thumb`} alt="" className="h-9 w-12 rounded-small object-cover" />
                   <span className="text-sm text-ink-tertiary">Change it from a photo's own view.</span>
                 </span>
               ) : (
@@ -102,26 +115,14 @@ export function EditCollection({
         </PropertyList>
 
         <div className="mt-8 flex items-center gap-2">
-          {confirming ? (
-            <>
-              <span className="min-w-0 flex-1 text-sm text-ink-secondary">Its photos stay in the library.</span>
-              <Button onClick={() => setConfirming(false)}>Keep it</Button>
-              <Button variant="danger" disabled={remove.isPending} onClick={() => remove.mutate()}>
-                Delete {noun}
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button variant="danger-ghost" onClick={() => setConfirming(true)}>
-                <Trash2 />
-                Delete {noun}
-              </Button>
-              <span className="flex-1" />
-              <Button variant="primary" onClick={() => onOpenChange(false)}>
-                Done
-              </Button>
-            </>
-          )}
+          <Button variant="danger-ghost" loading={remove.isPending} onClick={() => void askDelete()}>
+            <Trash2 />
+            Delete {noun}
+          </Button>
+          <span className="flex-1" />
+          <Button variant="primary" onClick={() => onOpenChange(false)}>
+            Done
+          </Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -161,7 +162,8 @@ export function NewCollection({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl p-5 sm:p-9" aria-describedby={undefined}>
         <DialogTitle asChild>
-          <input
+          <Input
+            variant="quiet"
             aria-label="Name"
             autoFocus
             value={title}
@@ -169,7 +171,7 @@ export function NewCollection({
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && submit()}
             maxLength={120}
-            className="mb-2 w-full bg-transparent pr-8 text-h1 text-accent-text outline-none placeholder:text-ink-tertiary"
+            className="mb-2 -ml-1.5 h-auto px-1.5 text-h1 text-accent-text sm:text-h1"
           />
         </DialogTitle>
         <p className="text-sm text-ink-tertiary">
