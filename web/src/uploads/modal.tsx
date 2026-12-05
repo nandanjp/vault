@@ -79,21 +79,16 @@ function Review({ staged }: { staged: File[] }) {
         const refused = refusal(file);
         return (
           <li key={`${file.name}-${file.size}-${file.lastModified}`} className="group relative">
-            <Preview file={file} className={cn("aspect-square rounded-[8px]", refused !== undefined && "opacity-40")} />
+            <Preview file={file} className={cn("aspect-square rounded-surface", refused !== undefined && "opacity-40")} />
             {refused !== undefined && (
-              <span className="absolute inset-x-1.5 top-1.5 flex items-start gap-1 rounded-[5px] bg-danger-tint px-1.5 py-1 text-caption text-danger backdrop-blur-sm">
+              <span className="absolute inset-x-1.5 top-1.5 flex items-start gap-1 rounded-small bg-danger-tint px-1.5 py-1 text-caption text-danger backdrop-blur-sm">
                 <CircleAlert className="mt-px size-3 shrink-0" />
                 {refused}
               </span>
             )}
-            <button
-              type="button"
-              aria-label={`Leave out ${file.name}`}
-              onClick={() => unstage(file)}
-              className="affordance absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm hover:bg-black/65"
-            >
-              <X className="size-3.5" />
-            </button>
+            <Button variant="on-media" size="icon-sm" aria-label={`Leave out ${file.name}`} onClick={() => unstage(file)} className="affordance absolute top-1.5 right-1.5">
+              <X />
+            </Button>
             <p className="mt-1 truncate text-caption text-ink-tertiary">{file.name}</p>
           </li>
         );
@@ -120,16 +115,16 @@ function Sending({ uploads }: { uploads: Upload[] }) {
         const settled = state === "ready" || state === "duplicate";
         return (
           <li key={upload.key} className="relative">
-            <span className="relative block overflow-hidden rounded-[8px]">
+            <span className="relative block overflow-hidden rounded-surface">
               <Preview file={fileOf(upload.key)} className={cn("aspect-square transition-opacity duration-200", !settled && "opacity-55")} />
               {/* How far along, as a bar across the bottom of its own picture. */}
               {state === "uploading" && (
-                <span className="absolute inset-x-0 bottom-0 h-1 bg-black/25">
+                <span className="absolute inset-x-0 bottom-0 h-1 bg-on-media-faint">
                   <span className="block h-full bg-accent transition-[width] duration-150 ease-out-notion" style={{ width: `${upload.progress * 100}%` }} />
                 </span>
               )}
               {(WORDS[state] !== undefined || state === "uploading") && (
-                <span className="absolute inset-x-0 bottom-1.5 text-center text-caption font-medium text-white tabular-nums [text-shadow:0_1px_2px_rgb(0_0_0/0.6)]">
+                <span className="absolute inset-x-0 bottom-1.5 text-center text-caption font-medium text-on-media-ink tabular-nums [text-shadow:0_1px_2px_rgb(0_0_0/0.6)]">
                   {state === "uploading" ? `${Math.round(upload.progress * 100)}%` : WORDS[state]}
                 </span>
               )}

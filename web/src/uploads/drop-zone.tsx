@@ -51,7 +51,7 @@ export function DropZone() {
 
   if (!over) return null;
   return (
-    <div className="pointer-events-none fixed inset-0 z-50 flex animate-fade-in items-center justify-center bg-surface/85 p-8 backdrop-blur-sm">
+    <div className="pointer-events-none fixed inset-0 z-(--z-overlay) flex animate-fade-in items-center justify-center bg-surface/85 p-8 backdrop-blur-sm">
       <RoughBox pen={{ seed: 71, stroke: "var(--accent)", dashed: true, strokeWidth: 1.8 }} className="h-full w-full">
         <div className="flex h-[calc(100dvh-4rem)] flex-col items-center justify-center text-center">
           <p className="font-hand text-4xl text-accent-text">Drop to upload</p>

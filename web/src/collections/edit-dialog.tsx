@@ -86,7 +86,7 @@ export function EditCollection({
             <Property icon={Image} label="Cover">
               {collection.coverPhotoId !== null ? (
                 <span className="flex items-center gap-2 px-1.5">
-                  <img src={`/media/${collection.coverPhotoId}/thumb`} alt="" className="h-9 w-12 rounded-[4px] object-cover" />
+                  <img src={`/media/${collection.coverPhotoId}/thumb`} alt="" className="h-9 w-12 rounded-small object-cover" />
                   <span className="text-sm text-ink-tertiary">Change it from a photo's own view.</span>
                 </span>
               ) : (

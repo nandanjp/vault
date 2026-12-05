@@ -90,6 +90,9 @@ work.
 - [x] **17 — The kit's file helpers.** Choosing and dropping files, folders included, is
   the kit's `pickFiles` and `filesFromDrop`; vault keeps only its rule that a folder
   brings JPEGs.
+- [x] **18 — The kit on the remaining screens.** Sign-in is the kit's `FocusShell`; the
+  upload dialog's controls over a picture are the kit's on-media button; radii and
+  layers use the kit's tokens.
 - [ ] **Tests.** Deferred by decision — see ADR-0012.
 - [ ] **GPU processing step.** Designed for, not built — see ADR-0011.
 

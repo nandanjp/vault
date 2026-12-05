@@ -40,7 +40,7 @@ function Row({ upload }: { upload: Upload }) {
         {state === "ready" &&
           (upload.photoId !== undefined ? (
             // The first sight of the photo in the app: its own thumbnail.
-            <img src={`/media/${upload.photoId}/thumb`} alt="" className="size-6 rounded-[3px] object-cover" />
+            <img src={`/media/${upload.photoId}/thumb`} alt="" className="size-6 rounded-small object-cover" />
           ) : (
             <Check className="size-4 text-tag-green-ink" />
           ))}

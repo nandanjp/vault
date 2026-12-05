@@ -3,8 +3,8 @@ import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-rout
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { sessionQuery, useSignIn } from "@/lib/session.ts";
-import { Logo } from "@/shell/logo.tsx";
-import { Button, Field, Input } from "@kujoforall/paper-ui";
+import { Wordmark } from "@/shell/logo.tsx";
+import { Button, Callout, Field, FocusShell, Input } from "@kujoforall/paper-ui";
 
 // Only a path on this site: `next` comes from the URL, and an absolute one
 // would turn the login page into a redirect to anywhere.
@@ -32,8 +32,19 @@ function Login() {
   };
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-xs flex-col justify-center px-6 py-16">
-      <Logo className="mb-5 size-9" />
+    // The kit's FocusShell: the mark, a way back, and the one task.
+    <FocusShell
+      brand={
+        <Link to="/">
+          <Wordmark />
+        </Link>
+      }
+      exit={
+        <Button asChild variant="ghost" size="sm">
+          <Link to="/">Back to the front page</Link>
+        </Button>
+      }
+    >
       <h1 className="text-h1 text-ink">Sign in</h1>
       <p className="mt-1 text-sm text-ink-secondary">The library is private. The photos on the front page are not.</p>
 
@@ -51,19 +62,15 @@ function Login() {
               aria-invalid={signIn.isError}
             />
           </Field>
-          <Button type="submit" variant="primary" className="mt-4 w-full" disabled={signIn.isPending}>
-            {signIn.isPending ? "Signing in…" : "Sign in"}
+          <Button type="submit" variant="primary" className="mt-4 w-full" loading={signIn.isPending}>
+            Sign in
           </Button>
         </form>
       ) : (
-        <p className="mt-8 rounded-surface bg-surface-sunken p-3 text-sm text-ink-secondary">
+        <Callout tone="info" className="mt-8">
           Sign-in is not set up on this server yet.
-        </p>
+        </Callout>
       )}
-
-      <Link to="/" className="mt-8 text-sm text-ink-tertiary hover:text-ink-secondary">
-        ← Back to the front page
-      </Link>
-    </main>
+    </FocusShell>
   );
 }
