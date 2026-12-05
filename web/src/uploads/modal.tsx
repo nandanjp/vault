@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { cn } from "@kujoforall/paper-ui/lib/utils";
 import { RoughBox } from "@kujoforall/paper-ui/sketch";
 import { Button, Dialog, DialogContent, DialogDescription, DialogTitle } from "@kujoforall/paper-ui";
-import { pickFiles } from "./files.ts";
+import { pickPhotos } from "./upload-files.ts";
 import { clearStaged, closeUpload, stage, unstage, useUploadDialog } from "./modal-store.ts";
 import { Preview } from "./preview.tsx";
 import { addFiles, clearSettled, fileOf, isActive, refusal, retry, useUploads, type Upload } from "./store.ts";
@@ -55,11 +55,11 @@ function Choose() {
           <p className="mt-4 font-hand text-4xl text-accent-text">Drop photos here</p>
           <p className="mt-1 text-sm text-ink-secondary">JPEGs up to 32 MB each. A whole folder works too.</p>
           <div className="mt-7 flex flex-wrap justify-center gap-2">
-            <Button variant="primary" onClick={() => pickFiles(stage)}>
+            <Button variant="primary" onClick={() => pickPhotos(stage)}>
               <Images />
               Choose photos
             </Button>
-            <Button onClick={() => pickFiles(stage, true)}>
+            <Button onClick={() => pickPhotos(stage, true)}>
               <FolderOpen />
               Choose a folder
             </Button>
@@ -249,7 +249,7 @@ export function UploadDialog() {
     heading = `${photosWord(acceptable.length)}, ${megabytes(acceptable.reduce((sum, f) => sum + f.size, 0))}`;
     footer = (
       <>
-        <Button variant="ghost" onClick={() => pickFiles(stage)} className="mr-auto">
+        <Button variant="ghost" onClick={() => pickPhotos(stage)} className="mr-auto">
           <ImagePlus />
           Add more
         </Button>

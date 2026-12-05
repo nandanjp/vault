@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { RoughBox } from "@kujoforall/paper-ui/sketch";
-import { filesFromDrop } from "./files.ts";
+import { carriesFiles, filesFromDrop } from "@kujoforall/paper-ui/lib/files";
+import { isPhoto } from "./upload-files.ts";
 import { openUpload } from "./modal-store.ts";
 
-const carriesFiles = (event: DragEvent): boolean => event.dataTransfer?.types.includes("Files") ?? false;
 
 /* The whole window is the drop target. While files are over it, a sheet says
    so; it is hand-drawn because there are no photographs under it to compete
@@ -35,7 +35,7 @@ export function DropZone() {
       depth = 0;
       setOver(false);
       // Into the dialog, at its review step: nothing is sent until it is looked over.
-      void filesFromDrop(event.dataTransfer).then(openUpload);
+      void filesFromDrop(event.dataTransfer, { keepInFolder: isPhoto }).then(openUpload);
     };
     window.addEventListener("dragenter", enter);
     window.addEventListener("dragleave", leave);

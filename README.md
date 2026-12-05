@@ -87,6 +87,9 @@ work.
   and panel.
 - [x] **16 — The kit's selection and cards.** Picking photos uses the kit's selection hook
   and bar; a photo in the grid is the kit's `ImageCard` with its `Image`.
+- [x] **17 — The kit's file helpers.** Choosing and dropping files, folders included, is
+  the kit's `pickFiles` and `filesFromDrop`; vault keeps only its rule that a folder
+  brings JPEGs.
 - [ ] **Tests.** Deferred by decision — see ADR-0012.
 - [ ] **GPU processing step.** Designed for, not built — see ADR-0011.
 
