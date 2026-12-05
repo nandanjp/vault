@@ -66,7 +66,7 @@ export function AlbumGrid({ photos, onReorder }: { photos: Photo[]; onReorder: (
                   setDragging(null);
                   setTarget(null);
                 }}
-                className={cn("relative shrink-0 transition-opacity duration-100", dragging === photo.id && "opacity-40")}
+                className={cn("relative shrink-0 transition-opacity duration-(--duration-fast)", dragging === photo.id && "opacity-40")}
               >
                 <Tile photo={photo} width={w} height={line.height - GAP} />
                 {/* Where the photo will land: a bar in the gap on that side. */}

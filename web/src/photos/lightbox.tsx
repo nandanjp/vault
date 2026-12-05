@@ -297,7 +297,7 @@ export function Lightbox({
         title={photo?.filename ?? "Photo"}
         // Laid over the page but not over the sidebar, which stays usable beside it.
         modal={false}
-        className="z-30 transition-[left] duration-150 ease-out-notion md:left-[var(--sidebar-w,0px)]"
+        className="z-30 transition-[left] duration-(--duration-base) ease-out-notion md:left-[var(--sidebar-w,0px)]"
         // Pairs the photo with its tile, so opening grows it out and closing shrinks it back.
         transitionName="shared"
         // The look being tried, if any; eased, so changing it reads as one photo changing.
@@ -315,7 +315,7 @@ export function Lightbox({
                 {photo.status === "ready" && (
                   <Tooltip content={photo.favourite ? "Remove from favourites" : "Add to favourites"} shortcut="F" side="bottom">
                     <Button variant="ghost" size="icon" aria-label="Favourite" aria-pressed={photo.favourite} onClick={toggleFavourite}>
-                      <Heart className={cn("transition-transform duration-100 active:scale-90", photo.favourite && "fill-current text-tag-red-ink")} />
+                      <Heart className={cn("transition-transform duration-(--duration-fast) active:scale-90", photo.favourite && "fill-current text-tag-red-ink")} />
                     </Button>
                   </Tooltip>
                 )}

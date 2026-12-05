@@ -94,7 +94,7 @@ export function PhotoPicker({
                         alt=""
                         loading="lazy"
                         decoding="async"
-                        className={cn("h-full w-full object-cover transition-[opacity,transform] duration-100", (here || (full && !picked)) && "opacity-35", picked && "scale-90")}
+                        className={cn("h-full w-full object-cover transition-[opacity,transform] duration-(--duration-fast)", (here || (full && !picked)) && "opacity-35", picked && "scale-90")}
                       />
                       {(here || picked) && (
                         <span

@@ -99,7 +99,7 @@ export function UploadTray() {
           <Maximize2 />
         </Button>
         <Button variant="ghost" size="icon-sm" aria-label={open ? "Hide the list" : "Show the list"} aria-expanded={open} onClick={() => setOpen(!open)}>
-          <ChevronDown className={cn("transition-transform duration-100", !open && "rotate-180")} />
+          <ChevronDown className={cn("transition-transform duration-(--duration-fast)", !open && "rotate-180")} />
         </Button>
         {!busy && (
           <Button variant="ghost" size="icon-sm" aria-label="Dismiss" onClick={clearSettled}>

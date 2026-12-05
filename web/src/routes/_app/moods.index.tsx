@@ -39,7 +39,7 @@ function Moods() {
           {moods.data.map((mood) => (
             <li key={mood.id}>
               <Link to="/moods/$moodId" params={{ moodId: mood.id }} className="group block outline-offset-8">
-                <div className="rounded-[16px] bg-surface-raised p-2 shadow-sm transition-[box-shadow,translate] duration-150 ease-out-notion group-hover:-translate-y-0.5 group-hover:shadow-md">
+                <div className="rounded-[16px] bg-surface-raised p-2 shadow-sm transition-[box-shadow,translate] duration-(--duration-base) ease-out-notion group-hover:-translate-y-0.5 group-hover:shadow-md">
                   <MiniBoard photoIds={mood.preview} />
                 </div>
                 <div className="mt-3 flex items-baseline gap-3">

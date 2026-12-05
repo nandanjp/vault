@@ -67,7 +67,7 @@ export function Preview({ file, className }: { file: File | undefined; className
     <span className={cn("relative block overflow-hidden bg-surface-sunken", className)}>
       <canvas
         ref={canvas}
-        className={cn("h-full w-full object-cover transition-opacity duration-200", state === "shown" ? "opacity-100" : "opacity-0")}
+        className={cn("h-full w-full object-cover transition-opacity duration-(--duration-slow)", state === "shown" ? "opacity-100" : "opacity-0")}
       />
       {(state === "unreadable" || file === undefined) && (
         <span className="absolute inset-0 flex items-center justify-center text-ink-disabled">

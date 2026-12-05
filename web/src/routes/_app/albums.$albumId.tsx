@@ -98,7 +98,7 @@ function Album({ album, open }: { album: CollectionDetail; open: string | undefi
               src={`/media/${cover.id}/display`}
               alt=""
               style={{ backgroundImage: `url(/media/${cover.id}/thumb)`, backgroundSize: "cover" }}
-              className="h-full w-full object-cover transition-transform duration-300 ease-out-notion group-hover:scale-[1.02]"
+              className="h-full w-full object-cover transition-transform duration-(--duration-slow) ease-out-notion group-hover:scale-[1.02]"
             />
           </Link>
         )}
