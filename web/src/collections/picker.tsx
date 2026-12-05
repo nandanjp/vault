@@ -2,9 +2,8 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { photosQuery } from "@/photos/api.ts";
-import { cn } from "@/lib/utils.ts";
-import { Button } from "@/ui/button.tsx";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog.tsx";
+import { cn } from "@kujoforall/paper-ui/lib/utils";
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@kujoforall/paper-ui";
 
 /* Choose photos from the library to put somewhere. Square crops here, unlike
    the library: the job is to recognise and tick, not to look. Photos already

@@ -1,11 +1,11 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Page, PageHeader } from "@/shell/page.tsx";
 import { photosQuery, type Filter, type Photo } from "./api.ts";
 import { editorialRhythm, GAP, layOut, rowHeightFor } from "./layout.ts";
 import type { Selection } from "./selection.tsx";
 import { Tile } from "./tile.tsx";
+import { Page, PageHeader } from "@kujoforall/paper-ui";
 
 const photosWord = (n: number): string => `${n.toLocaleString()} photo${n === 1 ? "" : "s"}`;
 

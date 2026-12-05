@@ -4,9 +4,8 @@ import { Images, Plus } from "lucide-react";
 import { useState } from "react";
 import { albumsQuery } from "@/collections/api.ts";
 import { NewCollection } from "@/collections/edit-dialog.tsx";
-import { Page, PageHeader } from "@/shell/page.tsx";
-import { RoughBox } from "@/sketch/rough.tsx";
-import { Button } from "@/ui/button.tsx";
+import { RoughBox } from "@kujoforall/paper-ui/sketch";
+import { Button, Page, PageHeader } from "@kujoforall/paper-ui";
 
 export const Route = createFileRoute("/_app/albums/")({ component: Albums });
 

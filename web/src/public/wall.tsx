@@ -1,8 +1,8 @@
 import { Link, useSearch } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { setActivePhoto, useActivePhoto } from "@/photos/active.ts";
-import { RoughPaths } from "@/sketch/rough.tsx";
-import { tagColorFor, type TagColor } from "@/ui/badge.tsx";
+import { RoughPaths } from "@kujoforall/paper-ui/sketch";
+import { tagColorFor, type TagColor } from "@kujoforall/paper-ui";
 import { monthCaption, type PublicPhoto } from "./api.ts";
 import { CAPTION, layOutWall, type Place } from "./wall.ts";
 
@@ -102,7 +102,7 @@ function Print({ place, moves }: { place: Place; moves: boolean }) {
           style={{
             backgroundImage: `url(/media/${photo.id}/thumb)`,
             backgroundSize: "cover",
-            viewTransitionName: active === photo.id && !viewing ? "photo" : undefined,
+            viewTransitionName: active === photo.id && !viewing ? "shared" : undefined,
           }}
           className="h-full w-full object-cover"
         />

@@ -1,5 +1,5 @@
 import { Eye } from "lucide-react";
-import { cn } from "@/lib/utils.ts";
+import { cn } from "@kujoforall/paper-ui/lib/utils";
 import type { Photo } from "./api.ts";
 
 /* Looks to try on a photo. A preview and nothing more: each is a CSS filter

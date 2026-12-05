@@ -1,6 +1,6 @@
 import { ImageOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { cn } from "@/lib/utils.ts";
+import { cn } from "@kujoforall/paper-ui/lib/utils";
 
 /* A small picture of a file that has not been uploaded. Camera JPEGs are
    24 megapixels; decoding a folder of them at full size would stall the tab.

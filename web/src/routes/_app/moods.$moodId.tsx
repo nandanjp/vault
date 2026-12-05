@@ -8,9 +8,7 @@ import { MOOD_LIMIT, MoodBoard } from "@/collections/board.tsx";
 import { EditCollection } from "@/collections/edit-dialog.tsx";
 import { PhotoPicker } from "@/collections/picker.tsx";
 import { Lightbox } from "@/photos/lightbox.tsx";
-import { Page } from "@/shell/page.tsx";
-import { Button } from "@/ui/button.tsx";
-import { Tooltip } from "@/ui/tooltip.tsx";
+import { Button, Page, Tooltip } from "@kujoforall/paper-ui";
 
 export const Route = createFileRoute("/_app/moods/$moodId")({
   validateSearch: z.object({ photo: z.string().optional() }),

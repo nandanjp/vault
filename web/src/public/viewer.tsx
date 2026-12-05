@@ -2,8 +2,8 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { setActivePhoto } from "@/photos/active.ts";
-import { cn } from "@/lib/utils.ts";
-import { Button } from "@/ui/button.tsx";
+import { cn } from "@kujoforall/paper-ui/lib/utils";
+import { Button } from "@kujoforall/paper-ui";
 import { monthCaption, type PublicPhoto } from "./api.ts";
 
 /* One public photograph, large, on the page's own surface. A visitor's version of
@@ -82,7 +82,7 @@ export function PublicViewer({
                     aspectRatio: photo.width / photo.height,
                     backgroundImage: `url(/media/${photo.id}/thumb)`,
                     backgroundSize: "cover",
-                    viewTransitionName: "photo",
+                    viewTransitionName: "shared",
                     "--from": from,
                   } as CSSProperties
                 }

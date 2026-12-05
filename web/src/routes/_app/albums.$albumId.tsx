@@ -11,10 +11,8 @@ import { setActivePhoto } from "@/photos/active.ts";
 import type { Photo } from "@/photos/api.ts";
 import { monthLabel } from "@/photos/format.ts";
 import { Lightbox } from "@/photos/lightbox.tsx";
-import { Page } from "@/shell/page.tsx";
-import { RoughBox } from "@/sketch/rough.tsx";
-import { Button } from "@/ui/button.tsx";
-import { Tooltip } from "@/ui/tooltip.tsx";
+import { RoughBox } from "@kujoforall/paper-ui/sketch";
+import { Button, Page, Tooltip } from "@kujoforall/paper-ui";
 
 export const Route = createFileRoute("/_app/albums/$albumId")({
   validateSearch: z.object({ photo: z.string().optional() }),

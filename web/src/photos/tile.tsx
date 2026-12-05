@@ -1,7 +1,7 @@
 import { Link, useSearch } from "@tanstack/react-router";
 import { Check, CircleAlert, Globe, Heart } from "lucide-react";
 import { useState } from "react";
-import { cn } from "@/lib/utils.ts";
+import { cn } from "@kujoforall/paper-ui/lib/utils";
 import { setActivePhoto, useActivePhoto } from "./active.ts";
 import { useSetFavourite, type Photo } from "./api.ts";
 import type { Selection } from "./selection.tsx";
@@ -77,7 +77,7 @@ export function Tile({ photo, width, height, selection }: { photo: Photo; width:
             draggable={false}
             decoding="async"
             onLoad={() => setLoaded(true)}
-            style={paired ? { viewTransitionName: "photo" } : undefined}
+            style={paired ? { viewTransitionName: "shared" } : undefined}
             className={cn(
               "h-full w-full object-cover transition-[opacity,filter,transform] duration-200 ease-out-notion group-hover:brightness-[0.94]",
               loaded ? "opacity-100" : "scale-[1.02] opacity-0",

@@ -1,10 +1,10 @@
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { RoughBox } from "@/sketch/rough.tsx";
+import { RoughBox } from "@kujoforall/paper-ui/sketch";
 import type { Filter } from "./api.ts";
 import { CheckCheck } from "lucide-react";
 import { useRef } from "react";
-import { Button } from "@/ui/button.tsx";
+import { Button } from "@kujoforall/paper-ui";
 import type { Photo } from "./api.ts";
 import { PhotoGrid } from "./grid.tsx";
 import { SelectionBar, useSelection } from "./selection.tsx";

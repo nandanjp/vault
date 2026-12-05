@@ -5,10 +5,8 @@ import { z } from "zod";
 import { AlbumGrid } from "@/collections/album-grid.tsx";
 import { frontPageQuery, useArrangeFrontPage } from "@/photos/api.ts";
 import { Lightbox } from "@/photos/lightbox.tsx";
-import { Page, PageHeader } from "@/shell/page.tsx";
-import { RoughBox } from "@/sketch/rough.tsx";
-import { Button } from "@/ui/button.tsx";
-import { Tooltip } from "@/ui/tooltip.tsx";
+import { RoughBox } from "@kujoforall/paper-ui/sketch";
+import { Button, Page, PageHeader, Tooltip } from "@kujoforall/paper-ui";
 
 export const Route = createFileRoute("/_app/front-page")({
   validateSearch: z.object({ photo: z.string().optional() }),

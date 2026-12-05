@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { RoughBox } from "@/sketch/rough.tsx";
+import { RoughBox } from "@kujoforall/paper-ui/sketch";
 import { filesFromDrop } from "./files.ts";
 import { openUpload } from "./modal-store.ts";
 

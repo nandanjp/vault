@@ -3,9 +3,7 @@ import { FolderPlus, Globe, Heart, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { MOOD_LIMIT } from "../../../src/collections/limits.ts";
 import { albumsQuery, moodsQuery, useAddToCollection, type Collection } from "@/collections/api.ts";
-import { Button } from "@/ui/button.tsx";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog.tsx";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/ui/dropdown-menu.tsx";
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@kujoforall/paper-ui";
 import { useBulk } from "./api.ts";
 
 export type Selection = { ids: Set<string>; toggle: (id: string, range: boolean) => void };

@@ -4,8 +4,7 @@ import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { sessionQuery, useSignIn } from "@/lib/session.ts";
 import { Logo } from "@/shell/logo.tsx";
-import { Button } from "@/ui/button.tsx";
-import { Field, Input } from "@/ui/input.tsx";
+import { Button, Field, Input } from "@kujoforall/paper-ui";
 
 // Only a path on this site: `next` comes from the URL, and an absolute one
 // would turn the login page into a redirect to anywhere.

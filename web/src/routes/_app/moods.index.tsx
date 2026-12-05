@@ -5,9 +5,8 @@ import { useState } from "react";
 import { moodsQuery } from "@/collections/api.ts";
 import { MiniBoard, MOOD_LIMIT } from "@/collections/board.tsx";
 import { NewCollection } from "@/collections/edit-dialog.tsx";
-import { Page, PageHeader } from "@/shell/page.tsx";
-import { RoughBox } from "@/sketch/rough.tsx";
-import { Button } from "@/ui/button.tsx";
+import { RoughBox } from "@kujoforall/paper-ui/sketch";
+import { Button, Page, PageHeader } from "@kujoforall/paper-ui";
 
 export const Route = createFileRoute("/_app/moods/")({ component: Moods });
 

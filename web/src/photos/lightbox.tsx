@@ -28,13 +28,8 @@ import {
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { MOOD_LIMIT } from "../../../src/collections/limits.ts";
 import { albumsQuery, moodsQuery, useAddToCollection, type Collection } from "@/collections/api.ts";
-import { cn } from "@/lib/utils.ts";
-import { toggleSidebar } from "@/ui/app-shell.tsx";
-import { Badge, type TagColor } from "@/ui/badge.tsx";
-import { Button } from "@/ui/button.tsx";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/ui/dialog.tsx";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/ui/dropdown-menu.tsx";
-import { Tooltip } from "@/ui/tooltip.tsx";
+import { cn } from "@kujoforall/paper-ui/lib/utils";
+import { Badge, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, Tooltip, toggleSidebar, type TagColor } from "@kujoforall/paper-ui";
 import { setActivePhoto } from "./active.ts";
 import { photoQuery, useDeletePhoto, useRetryPhoto, useSetFavourite, useSetPublic, type Photo } from "./api.ts";
 import { LOOKS, lookCss, LooksPanel } from "./filters.tsx";
@@ -397,7 +392,7 @@ export function Lightbox({
                         aspectRatio: aspect(photo),
                         backgroundImage: `url(/media/${photo.id}/thumb)`,
                         backgroundSize: "cover",
-                        viewTransitionName: "photo",
+                        viewTransitionName: "shared",
                         "--from": from,
                         // The look being tried, if any. Eased, so changing it
                         // or dragging its strength reads as one photo changing.

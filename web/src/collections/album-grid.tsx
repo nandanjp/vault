@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Photo } from "@/photos/api.ts";
 import { GAP, layOut, rowHeightFor } from "@/photos/layout.ts";
 import { Tile } from "@/photos/tile.tsx";
-import { cn } from "@/lib/utils.ts";
+import { cn } from "@kujoforall/paper-ui/lib/utils";
 
 const DRAG_TYPE = "application/x-vault-photo";
 

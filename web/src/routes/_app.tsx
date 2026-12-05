@@ -3,9 +3,10 @@ import { createFileRoute, Outlet, redirect, useLocation } from "@tanstack/react-
 import { useEffect } from "react";
 import { invalidatePhotoLists } from "@/photos/api.ts";
 import { sessionQuery } from "@/lib/session.ts";
-import { Sidebar } from "@/shell/sidebar.tsx";
-import { Topbar } from "@/shell/topbar.tsx";
-import { AppShell } from "@/ui/app-shell.tsx";
+import { AppSidebar, destinationFor } from "@/shell/sidebar.tsx";
+import { openUpload } from "@/uploads/modal-store.ts";
+import { Button, HeaderBar, SidebarInset, SidebarProvider, SidebarTrigger, ThemeToggle } from "@kujoforall/paper-ui";
+import { Upload } from "lucide-react";
 import { DropZone } from "@/uploads/drop-zone.tsx";
 import { onPhotoSettled } from "@/uploads/store.ts";
 import { UploadDialog } from "@/uploads/modal.tsx";
@@ -41,9 +42,28 @@ function AppLayout() {
 
   return (
     <>
-      <AppShell routeKey={pathname} sidebar={(c) => <Sidebar {...c} />} topbar={(c) => <Topbar {...c} />}>
-        <Outlet />
-      </AppShell>
+      {/* The kit's sidebar app: the column collapses with ⌘\ and is a drawer on a phone. */}
+      <SidebarProvider storageKey="vault-sidebar">
+        <AppSidebar />
+        <SidebarInset>
+          <HeaderBar
+            end={
+              <>
+                <ThemeToggle />
+                {/* The one filled button in the frame: adding photos is what the app is for. */}
+                <Button variant="primary" size="sm" onClick={() => openUpload()}>
+                  <Upload />
+                  Upload
+                </Button>
+              </>
+            }
+          >
+            <SidebarTrigger />
+            <span className="min-w-0 flex-1 truncate px-1 text-sm text-ink">{destinationFor(pathname)?.title}</span>
+          </HeaderBar>
+          <Outlet />
+        </SidebarInset>
+      </SidebarProvider>
       <DropZone />
       <UploadTray />
       <UploadDialog />

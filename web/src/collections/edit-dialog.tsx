@@ -1,8 +1,6 @@
 import { AlignLeft, CalendarPlus, Image, Images, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button } from "@/ui/button.tsx";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/ui/dialog.tsx";
-import { Property, PropertyList, quietField } from "@/ui/property.tsx";
+import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Property, PropertyList, quietField } from "@kujoforall/paper-ui";
 import { useCreateCollection, useDeleteCollection, useUpdateCollection, type Collection, type Kind } from "./api.ts";
 
 const NOUN: Record<Kind, string> = { album: "album", mood: "mood" };

@@ -1,10 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Check, CircleAlert, CopyCheck, FolderOpen, ImagePlus, Images, RotateCw, X } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { cn } from "@/lib/utils.ts";
-import { RoughBox } from "@/sketch/rough.tsx";
-import { Button } from "@/ui/button.tsx";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/ui/dialog.tsx";
+import { cn } from "@kujoforall/paper-ui/lib/utils";
+import { RoughBox } from "@kujoforall/paper-ui/sketch";
+import { Button, Dialog, DialogContent, DialogDescription, DialogTitle } from "@kujoforall/paper-ui";
 import { pickFiles } from "./files.ts";
 import { clearStaged, closeUpload, stage, unstage, useUploadDialog } from "./modal-store.ts";
 import { Preview } from "./preview.tsx";

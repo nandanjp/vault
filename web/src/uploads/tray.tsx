@@ -1,8 +1,7 @@
 import { Check, ChevronDown, CircleAlert, CopyCheck, Maximize2, RotateCw, X } from "lucide-react";
 import { useState } from "react";
-import { cn } from "@/lib/utils.ts";
-import { Button } from "@/ui/button.tsx";
-import { Tooltip } from "@/ui/tooltip.tsx";
+import { cn } from "@kujoforall/paper-ui/lib/utils";
+import { Button, Tooltip } from "@kujoforall/paper-ui";
 import { openUpload, useUploadDialog } from "./modal-store.ts";
 import { clearSettled, isActive, retry, useUploads, type Upload } from "./store.ts";
 
