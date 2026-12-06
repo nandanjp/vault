@@ -73,9 +73,9 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent className="px-2">
-        {/* A branch decides whether it starts open when it mounts. Keyed on the
-            open page, so arriving at an album or a mood opens its branch. */}
-        <NavTree key={here?.id ?? "none"} nodes={nodes} activeId={here !== undefined ? `page:${here.id}` : destinationFor(pathname)?.id} link={NavLink} />
+        {/* Arriving at an album or a mood opens its branch (the kit's NavTree does
+            that itself); branches opened by hand stay open as pages change. */}
+        <NavTree nodes={nodes} activeId={here !== undefined ? `page:${here.id}` : destinationFor(pathname)?.id} link={NavLink} />
       </SidebarContent>
       <SidebarFooter>
         <AccentPicker />

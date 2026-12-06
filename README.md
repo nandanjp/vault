@@ -102,6 +102,9 @@ work.
   frame and first step (`StepDialog`, `FileDropArea`). Vault's own markup is left only
   in its patterns: the upload queue, the looks grid, the album picker, the mood board.
 - [x] **21 — The kit's motion.** Every transition runs on the kit's duration tokens.
+- [x] **22 — Pages that move.** Each page rises in as it arrives (the kit's rise-in, as
+      in endgame), and the sidebar keeps the branches you opened as pages change. On
+      paper-ui 0.5.1.
 - [ ] **Tests.** Deferred by decision — see ADR-0012.
 - [ ] **GPU processing step.** Designed for, not built — see ADR-0011.
 

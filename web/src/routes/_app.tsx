@@ -61,7 +61,12 @@ function AppLayout() {
             <SidebarTrigger />
             <span className="min-w-0 flex-1 truncate px-1 text-sm text-ink">{destinationFor(pathname)?.title}</span>
           </HeaderBar>
-          <Outlet />
+          {/* Each page rises in as it arrives (the kit's rise-in), as in endgame and
+              medialogue. Keyed by the path, so a new page plays it and opening a photo
+              (the same path, with ?photo) does not. */}
+          <div key={pathname} className="animate-rise-in">
+            <Outlet />
+          </div>
         </SidebarInset>
       </SidebarProvider>
       <DropZone />
