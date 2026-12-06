@@ -1,7 +1,7 @@
 import { Check, ChevronDown, CircleAlert, CopyCheck, Maximize2, RotateCw, X } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@kujoforall/paper-ui/lib/utils";
-import { Button, ProgressBar, Tooltip } from "@kujoforall/paper-ui";
+import { Button, Image, ProgressBar, Tooltip } from "@kujoforall/paper-ui";
 import { openUpload, useUploadDialog } from "./modal-store.ts";
 import { clearSettled, isActive, retry, useUploads, type Upload } from "./store.ts";
 
@@ -38,7 +38,7 @@ function Row({ upload }: { upload: Upload }) {
         {state === "ready" &&
           (upload.photoId !== undefined ? (
             // The first sight of the photo in the app: its own thumbnail.
-            <img src={`/media/${upload.photoId}/thumb`} alt="" className="size-6 rounded-small object-cover" />
+            <Image src={`/media/${upload.photoId}/thumb`} alt="" className="size-6 shrink-0 rounded-small" />
           ) : (
             <Check className="size-4 text-tag-green-ink" />
           ))}

@@ -3,7 +3,7 @@ import { Check, Images } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { photosQuery } from "@/photos/api.ts";
 import { cn } from "@kujoforall/paper-ui/lib/utils";
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, EmptyState } from "@kujoforall/paper-ui";
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, EmptyState, Image } from "@kujoforall/paper-ui";
 import { Loading, LoadFailed } from "@/shell/states.tsx";
 
 /* Choose photos from the library to put somewhere. Square crops here, unlike
@@ -89,12 +89,12 @@ export function PhotoPicker({
                       onClick={() => toggle(photo.id)}
                       className="relative block aspect-square w-full overflow-hidden bg-surface-sunken outline-offset-[-2px] disabled:cursor-default"
                     >
-                      <img
+                      <Image
                         src={`/media/${photo.id}/thumb`}
                         alt=""
                         loading="lazy"
                         decoding="async"
-                        className={cn("h-full w-full object-cover transition-[opacity,transform] duration-(--duration-fast)", (here || (full && !picked)) && "opacity-35", picked && "scale-90")}
+                        className={cn("h-full w-full transition-[opacity,scale] duration-(--duration-fast)", (here || (full && !picked)) && "opacity-35", picked && "scale-90")}
                       />
                       {(here || picked) && (
                         <span

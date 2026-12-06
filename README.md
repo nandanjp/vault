@@ -102,6 +102,27 @@ work.
   frame and first step (`StepDialog`, `FileDropArea`). Vault's own markup is left only
   in its patterns: the upload queue, the looks grid, the album picker, the mood board.
 - [x] **21 — The kit's motion.** Every transition runs on the kit's duration tokens.
+- [x] **22 — Pages that move.** Each page rises in as it arrives (the kit's rise-in, as
+      in endgame), and the sidebar keeps the branches you opened as pages change. On
+      paper-ui 0.5.1.
+- [x] **23 — Photos load as the kit's pictures.** The loading grid is the kit's Image
+      waiting for its picture, not a separate skeleton, so a screen looks the same from
+      the first paint until each photo fades in; album covers, the picker, the tray and
+      the look previews are the kit's Image too, with its loading and empty states.
+- [x] **24 — A board for every width.** A mood takes one of three arrangements by the
+      room it has (twelve by eight at 3:2 from 36rem, fitted to the screen's height;
+      six by eight at 3:4; two columns), never one arrangement stretched, so no place
+      turns into a sliver and photos are not cropped to match. Its photos are the
+      kit's Image.
+- [x] **25 — Search.** ⌘K (and Search at the top of the sidebar) opens the kit's
+      Spotlight over every page, album and mood, and Upload photos, as in endgame and
+      medialogue.
+- [x] **26 — Straight to the library.** Opening vault while signed in goes to the
+      library, not the front page; the owner can still reach the front page from
+      inside the app, and a link to one photo still shows that photo.
+- [x] **27 — Room under a mood.** Under the board: photos from the library to add, or
+      to swap in for a photo on a full board (into the same place), and the other
+      moods, with New mood; with no other mood, the kit's empty state invites one.
 - [ ] **Tests.** Deferred by decision — see ADR-0012.
 - [ ] **GPU processing step.** Designed for, not built — see ADR-0011.
 

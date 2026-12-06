@@ -4,7 +4,7 @@ import { BookImage, Images, Plus } from "lucide-react";
 import { useState } from "react";
 import { albumsQuery } from "@/collections/api.ts";
 import { NewCollection } from "@/collections/edit-dialog.tsx";
-import { Button, Page, PageHeader } from "@kujoforall/paper-ui";
+import { Button, Image, Page, PageHeader } from "@kujoforall/paper-ui";
 import { Empty, Loading, LoadFailed } from "@/shell/states.tsx";
 
 export const Route = createFileRoute("/_app/albums/")({ component: Albums });
@@ -52,13 +52,13 @@ function Albums() {
                     style={{ transform: `rotate(${index % 2 === 0 ? -1.8 : 1.8}deg)` }}
                   />
                   <div className="relative h-full overflow-hidden rounded-[14px] bg-surface-sunken shadow-md transition-transform duration-(--duration-slow) ease-out-notion group-hover:-translate-y-1">
-                    {album.coverPhotoId !== null ? (
-                      <img src={`/media/${album.coverPhotoId}/medium`} alt="" loading="lazy" className="h-full w-full object-cover" />
-                    ) : (
-                      <span className="flex h-full w-full items-center justify-center text-ink-disabled">
-                        <Images className="size-7" />
-                      </span>
-                    )}
+                    <Image
+                      src={album.coverPhotoId === null ? null : `/media/${album.coverPhotoId}/medium`}
+                      alt=""
+                      loading="lazy"
+                      icon={<Images />}
+                      className="h-full w-full"
+                    />
                   </div>
                 </div>
                 <p className="mt-4 truncate text-h3 text-ink">{album.title}</p>

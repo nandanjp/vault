@@ -8,12 +8,14 @@ import {
   SidebarFooter,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
   type NavNode,
 } from "@kujoforall/paper-ui";
-import { BookImage, Globe, Heart, Images, LogOut, Shapes } from "lucide-react";
+import { BookImage, Globe, Heart, Images, LogOut, Search, Shapes } from "lucide-react";
+import { formatShortcut } from "@kujoforall/paper-ui/lib/keys";
 import { useEffect, type ComponentPropsWithoutRef } from "react";
 import { albumsQuery, moodsQuery } from "@/collections/api.ts";
 import { useSignOut } from "@/lib/session.ts";
@@ -39,7 +41,7 @@ function NavLink({ href, ...props }: ComponentPropsWithoutRef<"a">) {
    destinations, with each album and mood as a page of its own under its kind,
    the colour theme and sign-out at the foot. A drawer on a phone, closed again
    when a page is chosen. */
-export function AppSidebar() {
+export function AppSidebar({ onSearch }: { onSearch: () => void }) {
   const { pathname } = useLocation();
   const router = useRouter();
   const signOut = useSignOut();
@@ -65,17 +67,24 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild tooltip="vault">
-              <Link to="/">
+              <Link to="/library">
                 <Wordmark />
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton tooltip="Search" onClick={onSearch}>
+              <Search />
+              <span>Search</span>
+            </SidebarMenuButton>
+            <SidebarMenuBadge className="max-md:hidden">{formatShortcut("mod+k")}</SidebarMenuBadge>
+          </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent className="px-2">
-        {/* A branch decides whether it starts open when it mounts. Keyed on the
-            open page, so arriving at an album or a mood opens its branch. */}
-        <NavTree key={here?.id ?? "none"} nodes={nodes} activeId={here !== undefined ? `page:${here.id}` : destinationFor(pathname)?.id} link={NavLink} />
+        {/* Arriving at an album or a mood opens its branch (the kit's NavTree does
+            that itself); branches opened by hand stay open as pages change. */}
+        <NavTree nodes={nodes} activeId={here !== undefined ? `page:${here.id}` : destinationFor(pathname)?.id} link={NavLink} />
       </SidebarContent>
       <SidebarFooter>
         <AccentPicker />
