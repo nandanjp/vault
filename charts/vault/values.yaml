@@ -1,7 +1,7 @@
 image:
   repository: nandanjp/vault
   # Rewritten by CI on every push to main. Must stay an immutable sha- tag.
-  tag: sha-83c9e3e
+  tag: sha-8180828
   pullPolicy: IfNotPresent
 
 service:
