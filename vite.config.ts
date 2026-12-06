@@ -31,6 +31,7 @@ export default defineConfig({
   },
   server: {
     // `npm run dev:web` talks to `npm run dev`.
-    proxy: { "/health": "http://localhost:8080", "/api": "http://localhost:8080" },
+    // Photos are served by the API server too (/media/:id/:size).
+    proxy: { "/health": "http://localhost:8080", "/api": "http://localhost:8080", "/media": "http://localhost:8080" },
   },
 });
