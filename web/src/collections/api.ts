@@ -107,3 +107,11 @@ export function useReorderCollection(id: string) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: COLLECTIONS }),
   });
 }
+
+/** One photo out of a full mood and another into its place: removed, added, then put where the first was, so the board keeps its emphasis. */
+export const useSwapInCollection = (id: string) =>
+  useCollectionMutation(async ({ out, into, order }: { out: string; into: string; order: string[] }) => {
+    must(await api.collections[":id"].photos.$delete({ param: { id }, json: { photoIds: [out] } }), "remove from mood");
+    must(await api.collections[":id"].photos.$post({ param: { id }, json: { photoIds: [into] } }), "add to mood");
+    must(await api.collections[":id"].order.$put({ param: { id }, json: { photoIds: order.map((p) => (p === out ? into : p)) } }), "reorder mood");
+  });

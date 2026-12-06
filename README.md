@@ -120,6 +120,9 @@ work.
 - [x] **26 — Straight to the library.** Opening vault while signed in goes to the
       library, not the front page; the owner can still reach the front page from
       inside the app, and a link to one photo still shows that photo.
+- [x] **27 — Room under a mood.** Under the board: photos from the library to add, or
+      to swap in for a photo on a full board (into the same place), and the other
+      moods, with New mood; with no other mood, the kit's empty state invites one.
 - [ ] **Tests.** Deferred by decision — see ADR-0012.
 - [ ] **GPU processing step.** Designed for, not built — see ADR-0011.
 

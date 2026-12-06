@@ -6,6 +6,7 @@ import { z } from "zod";
 import { collectionQuery, useAddToCollection, useRemoveFromCollection, useReorderCollection, type CollectionDetail } from "@/collections/api.ts";
 import { MOOD_LIMIT, MoodBoard } from "@/collections/board.tsx";
 import { EditCollection } from "@/collections/edit-dialog.tsx";
+import { MoodRoom } from "@/collections/mood-room.tsx";
 import { PhotoPicker } from "@/collections/picker.tsx";
 import { Lightbox } from "@/photos/lightbox.tsx";
 import { Button, NotFound, Page, Tooltip } from "@kujoforall/paper-ui";
@@ -87,6 +88,8 @@ function Mood({ mood, open }: { mood: CollectionDetail; open: string | undefined
       <div ref={board}>
         <MoodBoard photos={mood.photos} onAdd={() => setPicking(true)} onReorder={(ids) => reorder.mutate(ids)} />
       </div>
+
+      <MoodRoom mood={mood} onPickMore={() => setPicking(true)} />
 
       {open !== undefined && (
         <Lightbox
