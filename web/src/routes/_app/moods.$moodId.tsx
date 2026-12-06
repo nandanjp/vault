@@ -9,7 +9,7 @@ import { EditCollection } from "@/collections/edit-dialog.tsx";
 import { MoodRoom } from "@/collections/mood-room.tsx";
 import { PhotoPicker } from "@/collections/picker.tsx";
 import { Lightbox } from "@/photos/lightbox.tsx";
-import { Button, NotFound, Page, Tooltip } from "@kujoforall/paper-ui";
+import { Button, NotFound, Page } from "@kujoforall/paper-ui";
 import { Loading } from "@/shell/states.tsx";
 
 export const Route = createFileRoute("/_app/moods/$moodId")({
@@ -61,9 +61,10 @@ function Mood({ mood, open }: { mood: CollectionDetail; open: string | undefined
     <Page className="pb-10">
       {/* One compact row, so the board gets the screen. */}
       <header className="mb-5 flex flex-wrap items-end gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-1">
+        {/* Never narrower than a title can be read at: on a phone the buttons wrap under it. */}
+        <div className="min-w-[min(14rem,100%)] flex-1">
           <p className="mb-1 text-sm font-medium text-accent-text">
-            <Link to="/moods" className="hover:underline">
+            <Link to="/moods" className="-my-1.5 inline-block py-1.5 hover:underline">
               Moods
             </Link>
           </p>
@@ -99,37 +100,22 @@ function Mood({ mood, open }: { mood: CollectionDetail; open: string | undefined
           onClose={close}
           actions={(photo) => {
             const at = mood.photos.findIndex((p) => p.id === photo.id);
-            if (at === -1) return null;
-            return (
-              <>
-                {/* A place earlier is a larger place: the first is the largest. */}
-                <Tooltip content="Move to an earlier place" side="bottom">
-                  <Button variant="ghost" size="icon" aria-label="Move to an earlier place" disabled={at === 0} onClick={() => move(photo.id, -1)}>
-                    <ArrowLeftToLine />
-                  </Button>
-                </Tooltip>
-                <Tooltip content="Move to a later place" side="bottom">
-                  <Button variant="ghost" size="icon" aria-label="Move to a later place" disabled={at === count - 1} onClick={() => move(photo.id, 1)}>
-                    <ArrowRightToLine />
-                  </Button>
-                </Tooltip>
-                <Tooltip content="Remove from this mood" side="bottom">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Remove from this mood"
-                    onClick={() => {
-                      const next = mood.photos[at + 1] ?? mood.photos[at - 1];
-                      remove.mutate([photo.id]);
-                      if (next !== undefined) show(next.id);
-                      else close();
-                    }}
-                  >
-                    <FolderMinus />
-                  </Button>
-                </Tooltip>
-              </>
-            );
+            if (at === -1) return [];
+            return [
+              // A place earlier is a larger place: the first is the largest.
+              { label: "Move to an earlier place", icon: ArrowLeftToLine, disabled: at === 0, onSelect: () => move(photo.id, -1) },
+              { label: "Move to a later place", icon: ArrowRightToLine, disabled: at === count - 1, onSelect: () => move(photo.id, 1) },
+              {
+                label: "Remove from this mood",
+                icon: FolderMinus,
+                onSelect: () => {
+                  const next = mood.photos[at + 1] ?? mood.photos[at - 1];
+                  remove.mutate([photo.id]);
+                  if (next !== undefined) show(next.id);
+                  else close();
+                },
+              },
+            ];
           }}
         />
       )}

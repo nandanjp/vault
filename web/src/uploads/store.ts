@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { MAX_UPLOAD_BYTES } from "../../../src/uploads/limits.ts";
 import { api } from "@/lib/api.ts";
+import { formatBytes } from "@kujoforall/paper-ui/lib/number";
 
 /* The upload queue (ADR-0007). It lives outside React and outside the query
    cache: uploads must survive navigation, and fetch cannot report progress.
@@ -68,9 +69,6 @@ const set = (item: Item, patch: Partial<Item>): void => {
 
 const ACTIVE: UploadState[] = ["waiting", "hashing", "hashed", "queued", "uploading", "retrying"];
 export const isActive = (state: UploadState): boolean => ACTIVE.includes(state);
-
-// Binary megabytes, to agree with the limit as it is stated to the owner.
-const megabytes = (bytes: number): string => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 
 const sentence = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -307,7 +305,7 @@ export const fileOf = (key: number): File | undefined => items.find((i) => i.key
 /** The same checks the queue makes on arrival, for saying so before anything is sent. */
 export function refusal(file: File): string | undefined {
   if (file.type !== "image/jpeg") return "Not a JPEG";
-  if (file.size > MAX_UPLOAD_BYTES) return `${megabytes(file.size)} is over the 32 MB limit`;
+  if (file.size > MAX_UPLOAD_BYTES) return `${formatBytes(file.size)} is over the 32 MB limit`;
   return undefined;
 }
 

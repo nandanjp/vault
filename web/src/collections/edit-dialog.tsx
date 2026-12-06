@@ -1,4 +1,5 @@
 import { AlignLeft, CalendarPlus, Image as ImageIcon, Images, Trash2 } from "lucide-react";
+import { finePointer } from "@kujoforall/paper-ui/lib/pointer";
 import { useEffect, useState } from "react";
 import {
   Button,
@@ -178,7 +179,8 @@ export function NewCollection({
           <Input
             variant="quiet"
             aria-label="Name"
-            autoFocus
+            // Not on a phone, where the keyboard came up over the dialog as it opened.
+            autoFocus={finePointer()}
             value={title}
             placeholder={`Name the new ${noun}`}
             onChange={(e) => setTitle(e.target.value)}

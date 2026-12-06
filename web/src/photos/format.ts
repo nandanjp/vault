@@ -1,4 +1,5 @@
 import type { Photo } from "./api.ts";
+import { formatBytes } from "@kujoforall/paper-ui/lib/number";
 
 // "2026-10-04T17:23:45" is the camera's wall clock. Built from its parts so
 // the viewer's time zone cannot move it to another hour or another day.
@@ -50,7 +51,7 @@ export function dimensions(photo: Photo): string | null {
   return `${photo.width} × ${photo.height} (${trim((photo.width * photo.height) / 1_000_000)} MP)`;
 }
 
-export const fileSize = (photo: Photo): string => `${trim(photo.bytes / (1024 * 1024))} MB`;
+export const fileSize = (photo: Photo): string => formatBytes(photo.bytes);
 
 /** Width over height as shown, with a sane stand-in before the photo has been measured. */
 export const aspect = (photo: Photo): number =>
