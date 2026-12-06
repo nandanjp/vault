@@ -19,7 +19,13 @@ function Choose() {
     <FileDropArea
       onFiles={stage}
       title="Drop photos here"
-      hint="JPEGs up to 32 MB each. A whole folder works too."
+      hint={
+        <>
+          JPEGs up to 32 MB each.
+          {/* Folders are offered where they can be chosen: not on a touch screen. */}
+          <span className="[@media(pointer:coarse)]:hidden"> A whole folder works too.</span>
+        </>
+      }
       accept="image/jpeg"
       keepInFolder={isPhoto}
       className="h-full min-h-64"

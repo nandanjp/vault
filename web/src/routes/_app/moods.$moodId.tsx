@@ -61,9 +61,10 @@ function Mood({ mood, open }: { mood: CollectionDetail; open: string | undefined
     <Page className="pb-10">
       {/* One compact row, so the board gets the screen. */}
       <header className="mb-5 flex flex-wrap items-end gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-1">
+        {/* Never narrower than a title can be read at: on a phone the buttons wrap under it. */}
+        <div className="min-w-[min(14rem,100%)] flex-1">
           <p className="mb-1 text-sm font-medium text-accent-text">
-            <Link to="/moods" className="hover:underline">
+            <Link to="/moods" className="-my-1.5 inline-block py-1.5 hover:underline">
               Moods
             </Link>
           </p>

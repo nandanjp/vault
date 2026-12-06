@@ -7,6 +7,7 @@ import { frontPageQuery, useArrangeFrontPage } from "@/photos/api.ts";
 import { Lightbox } from "@/photos/lightbox.tsx";
 import { Button, Page, PageHeader } from "@kujoforall/paper-ui";
 import { Empty, Loading, LoadFailed } from "@/shell/states.tsx";
+import { useIsPhone } from "@kujoforall/paper-ui/hooks/use-media-query";
 
 export const Route = createFileRoute("/_app/front-page")({
   validateSearch: z.object({ photo: z.string().optional() }),
@@ -22,6 +23,7 @@ function FrontPage() {
   const navigate = useNavigate();
   const query = useQuery(frontPageQuery);
   const arrange = useArrangeFrontPage();
+  const phone = useIsPhone();
   const photos = query.data?.photos ?? [];
 
   const show = (id: string) => void navigate({ to: ".", search: (prev) => ({ ...prev, photo: id }), replace: true });
@@ -46,8 +48,8 @@ function FrontPage() {
             <Link to="/" className="underline decoration-ink-tertiary underline-offset-2 hover:text-ink-secondary">
               the front page
             </Link>{" "}
-            in this order. Drag a photo to move it; the first ones lie on top of the pile. Visitors get the picture and the month it was taken,
-            never the original file.
+            in this order. {phone ? "To move a photo, open it and choose More" : "Drag a photo to move it"}; the first ones lie on top of the pile.
+            Visitors get the picture and the month it was taken, never the original file.
           </>
         }
         actions={

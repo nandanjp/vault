@@ -13,6 +13,7 @@ import { monthLabel } from "@/photos/format.ts";
 import { Lightbox } from "@/photos/lightbox.tsx";
 import { Button, Image, NotFound, Page } from "@kujoforall/paper-ui";
 import { Empty, Loading } from "@/shell/states.tsx";
+import { useIsPhone } from "@kujoforall/paper-ui/hooks/use-media-query";
 
 export const Route = createFileRoute("/_app/albums/$albumId")({
   validateSearch: z.object({ photo: z.string().optional() }),
@@ -43,6 +44,7 @@ function Album({ album, open }: { album: CollectionDetail; open: string | undefi
   const show = (id: string) => void navigate({ to: ".", search: (prev) => ({ ...prev, photo: id }), replace: true });
   const close = () => void navigate({ to: ".", search: (prev) => ({ ...prev, photo: undefined }), viewTransition: true });
   const count = album.photos.length;
+  const phone = useIsPhone();
   const cover = album.photos.find((p) => p.id === album.coverPhotoId);
   const when = span(album.photos);
 
@@ -63,7 +65,7 @@ function Album({ album, open }: { album: CollectionDetail; open: string | undefi
       <header className="mb-10 grid items-center gap-x-12 gap-y-8 @4xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="min-w-0">
           <p className="mb-3 text-sm font-medium text-accent-text">
-            <Link to="/albums" className="hover:underline">
+            <Link to="/albums" className="-my-1.5 inline-block py-1.5 hover:underline">
               Albums
             </Link>
           </p>
@@ -109,7 +111,12 @@ function Album({ album, open }: { album: CollectionDetail; open: string | undefi
         <Empty icon={ImageUp} title="Nothing in here yet" description="Add photos from the library." seed={53} />
       ) : (
         <>
-          {count > 1 && <p className="mb-3 text-sm text-ink-tertiary">Drag a photo to move it, or open one and use the arrows in its toolbar.</p>}
+          {count > 1 && (
+            <p className="mb-3 text-sm text-ink-tertiary">
+              {/* Dragging is a mouse's; a phone moves a photo from the viewer's More. */}
+              {phone ? "To move a photo, open it and choose More." : "Drag a photo to move it, or open one and use the arrows in its toolbar."}
+            </p>
+          )}
           <AlbumGrid photos={album.photos} onReorder={(ids) => reorder.mutate(ids)} />
         </>
       )}
