@@ -109,6 +109,11 @@ work.
       waiting for its picture, not a separate skeleton, so a screen looks the same from
       the first paint until each photo fades in; album covers, the picker, the tray and
       the look previews are the kit's Image too, with its loading and empty states.
+- [x] **24 — A board for every width.** A mood takes one of three arrangements by the
+      room it has (twelve by eight at 3:2 from 36rem, fitted to the screen's height;
+      six by eight at 3:4; two columns), never one arrangement stretched, so no place
+      turns into a sliver and photos are not cropped to match. Its photos are the
+      kit's Image.
 - [ ] **Tests.** Deferred by decision — see ADR-0012.
 - [ ] **GPU processing step.** Designed for, not built — see ADR-0011.
 
