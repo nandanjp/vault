@@ -11,7 +11,7 @@ import { setActivePhoto } from "@/photos/active.ts";
 import type { Photo } from "@/photos/api.ts";
 import { monthLabel } from "@/photos/format.ts";
 import { Lightbox } from "@/photos/lightbox.tsx";
-import { Button, Image, NotFound, Page, Tooltip } from "@kujoforall/paper-ui";
+import { Button, Image, NotFound, Page } from "@kujoforall/paper-ui";
 import { Empty, Loading } from "@/shell/states.tsx";
 
 export const Route = createFileRoute("/_app/albums/$albumId")({
@@ -123,48 +123,23 @@ function Album({ album, open }: { album: CollectionDetail; open: string | undefi
           actions={(photo) => {
             const at = album.photos.findIndex((p) => p.id === photo.id);
             // Only for a photo that is in this album; a stale link may not be.
-            if (at === -1) return null;
-            return (
-              <>
-                <Tooltip content="Move earlier in the album" side="bottom">
-                  <Button variant="ghost" size="icon" aria-label="Move earlier in the album" disabled={at === 0} onClick={() => move(photo.id, -1)}>
-                    <ArrowLeftToLine />
-                  </Button>
-                </Tooltip>
-                <Tooltip content="Move later in the album" side="bottom">
-                  <Button variant="ghost" size="icon" aria-label="Move later in the album" disabled={at === count - 1} onClick={() => move(photo.id, 1)}>
-                    <ArrowRightToLine />
-                  </Button>
-                </Tooltip>
-                <Tooltip content={album.coverPhotoId === photo.id ? "This is the cover" : "Use as the album cover"} side="bottom">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Use as the album cover"
-                    aria-pressed={album.coverPhotoId === photo.id}
-                    onClick={() => update.mutate({ coverPhotoId: photo.id })}
-                    className={album.coverPhotoId === photo.id ? "text-accent-text" : undefined}
-                  >
-                    <ImageUp />
-                  </Button>
-                </Tooltip>
-                <Tooltip content="Remove from this album" side="bottom">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Remove from this album"
-                    onClick={() => {
-                      const next = album.photos[at + 1] ?? album.photos[at - 1];
-                      remove.mutate([photo.id]);
-                      if (next !== undefined) show(next.id);
-                      else close();
-                    }}
-                  >
-                    <FolderMinus />
-                  </Button>
-                </Tooltip>
-              </>
-            );
+            if (at === -1) return [];
+            const cover = album.coverPhotoId === photo.id;
+            return [
+              { label: "Move earlier in the album", icon: ArrowLeftToLine, disabled: at === 0, onSelect: () => move(photo.id, -1) },
+              { label: "Move later in the album", icon: ArrowRightToLine, disabled: at === count - 1, onSelect: () => move(photo.id, 1) },
+              { label: cover ? "This is the cover" : "Use as the album cover", icon: ImageUp, pressed: cover, onSelect: () => update.mutate({ coverPhotoId: photo.id }) },
+              {
+                label: "Remove from this album",
+                icon: FolderMinus,
+                onSelect: () => {
+                  const next = album.photos[at + 1] ?? album.photos[at - 1];
+                  remove.mutate([photo.id]);
+                  if (next !== undefined) show(next.id);
+                  else close();
+                },
+              },
+            ];
           }}
         />
       )}

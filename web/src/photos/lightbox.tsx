@@ -11,6 +11,7 @@ import {
   HardDrive,
   Heart,
   Lock,
+  MoreHorizontal,
   PanelLeft,
   PanelRight,
   RotateCw,
@@ -26,7 +27,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MOOD_LIMIT } from "../../../src/collections/limits.ts";
 import { albumsQuery, moodsQuery, useAddToCollection, type Collection } from "@/collections/api.ts";
 import { cn } from "@kujoforall/paper-ui/lib/utils";
-import { Badge, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, ImageViewer, Segmented, type TagColor, toggleSidebar, Tooltip, useConfirm, useToast, type ViewerItem } from "@kujoforall/paper-ui";
+import { useIsPhone } from "@kujoforall/paper-ui/hooks/use-media-query";
+import { Badge, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, ImageViewer, Segmented, type TagColor, toggleSidebar, Tooltip, useConfirm, useToast, type ViewerItem } from "@kujoforall/paper-ui";
 import { setActivePhoto } from "./active.ts";
 import { photoQuery, useDeletePhoto, useRetryPhoto, useSetFavourite, useSetPublic, type Photo } from "./api.ts";
 import { LOOKS, lookCss, LooksPanel } from "./filters.tsx";
@@ -169,6 +171,10 @@ function AddTo({ photo }: { photo: Photo }) {
    It is laid over the page but not over the sidebar, which stays where it is
    and works as usual; for that the dialog is not modal, so nothing outside
    it is switched off. `photos` is the list behind it, in order, for stepping. */
+
+/** Something the place it was opened from offers for the photo: an album's "remove", say. A button on a computer, an item under More on a phone. */
+export type LightboxAction = { label: string; icon: LucideIcon; onSelect: () => void; disabled?: boolean; pressed?: boolean };
+
 export function Lightbox({
   id,
   photos,
@@ -180,8 +186,8 @@ export function Lightbox({
   photos: Photo[];
   onShow: (id: string) => void;
   onClose: () => void;
-  /** Extra buttons for the place it was opened from: an album's "remove", say. */
-  actions?: (photo: Photo) => ReactNode;
+  /** What the place it was opened from offers for the photo (see LightboxAction). */
+  actions?: (photo: Photo) => LightboxAction[];
 }) {
   const index = photos.findIndex((p) => p.id === id);
   // Opened from a link to a photo the list has not paged in yet.
@@ -236,6 +242,12 @@ export function Lightbox({
   const toggleFavourite = () => {
     if (photo !== undefined && photo.status === "ready") setFavourite.mutate({ id: photo.id, favourite: !photo.favourite });
   };
+  const togglePublic = () => {
+    if (photo !== undefined && photo.status === "ready") setPublic.mutate({ id: photo.id, isPublic: !photo.public });
+  };
+  // A phone's bar holds a few buttons; the rest go under More.
+  const phone = useIsPhone();
+  const extra = photo === undefined ? [] : (actions?.(photo) ?? []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -305,11 +317,14 @@ export function Lightbox({
         panelOpen={panel !== null}
         toolbar={
           <>
-            <Tooltip content="Sidebar" shortcut="⌘\" side="bottom">
-              <Button variant="ghost" size="icon" aria-label="Toggle the sidebar" onClick={toggleSidebar} className="order-first">
-                <PanelLeft />
-              </Button>
-            </Tooltip>
+            {/* On a phone the sidebar is a drawer behind the viewer; nothing to toggle here. */}
+            {!phone && (
+              <Tooltip content="Sidebar" shortcut="⌘\\" side="bottom">
+                <Button variant="ghost" size="icon" aria-label="Toggle the sidebar" onClick={toggleSidebar}>
+                  <PanelLeft />
+                </Button>
+              </Tooltip>
+            )}
             {photo !== undefined && (
               <>
                 {photo.status === "ready" && (
@@ -319,35 +334,54 @@ export function Lightbox({
                     </Button>
                   </Tooltip>
                 )}
-                {photo.status === "ready" && (
+                {!phone && photo.status === "ready" && (
                   <Tooltip content={photo.public ? "On the front page. Take it off" : "Show on the front page"} side="bottom">
                     <Button
                       variant="ghost"
                       size="icon"
                       aria-label="Show on the front page"
                       aria-pressed={photo.public}
-                      onClick={() => setPublic.mutate({ id: photo.id, isPublic: !photo.public })}
+                      onClick={togglePublic}
                       className={photo.public ? "text-accent-text" : undefined}
                     >
                       <Globe />
                     </Button>
                   </Tooltip>
                 )}
-                {actions?.(photo)}
+                {!phone &&
+                  extra.map((action) => (
+                    <Tooltip key={action.label} content={action.label} side="bottom">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={action.label}
+                        aria-pressed={action.pressed}
+                        disabled={action.disabled}
+                        onClick={action.onSelect}
+                        className={action.pressed ? "text-accent-text" : undefined}
+                      >
+                        <action.icon />
+                      </Button>
+                    </Tooltip>
+                  ))}
                 <AddTo photo={photo} />
-                <Tooltip content="Download the original" side="bottom">
-                  <Button asChild variant="ghost" size="icon">
-                    <a href={`/media/${photo.id}/original`} aria-label="Download the original">
-                      <Download />
-                    </a>
-                  </Button>
-                </Tooltip>
-                <Tooltip content="Delete" shortcut="⌫" side="bottom">
-                  <Button variant="ghost" size="icon" aria-label="Delete" onClick={() => void askDelete()}>
-                    <Trash2 />
-                  </Button>
-                </Tooltip>
-                {photo.status === "ready" && (
+                {!phone && (
+                  <>
+                    <Tooltip content="Download the original" side="bottom">
+                      <Button asChild variant="ghost" size="icon">
+                        <a href={`/media/${photo.id}/original`} aria-label="Download the original">
+                          <Download />
+                        </a>
+                      </Button>
+                    </Tooltip>
+                    <Tooltip content="Delete" shortcut="⌫" side="bottom">
+                      <Button variant="ghost" size="icon" aria-label="Delete" onClick={() => void askDelete()}>
+                        <Trash2 />
+                      </Button>
+                    </Tooltip>
+                  </>
+                )}
+                {!phone && photo.status === "ready" && (
                   <Tooltip content={panel === "looks" ? "Hide looks" : "Try a look"} shortcut="E" side="bottom">
                     <Button variant="ghost" size="icon" aria-label="Try a look" aria-pressed={panel === "looks"} onClick={toggleLooks} className={panel === "looks" ? "bg-tint-hover" : undefined}>
                       <SlidersHorizontal />
@@ -359,6 +393,48 @@ export function Lightbox({
                     <PanelRight />
                   </Button>
                 </Tooltip>
+                {/* A phone's bar keeps the few things done most; the rest are one tap further. */}
+                {phone && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" aria-label="More">
+                        <MoreHorizontal />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-60">
+                      {photo.status === "ready" && (
+                        <DropdownMenuItem onSelect={togglePublic}>
+                          <Globe />
+                          {photo.public ? "Take off the front page" : "Show on the front page"}
+                        </DropdownMenuItem>
+                      )}
+                      {photo.status === "ready" && (
+                        <DropdownMenuItem onSelect={toggleLooks}>
+                          <SlidersHorizontal />
+                          {panel === "looks" ? "Hide looks" : "Try a look"}
+                        </DropdownMenuItem>
+                      )}
+                      {extra.length > 0 && <DropdownMenuSeparator />}
+                      {extra.map((action) => (
+                        <DropdownMenuItem key={action.label} disabled={action.disabled} onSelect={action.onSelect}>
+                          <action.icon />
+                          {action.label}
+                        </DropdownMenuItem>
+                      ))}
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem asChild>
+                        <a href={`/media/${photo.id}/original`}>
+                          <Download />
+                          Download the original
+                        </a>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem danger onSelect={() => void askDelete()}>
+                        <Trash2 />
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
               </>
             )}
           </>

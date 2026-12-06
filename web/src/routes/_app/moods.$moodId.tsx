@@ -9,7 +9,7 @@ import { EditCollection } from "@/collections/edit-dialog.tsx";
 import { MoodRoom } from "@/collections/mood-room.tsx";
 import { PhotoPicker } from "@/collections/picker.tsx";
 import { Lightbox } from "@/photos/lightbox.tsx";
-import { Button, NotFound, Page, Tooltip } from "@kujoforall/paper-ui";
+import { Button, NotFound, Page } from "@kujoforall/paper-ui";
 import { Loading } from "@/shell/states.tsx";
 
 export const Route = createFileRoute("/_app/moods/$moodId")({
@@ -99,37 +99,22 @@ function Mood({ mood, open }: { mood: CollectionDetail; open: string | undefined
           onClose={close}
           actions={(photo) => {
             const at = mood.photos.findIndex((p) => p.id === photo.id);
-            if (at === -1) return null;
-            return (
-              <>
-                {/* A place earlier is a larger place: the first is the largest. */}
-                <Tooltip content="Move to an earlier place" side="bottom">
-                  <Button variant="ghost" size="icon" aria-label="Move to an earlier place" disabled={at === 0} onClick={() => move(photo.id, -1)}>
-                    <ArrowLeftToLine />
-                  </Button>
-                </Tooltip>
-                <Tooltip content="Move to a later place" side="bottom">
-                  <Button variant="ghost" size="icon" aria-label="Move to a later place" disabled={at === count - 1} onClick={() => move(photo.id, 1)}>
-                    <ArrowRightToLine />
-                  </Button>
-                </Tooltip>
-                <Tooltip content="Remove from this mood" side="bottom">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Remove from this mood"
-                    onClick={() => {
-                      const next = mood.photos[at + 1] ?? mood.photos[at - 1];
-                      remove.mutate([photo.id]);
-                      if (next !== undefined) show(next.id);
-                      else close();
-                    }}
-                  >
-                    <FolderMinus />
-                  </Button>
-                </Tooltip>
-              </>
-            );
+            if (at === -1) return [];
+            return [
+              // A place earlier is a larger place: the first is the largest.
+              { label: "Move to an earlier place", icon: ArrowLeftToLine, disabled: at === 0, onSelect: () => move(photo.id, -1) },
+              { label: "Move to a later place", icon: ArrowRightToLine, disabled: at === count - 1, onSelect: () => move(photo.id, 1) },
+              {
+                label: "Remove from this mood",
+                icon: FolderMinus,
+                onSelect: () => {
+                  const next = mood.photos[at + 1] ?? mood.photos[at - 1];
+                  remove.mutate([photo.id]);
+                  if (next !== undefined) show(next.id);
+                  else close();
+                },
+              },
+            ];
           }}
         />
       )}

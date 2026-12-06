@@ -5,7 +5,7 @@ import { z } from "zod";
 import { AlbumGrid } from "@/collections/album-grid.tsx";
 import { frontPageQuery, useArrangeFrontPage } from "@/photos/api.ts";
 import { Lightbox } from "@/photos/lightbox.tsx";
-import { Button, Page, PageHeader, Tooltip } from "@kujoforall/paper-ui";
+import { Button, Page, PageHeader } from "@kujoforall/paper-ui";
 import { Empty, Loading, LoadFailed } from "@/shell/states.tsx";
 
 export const Route = createFileRoute("/_app/front-page")({
@@ -75,21 +75,11 @@ function FrontPage() {
           onClose={close}
           actions={(photo) => {
             const at = photos.findIndex((p) => p.id === photo.id);
-            if (at === -1) return null;
-            return (
-              <>
-                <Tooltip content="Move earlier on the front page" side="bottom">
-                  <Button variant="ghost" size="icon" aria-label="Move earlier on the front page" disabled={at === 0} onClick={() => move(photo.id, -1)}>
-                    <ArrowLeftToLine />
-                  </Button>
-                </Tooltip>
-                <Tooltip content="Move later on the front page" side="bottom">
-                  <Button variant="ghost" size="icon" aria-label="Move later on the front page" disabled={at === photos.length - 1} onClick={() => move(photo.id, 1)}>
-                    <ArrowRightToLine />
-                  </Button>
-                </Tooltip>
-              </>
-            );
+            if (at === -1) return [];
+            return [
+              { label: "Move earlier on the front page", icon: ArrowLeftToLine, disabled: at === 0, onSelect: () => move(photo.id, -1) },
+              { label: "Move later on the front page", icon: ArrowRightToLine, disabled: at === photos.length - 1, onSelect: () => move(photo.id, 1) },
+            ];
           }}
         />
       )}
