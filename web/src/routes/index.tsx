@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
+import { isFirstLoad } from "@/lib/first-load.ts";
 import { sessionQuery } from "@/lib/session.ts";
 import { monthCaption, publicPhotosQuery, type PublicPhoto } from "@/public/api.ts";
 import { PublicViewer } from "@/public/viewer.tsx";
@@ -11,6 +12,15 @@ import { Button, TAG_COLORS, ThemeToggle } from "@kujoforall/paper-ui";
 
 export const Route = createFileRoute("/")({
   validateSearch: z.object({ photo: z.string().optional() }),
+  // Opening vault while signed in goes straight to the library: the front page is
+  // for visitors. Only when vault is opened here, not when the owner comes to the
+  // front page from inside the app (Front page's "View it"), and not for a link to
+  // one photo, which shows that photo.
+  beforeLoad: async ({ context, cause, search }) => {
+    if (cause !== "enter" || !isFirstLoad() || search.photo !== undefined) return;
+    const session = await context.queryClient.ensureQueryData(sessionQuery);
+    if (session.owner) throw redirect({ to: "/library", replace: true });
+  },
   component: Landing,
 });
 

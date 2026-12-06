@@ -117,6 +117,9 @@ work.
 - [x] **25 — Search.** ⌘K (and Search at the top of the sidebar) opens the kit's
       Spotlight over every page, album and mood, and Upload photos, as in endgame and
       medialogue.
+- [x] **26 — Straight to the library.** Opening vault while signed in goes to the
+      library, not the front page; the owner can still reach the front page from
+      inside the app, and a link to one photo still shows that photo.
 - [ ] **Tests.** Deferred by decision — see ADR-0012.
 - [ ] **GPU processing step.** Designed for, not built — see ADR-0011.
 

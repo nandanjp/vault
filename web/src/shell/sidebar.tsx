@@ -67,7 +67,7 @@ export function AppSidebar({ onSearch }: { onSearch: () => void }) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild tooltip="vault">
-              <Link to="/">
+              <Link to="/library">
                 <Wordmark />
               </Link>
             </SidebarMenuButton>
