@@ -105,6 +105,10 @@ work.
 - [x] **22 — Pages that move.** Each page rises in as it arrives (the kit's rise-in, as
       in endgame), and the sidebar keeps the branches you opened as pages change. On
       paper-ui 0.5.1.
+- [x] **23 — Photos load as the kit's pictures.** The loading grid is the kit's Image
+      waiting for its picture, not a separate skeleton, so a screen looks the same from
+      the first paint until each photo fades in; album covers, the picker, the tray and
+      the look previews are the kit's Image too, with its loading and empty states.
 - [ ] **Tests.** Deferred by decision — see ADR-0012.
 - [ ] **GPU processing step.** Designed for, not built — see ADR-0011.
 

@@ -11,7 +11,7 @@ import { setActivePhoto } from "@/photos/active.ts";
 import type { Photo } from "@/photos/api.ts";
 import { monthLabel } from "@/photos/format.ts";
 import { Lightbox } from "@/photos/lightbox.tsx";
-import { Button, NotFound, Page, Tooltip } from "@kujoforall/paper-ui";
+import { Button, Image, NotFound, Page, Tooltip } from "@kujoforall/paper-ui";
 import { Empty, Loading } from "@/shell/states.tsx";
 
 export const Route = createFileRoute("/_app/albums/$albumId")({
@@ -94,11 +94,12 @@ function Album({ album, open }: { album: CollectionDetail; open: string | undefi
             className="group block max-h-[62dvh] overflow-hidden rounded-[20px] shadow-md outline-offset-4"
             style={{ aspectRatio: Math.max(1, (cover.width ?? 3) / (cover.height ?? 2)) }}
           >
-            <img
+            <Image
               src={`/media/${cover.id}/display`}
+              placeholder={`/media/${cover.id}/thumb`}
               alt=""
-              style={{ backgroundImage: `url(/media/${cover.id}/thumb)`, backgroundSize: "cover" }}
-              className="h-full w-full object-cover transition-transform duration-(--duration-slow) ease-out-notion group-hover:scale-[1.02]"
+              className="h-full w-full"
+              imgClassName="group-hover:scale-[1.02]"
             />
           </Link>
         )}

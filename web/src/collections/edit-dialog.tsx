@@ -1,6 +1,19 @@
-import { AlignLeft, CalendarPlus, Image, Images, Trash2 } from "lucide-react";
+import { AlignLeft, CalendarPlus, Image as ImageIcon, Images, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Input, Property, PropertyList, Textarea, useConfirm, useToast } from "@kujoforall/paper-ui";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  Image,
+  Input,
+  Property,
+  PropertyList,
+  Textarea,
+  useConfirm,
+  useToast,
+} from "@kujoforall/paper-ui";
 import { useCreateCollection, useDeleteCollection, useUpdateCollection, type Collection, type Kind } from "./api.ts";
 
 const NOUN: Record<Kind, string> = { album: "album", mood: "mood" };
@@ -98,10 +111,10 @@ export function EditCollection({
             </span>
           </Property>
           {collection.kind === "album" && (
-            <Property icon={Image} label="Cover">
+            <Property icon={ImageIcon} label="Cover">
               {collection.coverPhotoId !== null ? (
                 <span className="flex items-center gap-2 px-1.5">
-                  <img src={`/media/${collection.coverPhotoId}/thumb`} alt="" className="h-9 w-12 rounded-small object-cover" />
+                  <Image src={`/media/${collection.coverPhotoId}/thumb`} alt="" className="h-9 w-12 shrink-0 rounded-small" />
                   <span className="text-sm text-ink-tertiary">Change it from a photo's own view.</span>
                 </span>
               ) : (

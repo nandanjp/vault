@@ -1,7 +1,7 @@
 import { Eye } from "lucide-react";
 import { cn } from "@kujoforall/paper-ui/lib/utils";
 import type { Photo } from "./api.ts";
-import { Button, Slider } from "@kujoforall/paper-ui";
+import { Button, Image, Slider } from "@kujoforall/paper-ui";
 
 /* Looks to try on a photo. A preview and nothing more: each is a CSS filter
    on the picture already on screen, so it costs nothing, changes at once, and
@@ -86,7 +86,7 @@ export function LooksPanel({
               className="block w-full rounded-overlay px-2 pt-2 pb-1.5 text-center outline-offset-0 transition-colors duration-(--duration-fast) hover:bg-tint-hover aria-checked:bg-accent-tint"
             >
               <span className={cn("block aspect-square overflow-hidden rounded-control shadow-xs", look === id && "shadow-[0_0_0_2px_var(--accent)]")}>
-                <img src={`/media/${photo.id}/thumb`} alt="" draggable={false} className="h-full w-full object-cover" style={{ filter: lookCss(id) }} />
+                <Image src={`/media/${photo.id}/thumb`} alt="" draggable={false} className="h-full w-full" style={{ filter: lookCss(id) }} />
               </span>
               <span className={cn("mt-1.5 block truncate text-caption", look === id ? "font-medium text-accent-text" : "text-ink-secondary")}>{name}</span>
             </button>
