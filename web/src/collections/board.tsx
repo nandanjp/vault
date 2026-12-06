@@ -1,6 +1,6 @@
 import { Link, useSearch } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { MOOD_LIMIT } from "../../../src/collections/limits.ts";
 import { setActivePhoto, useActivePhoto } from "@/photos/active.ts";
 import type { Photo } from "@/photos/api.ts";
@@ -62,14 +62,42 @@ const MEDIUM = [
   "@md:col-[5/7] @md:row-[7/8]",
   "@md:col-[5/7] @md:row-[8/9]",
 ];
-const place = (index: number) =>
-  cn(index === 0 || index === PLACES.length - 1 ? "col-span-2 aspect-[3/2]" : "aspect-square", "@md:aspect-auto", MEDIUM[index], WIDE[index]);
+/** A place's classes. On a phone the two columns lean toward the mood's photos: mostly portraits, and the places are 4:5 with square spans, rather than squares with 3:2 spans that cut a portrait in half. */
+const place = (index: number, portrait: boolean) =>
+  cn(
+    index === 0 || index === PLACES.length - 1 ? (portrait ? "col-span-2 aspect-square" : "col-span-2 aspect-[3/2]") : portrait ? "aspect-[4/5]" : "aspect-square",
+    "@md:aspect-auto",
+    MEDIUM[index],
+    WIDE[index],
+  );
 
 /** A photo in its place: the medium copy for the small places, the display copy for the large; the medium one is made in the background and may lag, so a miss falls back. */
 function BoardPhoto({ photo, large, shared }: { photo: Photo; large: boolean; shared: boolean }) {
   const [size, setSize] = useState<"display" | "medium">(large ? "display" : "medium");
+  // A board crops a photo to its place, but not past half of it: a portrait in a
+  // wide place lost half of itself (a mood of only portraits, on a phone). Past that
+  // it is shown whole, on a blur of itself (the kit's contain with a backdrop).
+  const place = useRef<HTMLSpanElement>(null);
+  const [whole, setWhole] = useState(false);
+  useLayoutEffect(() => {
+    const el = place.current;
+    if (el === null || photo.width === null || photo.height === null) return;
+    const shape = photo.width / photo.height;
+    const measure = () => {
+      const { width, height } = el.getBoundingClientRect();
+      if (width === 0 || height === 0) return;
+      const box = width / height;
+      setWhole(1 - Math.min(box, shape) / Math.max(box, shape) > 0.5);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [photo.width, photo.height]);
   return (
+    <span ref={place} className="block h-full w-full">
     <Image
+      fit={whole ? "contain" : "cover"}
       src={`/media/${photo.id}/${size}`}
       placeholder={`/media/${photo.id}/thumb`}
       alt=""
@@ -79,6 +107,7 @@ function BoardPhoto({ photo, large, shared }: { photo: Photo; large: boolean; sh
       className="h-full w-full rounded-none"
       imgClassName="hover:brightness-[0.92]"
     />
+    </span>
   );
 }
 
@@ -96,6 +125,8 @@ export function MoodBoard({ photos, onAdd, onReorder }: { photos: Photo[]; onAdd
   // view grows out of and shrinks back into.
   const active = useActivePhoto();
   const viewing = (useSearch({ strict: false }) as { photo?: string }).photo !== undefined;
+  // Mostly portraits: the phone's two columns take their shape (see place()).
+  const portrait = photos.filter((p) => p.width !== null && p.height !== null && p.height > p.width).length > photos.length / 2;
 
   const drop = (targetId: string) => {
     if (dragging !== null && dragging !== targetId) {
@@ -121,7 +152,7 @@ export function MoodBoard({ photos, onAdd, onReorder }: { photos: Photo[]; onAdd
       >
         {PLACES.map((_, index) => {
           const photo = photos[index];
-          const position = place(index);
+          const position = place(index, portrait);
           if (photo === undefined) {
             return (
               <li key={`empty-${index}`} className={position}>

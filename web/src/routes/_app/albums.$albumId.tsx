@@ -94,7 +94,9 @@ function Album({ album, open }: { album: CollectionDetail; open: string | undefi
             viewTransition
             aria-label={`Open the cover, ${cover.filename}`}
             className="group block max-h-[62dvh] overflow-hidden rounded-[20px] shadow-md outline-offset-4"
-            style={{ aspectRatio: Math.max(1, (cover.width ?? 3) / (cover.height ?? 2)) }}
+            // The cover keeps its photo's shape, a portrait down to 4:5: held to a square, a
+            // phone's 9:16 portrait lost nearly half of itself. Never taller than 62% of the screen.
+            style={{ aspectRatio: Math.max(0.8, (cover.width ?? 3) / (cover.height ?? 2)) }}
           >
             <Image
               src={`/media/${cover.id}/display`}
