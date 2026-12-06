@@ -114,6 +114,9 @@ work.
       six by eight at 3:4; two columns), never one arrangement stretched, so no place
       turns into a sliver and photos are not cropped to match. Its photos are the
       kit's Image.
+- [x] **25 — Search.** ⌘K (and Search at the top of the sidebar) opens the kit's
+      Spotlight over every page, album and mood, and Upload photos, as in endgame and
+      medialogue.
 - [ ] **Tests.** Deferred by decision — see ADR-0012.
 - [ ] **GPU processing step.** Designed for, not built — see ADR-0011.
 
