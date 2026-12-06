@@ -7,15 +7,12 @@ import { isPhoto, pickPhotos } from "./upload-files.ts";
 import { clearStaged, closeUpload, stage, unstage, useUploadDialog } from "./modal-store.ts";
 import { Preview } from "./preview.tsx";
 import { addFiles, clearSettled, fileOf, isActive, refusal, retry, useUploads, type Upload } from "./store.ts";
+import { formatBytes, formatCount } from "@kujoforall/paper-ui/lib/number";
 
 const STEPS = ["Choose", "Review", "Upload", "Done"] as const;
 type Step = 0 | 1 | 2 | 3;
 
-const megabytes = (bytes: number): string => {
-  const mb = bytes / (1024 * 1024);
-  return mb >= 1000 ? `${(mb / 1024).toFixed(1)} GB` : `${Math.round(mb)} MB`;
-};
-const photosWord = (n: number): string => `${n.toLocaleString()} photo${n === 1 ? "" : "s"}`;
+const photosWord = (n: number): string => formatCount(n, "photo");
 
 function Choose() {
   return (
@@ -194,7 +191,7 @@ export function UploadDialog() {
     heading = "Add photos";
     footer = <Button onClick={closeUpload}>Cancel</Button>;
   } else if (step === 1) {
-    heading = `${photosWord(acceptable.length)}, ${megabytes(acceptable.reduce((sum, f) => sum + f.size, 0))}`;
+    heading = `${photosWord(acceptable.length)}, ${formatBytes(acceptable.reduce((sum, f) => sum + f.size, 0))}`;
     footer = (
       <>
         <Button variant="ghost" onClick={() => pickPhotos(stage)} className="mr-auto">
